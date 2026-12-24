@@ -1,0 +1,7 @@
+{%- set project = salt.pillar.get('project') -%}
+filebeat.prospectors:
+- input_type: log
+  tail_files: true
+  paths:
+    - /opt/{{ project }}/logs/access.log
+  document_type: tomcat_access_delivery

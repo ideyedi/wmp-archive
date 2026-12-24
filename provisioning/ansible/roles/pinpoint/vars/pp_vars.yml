@@ -1,0 +1,21 @@
+pp_overwrite: "{{ pinpoint.overwrite | default(true) }}"
+pinpoint_lib: "/opt/{{ project }}/lib"
+pinpoint_dir: "{{ pinpoint_lib }}/{{ pinpoint.ver }}"
+pinpoint_config: "{{ pinpoint_dir }}/profiles"
+
+collector_ip: "{{ pinpoint.collector.ip }}"
+sampling_rate: "{{ pinpoint.profiler.sampling.rate }}"
+transactioninfo_logging: "{{ pinpoint.transactioninfo.logging }}"
+
+# python dict type과 동일하여 2 depth 속성이 define 되어있지않아 조건문 처리가 되지않고 에러 발생
+# 일단 사용하지 않는 옵션이기 때문에 전부 undefined 처리
+#error_handler_name: "{{ if pinpoint.error-handler is defined (pinpoint.error-handler.name | default('false')) else 'false' }}"
+#error_handler_message: "{{ if pinpoint.error-handler is defined (pinpoint.error-handler.message | default('false')) else 'false' }}"
+#tomcat_exclude_url: "{{ pinpoint.tomcat-exclude-url | default('false') }}"
+#tomcat_realipheader: "{{ pinpoint.tomcat.realipheader | default('false') }}"
+#kafka_producer: "{{ (pinpoint.kafka.producer | default('false')) if pinpoint.kafka is defined else 'false' }}"
+#springkafka_consumer: "{{ (pinpoint.springkafka.consumer | default('false')) if pinpoint.kafka is defined else 'false' }}"
+service_ip: "{{ ansible_host }}"
+entrypoint: "{{ pinpoint.entrypoint | default('') }}"
+log4j_logger_level: "{{ pinpoint.log4j.logger.level }}"
+embedded_type: "{{ embedded | default('appjar') }}"

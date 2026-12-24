@@ -1,0 +1,43 @@
+# prepare decompress jsvc
+- name: prepare_apr
+  file:
+    path: "{{ tomcat_binary_dir }}/bin/{{ tomcat.apr_dir }}"
+    state: directory
+
+# decompress the file 
+- name: decompress_apr
+  unarchive:
+    src: "{{ tomcat_binary_dir }}/bin/tomcat-native.tar.gz"
+    dest: "{{ tomcat_binary_dir }}/bin/{{ tomcat.apr_dir }}"
+    extra_opts: [--strip-components=1]   
+    remote_src: yes
+
+
+- name: ownership tomcat native 
+  file:
+    path: "{{ tomcat_binary_dir }}/bin/{{ tomcat.apr_dir }}"
+    state: directory
+    recurse: yes
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+# run command configure
+- name: configure_apr
+  shell: "./configure --with-java-home={{ java_home }} 1> /dev/null"
+  args:
+    chdir: "{{ tomcat_binary_dir }}/bin/{{ tomcat.apr_dir }}/native"
+    executable: /bin/bash    
+
+# make apr
+- name: make apr
+  shell: "make 1> /dev/null"
+  args:
+    chdir: "{{ tomcat_binary_dir }}/bin/{{ tomcat.apr_dir }}/native"
+    executable: /bin/bash    
+
+# make install apr
+- name: make install apr
+  shell: "make install 1> /dev/null"
+  args:
+    chdir: "{{ tomcat_binary_dir }}/bin/{{ tomcat.apr_dir }}/native"
+    executable: /bin/bash

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderSetManageMapper">
+
+    <!--
+        주문설정관리 코드조회
+    -->
+    <select id="selectOrderSetManage" parameterType="com.wemakeprice.escrow.common.dto.order.manage.OrderSetManage" resultType="com.wemakeprice.escrow.common.dto.order.manage.OrderSetManage">
+        SELECT /** ID:songyjun_1402_OrderSetManageMapper_selectOrderSetManage 주문설정관리 코드조회 */
+            mng_no,
+            set_cd,
+            set_nm,
+            set_val,
+            description,
+            use_yn,
+            reg_id,
+            reg_dt,
+            chg_id,
+            chg_dt
+        FROM
+            order_set_manage
+        <trim prefix="WHERE" prefixOverrides="AND ">
+            <if test="mngNo != null and mngNo > 0">
+                mng_no = #{mngNo}
+            </if>
+
+            <if test="setCd != null and setCd !=''">
+                AND set_cd = #{setCd}
+            </if>
+
+            AND use_yn = 'Y'
+        </trim>
+    </select>
+
+    <!--
+    주문설정관리 코드조회 List
+    -->
+    <select id="selectOrderSetManageList" parameterType="java.util.List" resultType="com.wemakeprice.escrow.common.dto.order.manage.OrderSetManage">
+        SELECT /** ID:songyjun_OrderSetManageSlaveMapper_selectOrderSetManageList 주문설정관리 코드조회 List */
+        osm.mng_no,
+        osm.set_cd,
+        osm.set_nm,
+        osm.set_val,
+        osm.description,
+        osm.use_yn,
+        osm.reg_id,
+        osm.reg_dt,
+        osm.chg_id,
+        osm.chg_dt
+        FROM
+        order_set_manage osm
+        <trim prefix="WHERE" prefixOverrides="AND ">
+            osm.set_cd in
+            <foreach item="setCd" index="index" collection="list" open="(" separator="," close=")">
+                #{setCd}
+            </foreach>
+            AND osm.use_yn = 'Y'
+        </trim>
+    </select>
+
+</mapper>

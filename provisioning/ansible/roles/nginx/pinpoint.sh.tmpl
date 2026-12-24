@@ -1,0 +1,12 @@
+{%- set project            = salt.pillar.get('project') %}
+{%- set project_lib_dir    = '/opt/' ~ project ~ '/lib' %}
+{%- set pinpoint_ver       = salt.pillar.get('pinpoint:ver') %}
+{%- set pinpoint_bootstrap = salt.pillar.get('pinpoint:bootstrap') %}
+{%- set minion_fqdn        = salt.grains.get('fqdn') %}
+{%- set agent_id           = minion_fqdn | replace(".internal.example.org", "") -%}
+{%- set env                = salt.pillar.get('env') %}
+CATALINA_OPTS="$CATALINA_OPTS -javaagent:{{ project_lib_dir }}/{{ pinpoint_ver }}/{{ pinpoint_bootstrap }}.jar"
+CATALINA_OPTS="$CATALINA_OPTS -Dpinpoint.agentId={{ agent_id[0:24] }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dpinpoint.applicationName={{ project[0:24] }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dpinpoint.profiler.profiles.active={{ env }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dlog4j2.formatMsgNoLookups=true"

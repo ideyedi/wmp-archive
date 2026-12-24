@@ -1,0 +1,620 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.AdminMapper">
+    <!-- 나 주석 -->
+    <select id="selectPgDivision" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.admin.MngPgDivision">
+        SELECT /** ID:songyjun_0001_AdminMapper_selectPgDivision */
+            div_seq,
+            div_nm,
+            CASE platform
+                WHEN 'MOBILE' THEN '모바일'
+            ELSE platform
+            END AS platform,
+            parent_method_cd,
+            method_cd,
+            detail_method_nm,
+            mng_type,
+            lgu_rate,
+            lgu_mid,
+            inicis_rate,
+            inicis_mid,
+            kcp_rate,
+            kcp_mid,
+            kicc_rate,
+            kicc_mid,
+            wonder_rate,
+            wonder_mid,
+            priority,
+            ppolicy_no,
+            (select emp_nm from `wmp_public`.employee b where a.reg_id = b.emp_no) as reg_id,
+            DATE_FORMAT(reg_dt, '%Y-%m-%d %H:%i:%s') AS reg_dt,
+            (select emp_nm from `wmp_public`.employee b where a.chg_id = b.emp_no) as chg_id,
+            DATE_FORMAT(chg_dt, '%Y-%m-%d %H:%i:%s') AS chg_dt,
+            DATE_FORMAT(apply_start_dt, '%Y-%m-%d %H:%i:%s') AS apply_start_dt,
+            DATE_FORMAT(apply_end_dt, '%Y-%m-%d %H:%i:%s') AS apply_end_dt,
+            use_yn
+        FROM
+            mng_pg_division a
+        WHERE
+        1 = 1
+        <if test='divSeq != null and divSeq != 0'>
+            AND div_seq LIKE #{divSeq}
+        </if>
+        <if test='applyStartDt != null and applyStartDt != ""'>
+            <![CDATA[ AND #{applyStartDt} <= apply_end_dt ]]>
+        </if>
+        <if test='applyEndDt != null and applyEndDt != ""'>
+            <![CDATA[ AND #{applyEndDt} >= apply_start_dt ]]>
+        </if>
+        <if test='platform != null and platform != ""'>
+            AND platform = #{platform}
+        </if>
+        <if test='methodCd != null and methodCd != ""'>
+            AND method_cd = #{methodCd}
+        </if>
+        <if test='useYn != null and useYn != ""'>
+            AND use_yn = #{useYn}
+        </if>
+        <if test='divNm != null and divNm != ""'>
+            AND div_nm = #{divNm}
+        </if>
+        AND mng_type = #{mngType}
+        <if test="isPopup == 1">
+            order by chg_dt DESC
+        </if>
+        <if test="isPopup == 0">
+            order by platform , parent_method_cd, method_cd
+        </if>
+
+    </select>
+    <select id="selectPgTermDivision" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.admin.MngPgDivision">
+        SELECT /** ID:songyjun_0002_AdminMapper_selectPgTermDivision */
+            division.div_seq,
+            division.div_nm,
+            division.platform,
+            division.method_cd,
+            division.detail_method_nm,
+            division.mng_type,
+            division.lgu_rate,
+            division.lgu_mid,
+            division.inicis_rate,
+            division.inicis_mid,
+            division.kcp_rate,
+            division.kcp_mid,
+            division.kicc_rate,
+            division.kicc_mid,
+            division.wonder_rate,
+            division.wonder_mid,
+            division.priority,
+            division.ppolicy_no,
+            (select emp_nm from `wmp_public`.employee b where division.reg_id = b.emp_no) as reg_id,
+            DATE_FORMAT(division.reg_dt, '%Y-%m-%d %H:%i:%s') AS reg_dt,
+            (select emp_nm from `wmp_public`.employee b where division.chg_id = b.emp_no) as chg_id,
+            DATE_FORMAT(division.chg_dt, '%Y-%m-%d %H:%i:%s') AS chg_dt,
+            DATE_FORMAT(division.apply_start_dt, '%Y-%m-%d %H:%i:%s') AS apply_start_dt,
+            DATE_FORMAT(division.apply_end_dt, '%Y-%m-%d %H:%i:%s') AS apply_end_dt,
+            division.use_yn,
+            division.parent_method_cd,
+            method.method_nm
+        FROM
+            mng_pg_division division
+        LEFT JOIN payment_method method ON division.method_cd = method.method_cd
+        WHERE
+        1 = 1
+        <if test="divSeq != null and divSeq != 0">
+            AND div_seq = #{divSeq}
+        </if>
+        <if test='applyStartDt != null and applyStartDt != ""'>
+            <![CDATA[ AND #{applyStartDt} <= apply_end_dt ]]>
+        </if>
+        <if test='applyEndDt != null and applyEndDt != ""'>
+            <![CDATA[ AND #{applyEndDt} >= apply_start_dt ]]>
+        </if>
+        <if test='platform != null and platform != ""'>
+            AND division.platform = #{platform}
+        </if>
+        <choose>
+            <when test='useYn == "Y"'>
+                AND division.use_yn = 'Y'
+                    <![CDATA[ AND now() <= apply_end_dt ]]>
+                    <![CDATA[ AND now() >= apply_start_dt ]]>
+            </when>
+            <when test='useYn == "N"'>
+                AND division.use_yn = 'N'
+            </when>
+            <when test='useYn == "W"'>
+                <![CDATA[ AND apply_start_dt > now() ]]>
+                AND division.use_yn = 'Y'
+            </when>
+            <when test='useYn == "E"'>
+                <![CDATA[ AND apply_end_dt < now() ]]>
+                AND division.use_yn = 'Y'
+            </when>
+            <when test='useYn == "" or useYn == null'>
+
+            </when>
+        </choose>
+        <choose>
+        <when test='methodType == "1"' >
+            AND division.method_cd in (
+            SELECT method_cd
+            FROM payment_method
+            WHERE parent_method_cd = #{methodCd}
+            )
+        </when>
+        <when test='methodType == "0"'>
+            AND division.method_cd =#{methodCd}
+        </when>
+        </choose>
+        <choose>
+            <when test='searchType == "no"'>
+            AND (division.div_seq LIKE CONCAT(#{searchText},'%'))
+            </when>
+            <when test='searchType == "nm"'>
+            AND (division.div_nm LIKE CONCAT(#{searchText},'%'))
+            </when>
+            <when test='searchType == "mid"'>
+            AND (division.inicis_mid LIKE CONCAT(#{searchText},'%')
+                OR division.lgu_mid LIKE CONCAT(#{searchText},'%')
+                OR division.kcp_mid LIKE CONCAT(#{searchText},'%')
+                OR division.kicc_mid LIKE CONCAT(#{searchText},'%')
+                )
+            </when>
+
+        </choose>
+        AND division.mng_type = #{mngType}
+        ORDER BY Field(division.method_cd, 'CARD', 'VBANK', 'RBANK', 'EASY', 'PHONE' ) ASC,
+        Field(division.parent_method_cd,'CARD', 'VBANK', 'RBANK', 'EASY', 'PHONE') ASC,
+        Field(division.platform, 'PC', '모바일') ASC,
+        division.reg_dt DESC
+    </select>
+
+    <insert id="createPgDivision" parameterType="com.wemakeprice.escrow.common.dto.admin.MngPgDivision">
+        INSERT /** ID:songyjun_0004_AdminMapper_createPgDivision */
+        INTO mng_pg_division
+        (
+            div_seq,
+            div_nm,
+            platform,
+            method_cd,
+            detail_method_nm,
+            mng_type,
+            lgu_rate,
+            lgu_mid,
+            inicis_rate,
+            inicis_mid,
+            kcp_rate,
+            kcp_mid,
+            kicc_rate,
+            kicc_mid,
+            wonder_rate,
+            wonder_mid,
+            priority,
+            ppolicy_no,
+            reg_id,
+            reg_dt,
+            apply_start_dt,
+            apply_end_dt,
+            use_yn,
+            chg_id,
+            chg_dt,
+            parent_method_cd
+        )
+        VALUES
+        (
+            #{divSeq},
+            #{divNm},
+            #{platform},
+            #{methodCd},
+            #{detailMethodNm},
+            #{mngType},
+            #{lguRate},
+            #{lguMid},
+            #{inicisRate},
+            #{inicisMid},
+            #{kcpRate},
+            #{kcpMid},
+            #{kiccRate},
+            #{kiccMid},
+            #{wonderRate},
+            #{wonderMid},
+            #{priority},
+            #{ppolicyNo},
+            #{regId},
+            now(),
+            #{applyStartDt},
+            #{applyEndDt},
+            #{useYn},
+            #{chgId},
+            now(),
+            #{parentMethodCd}
+        )
+        ON DUPLICATE KEY UPDATE
+            div_nm=#{divNm},
+            platform=#{platform},
+            method_cd=#{methodCd},
+            mng_type=#{mngType},
+            lgu_rate=#{lguRate},
+            lgu_mid=#{lguMid},
+            inicis_rate=#{inicisRate},
+            inicis_mid=#{inicisMid},
+            kcp_rate=#{kcpRate},
+            kcp_mid=#{kcpMid},
+            kicc_rate=#{kiccRate},
+            kicc_mid=#{kiccMid},
+            wonder_rate=#{wonderRate},
+            wonder_mid=#{wonderMid},
+            priority=#{priority},
+            ppolicy_no=#{ppolicyNo},
+            chg_id=#{chgId},
+            chg_dt=now(),
+            apply_start_dt=#{applyStartDt},
+            apply_end_dt=#{applyEndDt} ,
+            use_yn=#{useYn},
+            parent_method_cd=#{parentMethodCd}
+    </insert>
+
+    <select id="selectPaymentMethod" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        SELECT /** ID:songyjun_0011_AdminMapper_selectPaymentMethod */
+            method_cd,
+            method_nm,
+            parent_method_cd,
+            IFNULL(payment_kind, '-') as payment_kind,
+            lgu_cd,
+            inicis_cd,
+            kcp_cd,
+            kicc_cd,
+            wonder_cd,
+            use_yn,
+            CASE platform
+                WHEN 'MOBILE' THEN '모바일'
+            ELSE platform
+            END AS platform,
+            img_url,
+            img_url_mobile,
+            priority,
+            (select emp_nm from `wmp_public`.employee b where a.reg_id = b.emp_no) as reg_id,
+            DATE_FORMAT(reg_dt, '%Y-%m-%d %H:%i:%s') AS reg_dt,
+            (select emp_nm from `wmp_public`.employee b where a.chg_id = b.emp_no) as chg_id,
+            DATE_FORMAT(chg_dt, '%Y-%m-%d %H:%i:%s') AS chg_dt,
+            CASE parent_method_cd
+                WHEN 'CARD' THEN '카드'
+                WHEN 'VBANK' THEN '무통장입금'
+                WHEN 'RBANK' THEN '실시간계좌이체'
+                WHEN 'PHONE' THEN '핸드폰결제'
+                WHEN 'EASY' THEN '간편결제'
+                WHEN 'POINT' THEN '위메프포인트'
+                WHEN 'FREE' THEN '무료결제'
+            ELSE parent_method_cd
+            END AS parent_method_name,
+            parent_display
+        FROM
+            payment_method a
+        WHERE
+            parent_method_cd LIKE #{parentMethodCd}
+            AND a.parent_method_cd not in ('FREE','POINT')
+        order by parent_method_cd ASC, priority ASC, chg_dt DESC
+    </select>
+
+    <select id="selectPaymentMethodTreeDepth1" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethodTree">
+        SELECT /** ID:songyjun_0012_AdminMapper_selectPaymentMethodTreeDepth1 */
+            parent_method_cd as method_cd,
+            CASE parent_method_cd
+            WHEN 'CARD' THEN '신용카드'
+            WHEN 'VBANK' THEN '무통장입금'
+            WHEN 'RBANK' THEN '실시간계좌이체'
+            WHEN 'PHONE' THEN '핸드폰결제'
+            WHEN 'EASY' THEN '간편결제'
+            WHEN 'POINT' THEN '위메프포인트'
+            WHEN 'FREE' THEN '무료결제'
+            ELSE parent_method_cd
+            END AS method_name
+            , 0 AS parent_cd
+            , 1 AS depth
+        FROM
+        payment_method a
+        WHERE
+        parent_method_cd LIKE #{parentMethodCd}
+        AND a.parent_method_cd not in ('FREE','POINT')
+        GROUP BY a.parent_method_cd,	method_name,parent_cd,depth
+        ORDER BY parent_method_cd ASC, priority ASC, chg_dt DESC
+    </select>
+
+    <select id="selectPaymentMethodTreeDepth2" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethodTree">
+        SELECT /** ID:songyjun_0013_AdminMapper_selectPaymentMethodTreeDepth2 */
+            CASE method_cd
+            WHEN 'RBANK' THEN 'W999'
+            ELSE method_cd
+            END AS method_cd
+            ,method_nm as method_name
+            , parent_method_cd AS parent_cd
+            , 2 AS depth
+        FROM
+        payment_method a
+        WHERE
+        parent_method_cd LIKE #{parentMethodCd}
+        AND a.parent_method_cd not in ('FREE','POINT','RBANK')
+        ORDER BY parent_method_cd ASC, priority ASC, chg_dt DESC
+    </select>
+
+    <select id="selectCardName" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        SELECT /** ID:songyjun_0014_AdminMapper_selectCardName */
+            method_cd,
+            method_nm,
+            parent_method_cd,
+            lgu_cd,
+            inicis_cd,
+            kcp_cd,
+            kicc_cd,
+            use_yn,
+            platform,
+            img_url,
+            priority,
+            reg_id,
+            DATE_FORMAT(reg_dt, '%Y-%m-%d %H:%i:%s') AS reg_dt,
+            chg_id,
+            DATE_FORMAT(chg_dt, '%Y-%m-%d %H:%i:%s') AS chg_dt
+        FROM
+            payment_method
+        WHERE
+            parent_method_cd ='CARD'
+        AND
+            method_nm like #{cardName}
+
+    </select>
+
+    <select id="selectAllPaymentMethod" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        SELECT /** ID:songyjun_0015_AdminMapper_selectAllPaymentMethod */
+            method_cd,
+            method_nm,
+            parent_method_cd,
+            lgu_cd,
+            inicis_cd,
+            kcp_cd,
+            kicc_cd,
+            use_yn,
+            platform,
+            img_url,
+            priority,
+            reg_id,
+            DATE_FORMAT(reg_dt, '%Y-%m-%d %H:%i:%s') AS reg_dt,
+            chg_id,
+            DATE_FORMAT(chg_dt, '%Y-%m-%d %H:%i:%s') AS chg_dt
+        FROM
+            payment_method
+    </select>
+
+    <select id="selectMethodCd" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        SELECT /** ID:songyjun_0016_AdminMapper_selectMethodCd */
+            method_cd,
+            method_nm,
+            parent_method_cd,
+            payment_kind,
+            lgu_cd,
+            inicis_cd,
+            kcp_cd,
+            kicc_cd,
+            use_yn,
+            platform,
+            img_url,
+            priority,
+            wonder_cd,
+            reg_id,
+            DATE_FORMAT(reg_dt, '%Y-%m-%d %H:%i:%s') AS reg_dt,
+            chg_id,
+            DATE_FORMAT(chg_dt, '%Y-%m-%d %H:%i:%s') AS chg_dt
+        FROM
+            payment_method
+        WHERE
+            method_cd LIKE #{methodCd}
+
+    </select>
+
+    <select id="selectPaymentMethods" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        SELECT /** ID:songyjun_0017_AdminMapper_selectPaymentMethods */
+            method_cd,
+            method_nm,
+            parent_method_cd,
+            lgu_cd,
+            inicis_cd,
+            kcp_cd,
+            kicc_cd,
+            use_yn,
+            platform,
+            img_url,
+            priority,
+            (select emp_nm from `wmp_public`.employee b where a.reg_id = b.emp_no) as reg_id,
+            DATE_FORMAT(reg_dt, '%Y-%m-%d %H:%i:%s') AS reg_dt,
+            (select emp_nm from `wmp_public`.employee b where a.chg_id = b.emp_no) as chg_id,
+            DATE_FORMAT(chg_dt, '%Y-%m-%d %H:%i:%s') AS chg_dt
+        FROM
+            payment_method a
+        <where>
+            parent_method_cd IN
+            <foreach collection="paymentMethod" item="item" index="index" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+        </where>
+    </select>
+
+    <insert id="createPaymentMethod" parameterType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        INSERT /** ID:songyjun_0018_AdminMapper_createPaymentMethod */
+        INTO payment_method(
+            method_cd,
+            method_nm,
+            parent_method_cd,
+            payment_kind,
+            lgu_cd,
+            inicis_cd,
+            kcp_cd,
+            kicc_cd,
+            wonder_cd,
+            use_yn,
+            platform,
+            img_url,
+            img_url_mobile,
+            priority,
+            parent_display,
+            reg_id,
+            reg_dt,
+            chg_id,
+            chg_dt)
+        VALUES(
+            #{methodCd},
+            #{methodNm},
+            #{parentMethodCd},
+            IF(#{paymentKind} = '', NULL, #{paymentKind}),
+            #{lguCd},
+            #{inicisCd},
+            #{kcpCd},
+            #{kiccCd},
+            #{wonderCd},
+            #{useYn},
+            #{platform},
+            #{imgUrl},
+            #{imgUrlMobile},
+            #{priority},
+            #{parentDisplay},
+            #{regId},
+            #{regDt},
+            #{chgId},
+            #{chgDt})
+        ON DUPLICATE KEY UPDATE
+            method_cd = #{methodCd},
+            method_nm = #{methodNm},
+            parent_method_cd = #{parentMethodCd},
+            payment_kind = IF(#{paymentKind} = '', NULL, #{paymentKind}),
+            lgu_cd = #{lguCd},
+            inicis_cd = #{inicisCd},
+            kcp_cd = #{kcpCd},
+            kicc_cd = #{kiccCd},
+            wonder_cd = #{wonderCd},
+            use_yn = #{useYn},
+            platform = #{platform},
+            img_url = #{imgUrl},
+            img_url_mobile = #{imgUrlMobile},
+            priority = #{priority},
+            parent_display = #{parentDisplay},
+            chg_id = #{chgId},
+            chg_dt = #{chgDt}
+    </insert>
+
+    <update id="updateUseNPgDivision" parameterType="map">
+        UPDATE /** ID:songyjun_0019_AdminMapper_updateUseNPgDivision */ mng_pg_division SET
+        use_yn = #{useYn}
+        WHERE platform = #{platform}
+        AND method_cd = #{methodCd}
+        AND detail_method_nm = #{detailMethodNm}
+        AND mng_type = #{mngType}
+        AND use_yn = 'Y'
+    </update>
+
+    <update id="updatePgDivisionByDivSeq" parameterType="com.wemakeprice.escrow.common.dto.admin.MngPgDivision">
+
+        UPDATE /** ID:songyjun_0029_AdminMapper_updatePgDivisionByDivSeq */ mng_pg_division  SET
+            div_nm = #{divNm},
+            platform = #{platform},
+            parent_method_cd = #{parentMethodCd},
+            method_cd = #{methodCd},
+            detail_method_nm = #{detailMethodNm},
+            lgu_rate = #{lguRate},
+            lgu_mid = #{lguMid},
+            inicis_rate = #{inicisRate},
+            inicis_mid = #{inicisMid},
+            kcp_rate = #{kcpRate},
+            kcp_mid = #{kcpMid},
+            kicc_rate = #{kiccRate},
+            kicc_mid = #{kiccMid},
+            wonder_rate = #{wonderRate},
+            wonder_mid = #{wonderMid},
+            apply_start_dt = #{applyStartDt},
+            apply_end_dt = #{applyEndDt},
+            use_yn = #{useYn},
+            chg_id = #{chgId},
+            chg_dt = now()
+        WHERE div_seq = #{divSeq}
+
+
+    </update>
+
+    <select id="selectShopCode" parameterType="String" resultType="com.wemakeprice.escrow.common.dto.admin.CommunicationShop">
+        SELECT /** ID:logan_0024_AdminMapper_selectShopCode */
+            pg_mid AS shop_cd,
+            pg_kind AS communication_cd
+        FROM
+            mng_pg_mid_manage
+        WHERE
+            pg_kind = #{shopCd}
+            AND is_use = 'Y'
+    </select>
+
+    <select id="getTermDivisionDuplicate" parameterType="map" resultType="String">
+        SELECT /** ID:songyjun_0027_AdminMapper_getTermDivisionDuplicate */ div_seq
+        FROM mng_pg_division
+        WHERE mng_type = 'PERIOD'
+        <![CDATA[ AND (#{applyStartDt} <= apply_end_dt AND #{applyEndDt} >= apply_start_dt  ) ]]>
+        AND method_cd = #{methodCd}
+        AND platform = #{platform}
+        <if test='divSeq != null and divSeq != 0'>
+            AND div_seq != #{divSeq}
+        </if>
+        AND use_yn = 'Y'
+        LIMIT 1
+    </select>
+
+    <select id="getPgMidInfoList" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.admin.MngPgMidManage">
+        SELECT
+            pg_mid,
+            pg_kind,
+            is_use,
+            comment,
+            (select emp_nm from `wmp_public`.employee b where b.emp_no = reg_id) as reg_id,
+            DATE_FORMAT(reg_dt, '%Y-%m-%d %H:%i:%s') AS reg_dt,
+            (select emp_nm from `wmp_public`.employee b where b.emp_no = chg_id) as chg_id,
+            DATE_FORMAT(chg_dt, '%Y-%m-%d %H:%i:%s') AS chg_dt
+        FROM
+            mng_pg_mid_manage
+        WHERE
+        <choose>
+            <when test='pgKind != "" and pgKind != null'>
+                pg_kind = #{pgKind}
+            </when>
+            <otherwise>
+                1=1
+            </otherwise>
+        </choose>
+    </select>
+    
+    <insert id="savePgMidInfo" parameterType="com.wemakeprice.escrow.common.dto.admin.MngPgMidManage">
+        INSERT INTO mng_pg_mid_manage
+        (
+            pg_mid,
+            pg_kind,
+            is_use,
+            comment,
+            reg_id,
+            reg_dt,
+            chg_id,
+            chg_dt
+        )
+        VALUES
+        (
+            #{pgMid},
+            #{pgKind},
+            #{isUse},
+            #{comment},
+            #{regId},
+            NOW(),
+            #{chgId},
+            NOW()
+        )
+        ON DUPLICATE KEY UPDATE
+            is_use = #{isUse},
+            comment = #{comment},
+            chg_id = #{chgId},
+            chg_dt = NOW()
+    </insert>
+
+</mapper>

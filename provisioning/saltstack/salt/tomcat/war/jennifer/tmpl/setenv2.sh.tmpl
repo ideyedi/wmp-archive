@@ -1,0 +1,4 @@
+{%- set hostname      = salt.grains.get('nodename') -%}
+{%- set instance_name = hostname.split('.') | join('_')|replace("_wemakeprice_org","") -%}
+JAVA_OPTS="$JAVA_OPTS -Djennifer.config=/opt/jennifer/agent.java/conf/{{ instance_name }}.conf"
+JAVA_OPTS="$JAVA_OPTS -javaagent:/opt/jennifer/agent.java/jennifer.jar"

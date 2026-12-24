@@ -1,0 +1,13 @@
+---
+- include_vars:
+    dir: "vars"
+
+- include_tasks: "{{ war_tasks }}"
+  with_items:
+    - "skel.yml"
+    - "manager.yml"
+    - "jmx.yml"
+    - "conf.yml"
+    - "logrotate.yml"
+  loop_control:
+    loop_var: war_tasks

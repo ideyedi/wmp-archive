@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.SafetyIssueMapper">
+
+    <!--
+        안심번호 생성
+    -->
+    <insert id="createSafetyIssue" parameterType="com.wemakeprice.escrow.common.dto.order.SafetyIssue">
+        INSERT  /** ID:songyjun_1800_SafetyIssueMapper_createSafetyIssue 안심번호 생성 */
+          INTO safety_issue (
+            purchase_no, bundle_no, ship_addr_no, request_phone)
+        VALUES (
+            #{purchaseNo},
+            #{bundleNo},
+            #{shipAddrNo},
+            #{requestPhone}
+        )
+    </insert>
+
+</mapper>

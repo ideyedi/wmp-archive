@@ -1,0 +1,5 @@
+### 결제수단 조회
+GET http://internal.example.com:8080/admin/selectOverlabCode?methodCd=W130
+Content-Type: application/json
+
+###

@@ -1,0 +1,32 @@
+---
+- name: Install logrotate pkgs
+  apt:
+    pkg:
+    - gzip
+    - logrotate
+    state: present
+    update_cache: yes
+
+- name: add access conf
+  template:
+    src: "./templates/logrotate/logrotate-access-conf.tmpl"
+    dest: "/opt/{{ project }}/conf/logrotate-access.conf"
+    mode: 0640
+
+- name: add catalina conf
+  template:
+    src: "./templates/logrotate/logrotate-catalina-conf.tmpl"
+    dest: "/opt/{{ project }}/conf/logrotate-catalina-daemon.conf"
+    mode: 0640
+
+- name: add access cron
+  template:
+    src: "./templates/logrotate/logrotate-access-cron.tmpl"
+    dest: "/etc/cron.d/logrotate-{{ project }}-access"
+    mode: 0640
+
+- name: add catalina cron
+  template:
+    src: "./templates/logrotate/logrotate-catalina-cron.tmpl"
+    dest: "/etc/cron.d/logrotate-{{ project }}-catalina-daemon"
+    mode: 0640

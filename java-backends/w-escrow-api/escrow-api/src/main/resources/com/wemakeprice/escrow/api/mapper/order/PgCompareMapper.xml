@@ -1,0 +1,702 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.PgCompareMapper">
+
+
+
+    <select id="selectSumInfo" parameterType="com.wemakeprice.escrow.common.dto.admin.PgCompareReq" resultType="com.wemakeprice.escrow.common.dto.admin.PgCompareSumInfoRes">
+        <![CDATA[
+        SELECT mc.mc_nm AS pgKind
+        ,SUM(IFNULL(t.wm_pay_sum , 0)) AS wmApprovalAmt
+        ,SUM(IFNULL(t.wm_cncl_sum , 0)) AS wmClaimAmt
+        ,SUM(IFNULL(t.pg_pay_sum , 0)) AS pgApprovalAmt
+        ,SUM(IFNULL(t.pg_cncl_sum , 0)) AS pgClaimAmt
+        ,SUM(IFNULL(t.point_pay_sum , 0)) AS pointApprovalAmt
+        ,SUM(IFNULL(t.point_cncl_sum , 0)) AS pointClaimAmt
+        FROM
+          wmp_public.mng_code AS mc
+        LEFT OUTER JOIN pg_compare_import_sum AS t
+        ON t.pg_kind = mc.mc_cd
+        AND basic_dt >= DATE_FORMAT(#{schStartDt} , '%Y-%m-%d')
+		AND basic_dt < DATE_ADD(DATE_FORMAT(#{schEndDt} ,'%Y-%m-%d') , INTERVAL 1 DAY)
+        WHERE mc.use_yn = 'Y'
+        AND mc.gmc_cd = 'pg_kind'
+        GROUP BY mc.priority ASC
+        ]]>
+    </select>
+
+    <select id="selectPgCompareOverLap" parameterType="com.wemakeprice.escrow.common.dto.admin.PgCompareReq" resultType="java.lang.String">
+        <![CDATA[
+        SELECT pg_oid AS pgOid
+        FROM pg_approval_import
+        WHERE completed_dt >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+        AND completed_dt < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+        AND division_business = 'P'
+        GROUP BY pg_oid
+        HAVING COUNT(*) > 1
+      ]]>
+    </select>
+
+    <select id="selectCompareList" parameterType="com.wemakeprice.escrow.common.dto.admin.PgCompareReq" resultType="com.wemakeprice.escrow.common.dto.admin.PgCompareHistRes">
+        SELECT t.pgKind
+        , t.mid
+        , CONCAT(IFNULL(t.purchaseNo,''),'') AS purchaseNo
+        , CONCAT(IFNULL(t.claimNo , '-'),'') AS claimNo
+        , t.wmPgOid
+        , DATE_FORMAT(t.completedDt , '%Y-%m-%d %H:%i:%s') AS completedDt
+        , t.pgTid
+        , t.divisionBusiness
+        , t.wmPaymentMethod
+        , t.wmPaymentMethodName
+        , t.pgPaymentMethod
+        , t.pgPaymentMethodName
+        , IF(t.divisionBusiness = 'C' , t.wmPaymentAmt * -1 , t.wmPaymentAmt) AS wmPaymentAmt
+        , IF(t.divisionBusiness = 'C' , t.pgPaymentAmt * -1 , t.pgPaymentAmt) AS pgPaymentAmt
+        , IF(t.divisionBusiness = 'C' , t.pgDiscountAmt * -1 , t.pgDiscountAmt) AS pgDiscountAmt
+        , t.pgResultCode
+        , CASE t.diffType WHEN 'WNONE' THEN '건없음(위메프)'
+        WHEN 'PNONE' THEN '건없음(PG)'
+        WHEN 'DIFFAMT' THEN '금액상이'
+        WHEN 'OVERLAP' THEN '중복(PG)'
+        WHEN 'ETC' THEN '건없음기타(위메프)'
+        WHEN 'PGPOINT' THEN 'PG사포인트사용'
+        WHEN 'DIFFPGOID' THEN 'PG주문번호상이'
+        ELSE '-'
+        END AS diffTypeName
+        FROM
+        (
+            SELECT pd.pg_kind AS pgKind
+            , pd.pg_mid AS mid
+            , pd.purchase_no AS purchaseNo
+            , pd.claim_no AS claimNo
+            , pd.wm_pg_oid AS wmPgOid
+            , pd.completed_dt AS completedDt
+            , pd.pg_tid AS pgTid
+            , pd.division_business AS divisionBusiness
+            , pd.wm_payment_method AS wmPaymentMethod
+            , wmc.mc_nm AS wmPaymentMethodName
+            , pd.pg_payment_method AS pgPaymentMethod
+            , pmc.mc_nm AS pgPaymentMethodName
+            , pd.wm_approval_amt AS wmPaymentAmt
+            , pd.pg_approval_amt AS pgPaymentAmt
+            , pd.pg_discount_amt AS pgDiscountAmt
+            , pd.result_code AS pgResultCode
+            , CASE  WHEN pd.wm_approval_amt = 0 AND pd.pg_approval_amt > 0 THEN 'WNONE'
+                    WHEN pd.result_code IS NULL AND pd.tid IS NOT NULL AND pd.pg_tid = pd.tid AND wm_approval_amt > 0 THEN 'DIFFPGOID'
+                    WHEN (pd.pg_kind = 'LGU' AND pd.division_business = 'C' AND pd.wm_payment_method = 'PHONE' and wm_approval_amt > 0 and pd.wm_pg_oid IS NULL)
+                      OR (pd.pg_kind != 'LGU' AND pd.result_code IS NULL AND pd.tid IS NULL AND wm_approval_amt > 0 ) THEN 'PNONE'
+                    WHEN pd.wm_approval_amt + pd.pg_approval_amt > 0
+                      AND pd.wm_approval_amt != pd.pg_approval_amt  AND pd.pg_payment_amt != pd.wm_approval_amt THEN 'DIFFAMT'
+                    WHEN pd.wm_approval_amt + pd.pg_approval_amt > 0
+                      AND pd.wm_approval_amt != pd.pg_approval_amt  AND pd.pg_payment_amt = pd.wm_approval_amt THEN 'PGPOINT'
+                    WHEN pd.purchase_no IS NULL AND pd.pg_approval_amt > 0 THEN 'ETC'
+                    WHEN #{differentType} = 'OVERLAP' THEN 'OVERLAP' END AS diffType
+            FROM pg_compare_import_diff pd
+            LEFT OUTER JOIN wmp_public.mng_code AS wmc
+            ON pd.wm_payment_method = wmc.mc_cd
+            AND wmc.gmc_cd = 'parent_method_cd'
+            AND wmc.use_yn = 'Y'
+            LEFT OUTER JOIN wmp_public.mng_code AS pmc
+            ON pd.pg_payment_method = pmc.mc_cd
+            AND pmc.gmc_cd = 'parent_method_cd'
+            AND pmc.use_yn = 'Y'
+            WHERE pd.completed_dt <![CDATA[ >= ]]> DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+              AND pd.completed_dt <![CDATA[ < ]]> DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+            <if test='pgKind != null and pgKind != ""'>
+              AND pd.pg_kind = #{pgKind}
+            </if>
+            <if test='paymentMethodCd != null and paymentMethodCd != ""'>
+              AND pd.wm_payment_method = #{paymentMethodCd}
+            </if>
+            <if test='divisionBusiness != null and divisionBusiness !=""'>
+              AND pd.division_business = #{divisionBusiness}
+            </if>
+
+            <if test='differentType == "OVERLAP"'>
+                <choose>
+                    <when test='pgOids.size > 0'>
+                    AND pd.wm_pg_oid
+                    IN
+                    <foreach collection="pgOids" item="item" index="index" separator="," open="(" close=")">
+                        #{item}
+                    </foreach>
+                    </when>
+                    <otherwise> AND 1=0</otherwise>
+                </choose>
+            </if>
+        ) t
+        <if test='differentType != null and differentType != "" and differentType != "OVERLAP" '>
+            WHERE t.diffType = #{differentType}
+        </if>
+
+        ORDER BY t.purchaseNo , t.completedDt
+    </select>
+
+    <select id="selectPaymentList" parameterType="com.wemakeprice.escrow.common.dto.admin.PgPaymentCompareReq" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentCompareRes">
+        SELECT t.*
+        FROM
+        (
+	        SELECT
+                CASE WHEN p.method_cd = 'WKAO' AND p.pg_kind = 'INICIS' THEN 'KAKAO'
+                     WHEN p.method_cd = 'WDPY' THEN 'WONDER'
+                ELSE p.pg_kind END pgKind
+      	    , DATE_FORMAT(completed_dt , '%Y/%m/%d %H:%i:%s') AS completedDt
+            , CONCAT(pu.purchase_no,'') AS purchaseNo
+            , '-' AS claimNo
+            , p.pg_oid AS pgOid
+	        , p.pg_tid AS pgTid
+	        , p.parent_method_cd AS paymentMethod
+	        , mc.mc_nm AS paymentMethodName
+	        , p.amount AS paymentAmount
+	        , 'P' AS divisionBusiness
+            FROM wmp_escrow.purchase AS pu
+            INNER JOIN wmp_escrow.payment AS p
+            ON pu.payment_no = p.payment_no
+            LEFT OUTER JOIN wmp_public.mng_code AS mc
+	        ON p.parent_method_cd = mc.mc_cd
+            AND mc.use_yn = 'Y'
+            AND mc.gmc_cd = 'parent_method_cd'
+	        WHERE p.payment_status = 'F3'
+            AND p.pg_kind != 'NONE'
+
+            <choose>
+                <when test='schType == "purchaseNo"'>AND pu.purchase_no = #{schValue}</when>
+                <when test='schType == "pgTid"'>AND p.pg_tid = #{schValue}</when>
+                <otherwise> AND 1=0</otherwise>
+            </choose>
+
+	        UNION ALL
+
+	        SELECT
+                CASE WHEN p.method_cd = 'WKAO' AND p.pg_kind = 'INICIS' THEN 'KAKAO'
+                     WHEN p.method_cd = 'WDPY' THEN 'WONDER'
+                ELSE p.pg_kind END pgKind
+	        , DATE_FORMAT(cp.pg_cancel_date , '%Y/%m/%d %H:%i:%s') AS completedDt
+            , CONCAT(cp.purchase_no,'') AS purchaseNo
+            , CONCAT(cp.claim_no,'') AS claimNo
+            , p.pg_oid AS pgOid
+	        , IF(cp.pg_part_yn = 'Y' , cp.pg_part_tid , p.pg_tid) AS pgTid
+	        , cp.payment_method AS paymentMethod
+	        , mc.mc_nm AS paymentMethodName
+	        , cp.payment_amount * -1 AS paymentAmount
+	        , 'C' AS divisionBusiness
+	        FROM wmp_escrow.claim_payment AS cp
+	        INNER JOIN wmp_escrow.payment AS p
+	        ON cp.payment_no = p.payment_no
+            LEFT OUTER JOIN wmp_public.mng_code AS mc
+	        ON p.parent_method_cd = mc.mc_cd
+            AND mc.use_yn = 'Y'
+            AND mc.gmc_cd = 'parent_method_cd'
+	        WHERE cp.payment_type = 'PG'
+            AND cp.payment_status = 'P3'
+
+            <choose>
+              <when test='schType == "purchaseNo"'>AND cp.purchase_no = #{schValue}</when>
+              <when test='schType == "pgTid"'>AND p.pg_tid = #{schValue}</when>
+              <otherwise> AND 1=0</otherwise>
+            </choose>
+        ) t
+        ORDER BY t.purchaseNo , t.completedDt
+    </select>
+
+    <select id="selectPgList" parameterType="com.wemakeprice.escrow.common.dto.admin.PgPaymentCompareReq" resultType="com.wemakeprice.escrow.common.dto.admin.PgCompareRes">
+        SELECT
+            CASE WHEN p.method_cd = 'WKAO' AND p.pg_kind = 'INICIS' THEN 'KAKAO'
+                 WHEN p.method_cd = 'WDPY' THEN 'WONDER'
+            ELSE p.pg_kind END pgKind
+        , pi.pg_mid AS mid
+        , DATE_FORMAT(pi.completed_dt , '%Y/%m/%d %H:%i:%s') AS completedDt
+        , pu.purchase_no AS purchaseNo
+        , IF(pi.division_business = 'C' , claim_no , '-') AS claimNo
+        , pi.pg_oid AS pgOid
+        , pi.pg_tid AS pgTid
+        , pi.parent_method_cd AS paymentMethod
+        , mc.mc_nm AS paymentMethodName
+        , IF(pi.division_business = 'C' , pi.approval_amount * -1 , pi.approval_amount) AS paymentAmount
+        , pi.division_business AS divisionBusiness
+        FROM pg_approval_import pi
+        INNER JOIN wmp_escrow.payment AS p
+        ON p.pg_oid = pi.pg_oid
+        AND p.payment_status = 'F3'
+        AND p.pg_kind != 'NONE'
+        INNER JOIN wmp_escrow.purchase AS pu
+        ON pu.payment_no = p.payment_no
+        LEFT JOIN wmp_escrow.claim_payment cp
+        ON pu.purchase_no = cp.purchase_no
+        AND  ( CASE WHEN cp.pg_part_yn = 'Y' THEN pi.pg_tid = cp.pg_part_tid ELSE 1=1 END )
+        AND cp.payment_type = 'PG'
+        AND cp.payment_status = 'P3'
+        LEFT JOIN wmp_public.mng_code AS mc
+        ON p.parent_method_cd = mc.mc_cd
+        AND mc.use_yn = 'Y'
+        AND mc.gmc_cd = 'parent_method_cd'
+        WHERE
+        <choose>
+            <when test='schType == "purchaseNo"'>pu.purchase_no = #{schValue}</when>
+            <when test='schType == "pgTid"'>pi.pg_tid = #{schValue}</when>
+            <otherwise> 1=0</otherwise>
+        </choose>
+
+        ORDER BY  purchaseNo , completedDt
+    </select>
+
+
+    <select id="selectSettleCompareSumInfo" parameterType="com.wemakeprice.escrow.common.dto.admin.PgSettleCompareSumInfoReq" resultType="com.wemakeprice.escrow.common.dto.admin.PgSettleCompareSumInfoRes">
+
+        SELECT mc.mc_nm AS pgKind
+        , IFNULL(t.apporvalPaymentAmt , 0) AS apporvalPaymentAmt
+        , IFNULL(t.cancelPaymentAmt, 0) AS cancelPaymentAmt
+        , IFNULL(t.approvalFeeAmt, 0) AS approvalFeeAmt
+        , IFNULL(t.cancelFeeAmt, 0) AS cancelFeeAmt
+        , IFNULL(t.approvalVatAmt , 0)AS approvalVatAmt
+        , IFNULL(t.cancelVatAmt, 0) AS cancelVatAmt
+        , IFNULL(t.approvalSettleAmt, 0) AS approvalSettleAmt
+        , IFNULL(t.cancelSettleAmt, 0) AS cancelSettleAmt
+        FROM
+        wmp_public.mng_code AS mc
+        LEFT OUTER JOIN
+        (
+            <![CDATA[
+            SELECT psi.pg_kind AS pgKind
+            , SUM(IFNULL(if(psi.division_business = 'P', psi.payment_amount, 0),0)) AS apporvalPaymentAmt
+            , (SUM(IFNULL(if(psi.division_business = 'C', psi.payment_amount, 0),0))) * -1 AS cancelPaymentAmt
+            , SUM(IFNULL(if(psi.division_business = 'P', psi.fee_amount , 0),0)) AS approvalFeeAmt
+            , (SUM(IFNULL(if(psi.division_business = 'C', psi.fee_amount , 0),0))) * -1 AS cancelFeeAmt
+            , SUM(IFNULL(if(psi.division_business = 'P', psi.vat_amount , 0),0)) AS approvalVatAmt
+            , (SUM(IFNULL(if(psi.division_business = 'C', psi.vat_amount , 0),0))) * -1 AS cancelVatAmt
+            , SUM(IFNULL(if(psi.division_business = 'P', psi.settle_amount , 0),0)) AS approvalSettleAmt
+            , (SUM(IFNULL(if(psi.division_business = 'C', psi.settle_amount , 0),0))) * -1 AS cancelSettleAmt
+            FROM pg_settle_import AS psi
+            WHERE
+              psi.basic_dt >= DATE_FORMAT(#{schStartDt}, '%Y%m%d')
+              AND psi.basic_dt <= DATE_FORMAT(#{schEndDt}, '%Y%m%d')
+            ]]>
+            <if test='pgKind != null and pgKind != ""'>
+              AND psi.pg_kind = #{pgKind}
+            </if>
+            <if test="serverType == 'PROD' ">
+              AND psi.pg_oid regexp '^[0-9]+$'
+            </if>
+
+            GROUP BY psi.pg_kind
+        ) t
+        ON t.pgKind = mc.mc_cd
+        WHERE mc.use_yn = 'Y'
+        AND mc.gmc_cd = 'pg_kind'
+        <if test='pgKind != null and pgKind != ""'>
+            AND mc.mc_cd = #{pgKind}
+        </if>
+        ORDER BY mc.priority ASC
+
+    </select>
+
+    <select id="selectSettleCompareInfoList" parameterType="com.wemakeprice.escrow.common.dto.admin.PgSettleCompareListReq" resultType="com.wemakeprice.escrow.common.dto.admin.PgSettleCompareListRes">
+        SELECT
+            CASE WHEN pay.method_cd = 'WKAO' AND pay.pg_kind = 'INICIS' THEN 'KAKAO'
+                 WHEN pay.method_cd = 'WDPY' THEN 'WONDER'
+            ELSE pay.pg_kind END pgKind
+        ,	pay.pg_mid  AS pgMid
+        ,	pay.completed_dt  AS completedDt
+        ,   DATE_FORMAT(psi.basic_dt, '%Y/%m/%d') AS basicDt
+        ,	pur.purchase_no AS purchaseNo
+        ,	pay.payment_no  AS paymentNo
+        ,	psi.pg_oid  AS pgOid
+        ,	pay.pg_tid  AS pgTid
+        ,	psi.parent_method_cd  AS parentMethodCd
+        ,	psi.payment_amount  AS paymentAmount
+        ,	psi.fee_amount  AS feeAmount
+        ,	psi.vat_amount  AS vatAmount
+        ,	psi.settle_amount AS settleAmount
+        ,	psi.division_business AS divisionBusiness
+        FROM pg_settle_import AS psi
+        INNER JOIN wmp_escrow.payment AS pay ON pay.pg_oid = psi.pg_oid
+        INNER JOIN wmp_escrow.purchase AS pur ON pay.payment_no = pur.payment_no
+        <where>
+            <choose>
+                <when test='schType == "purchaseNo"'> pur.purchase_no = #{schValue}</when>
+                <when test='schType == "pgTid"'>  pay.pg_tid = #{schValue}</when>
+                <otherwise> 1=0</otherwise>
+            </choose>
+        </where>
+
+
+    </select>
+
+
+    <select id="selectWmpPointSumInfo" parameterType="com.wemakeprice.escrow.common.dto.admin.PgCompareReq" resultType="com.wemakeprice.escrow.common.dto.admin.WmpPointCompareSumInfoRes">
+        <![CDATA[
+        SELECT
+                SUM(main.wmpApprovalCashPoint) AS wmpApprovalCashPoint
+            ,   SUM(main.wmpApprovalFreePoint) AS wmpApprovalFreePoint
+            ,   SUM(main.wmpCancelCashPoint) AS wmpCancelCashPoint
+            ,   SUM(main.wmpCancelFreePoint) AS wmpCancelFreePoint
+
+            ,   SUM(main.pointApprovalCashPoint) AS pointApprovalCashPoint
+            ,   SUM(main.pointApprovalFreePoint) AS pointApprovalFreePoint
+            ,   SUM(main.pointCancelCashPoint) AS pointCancelCashPoint
+            ,   SUM(main.pointCancelFreePoint) AS pointCancelFreePoint
+        FROM
+        (
+              SELECT
+                      SUM(t1.wmpApprovalCashPoint) AS wmpApprovalCashPoint
+                  ,   SUM(t1.wmpApprovalFreePoint) AS wmpApprovalFreePoint
+                  ,   SUM(t1.wmpCancelCashPoint) AS wmpCancelCashPoint
+                  ,   SUM(t1.wmpCancelFreePoint) AS wmpCancelFreePoint
+                  ,   0 AS pointApprovalCashPoint
+                  ,   0 AS pointApprovalFreePoint
+                  ,   0 AS pointCancelCashPoint
+                  ,   0 AS pointCancelFreePoint
+              FROM
+              (
+                  SELECT
+                          SUM(IFNULL(seed.paid_point_amount,0)) AS wmpApprovalCashPoint
+                      ,   SUM(IFNULL(seed.free_point_amount,0)) AS wmpApprovalFreePoint
+                      ,   0 AS wmpCancelCashPoint
+                      ,   0 AS wmpCancelFreePoint
+                  FROM  wmp_escrow.payment_seed AS seed
+                  WHERE seed.reg_dt >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+                    AND seed.reg_dt < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+                    AND seed.paid_point_amount + seed.free_point_amount > 0
+                    AND seed.payment_status IN ('F2','F3','F4','F8','F9')
+
+                  UNION ALL
+
+                  SELECT
+                          0 AS wmpApprovalCashPoint
+                      ,   0 AS wmpApprovalFreePoint
+                      ,   SUM(seed.paid_point_amount) AS wmpCancelCashPoint
+                      ,   SUM(seed.free_point_amount) AS wmpCancelFreePoint
+                  FROM wmp_escrow.payment_seed AS seed
+                  WHERE seed.chg_dt >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+                    AND seed.chg_dt < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+                    AND seed.paid_point_amount + seed.free_point_amount > 0
+                    AND seed.payment_status IN ('F4','F8','F9')
+
+                  UNION ALL
+
+                  SELECT
+                          0 AS wmpApprovalCashPoint
+                      ,   0 AS wmpApprovalFreePoint
+                      ,   SUM(IFNULL(cp.pay_point_amount,0)) AS wmpCancelCashPoint
+                      ,   SUM(IFNULL(cp.free_point_amount,0)) AS wmpCancelFreePoint
+                  FROM wmp_escrow.claim_payment AS cp
+                  WHERE cp.chg_date >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+                    AND cp.chg_date < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+                    AND cp.payment_type IN ('PP','PT')
+                    AND cp.payment_status = 'P3'
+              ) AS t1
+
+              UNION ALL
+
+              SELECT
+                      0 AS wmpApprovalCashPoint
+                  ,   0 AS wmpApprovalFreePoint
+                  ,   0 AS wmpCancelCashPoint
+                  ,   0 AS wmpCancelFreePoint
+                  ,   IFNULL(SUM(CASE WHEN po.division_business = 'P' AND po.is_cash = 'Y' THEN po.amount ELSE 0  END),0) AS pointApprovalCashPoint
+                  ,   IFNULL(SUM(CASE WHEN po.division_business = 'P' AND po.is_cash = 'N' THEN po.amount ELSE 0  END),0) AS pointApprovalFreePoint
+                  ,   IFNULL(SUM(CASE WHEN po.division_business = 'C' AND po.is_cash = 'Y' THEN po.amount ELSE 0  END),0) AS pointCancelCashPoint
+                  ,   IFNULL(SUM(CASE WHEN po.division_business = 'C' AND po.is_cash = 'N' THEN po.amount ELSE 0  END),0) AS pointCancelFreePoint
+              FROM wmp_point_import AS po
+              WHERE po.completed_dt >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+                AND po.completed_dt < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+        ) AS main
+        ]]>
+    </select>
+
+    <select id="selectWmpPointCompareList" parameterType="com.wemakeprice.escrow.common.dto.admin.PgCompareReq" resultType="com.wemakeprice.escrow.common.dto.admin.WmpPointCompareListRes">
+        <![CDATA[
+          SELECT
+			  main.purchase_no
+            , main.payment_no
+            , main.division_business
+            , main.division_business_name
+            , main.is_cash
+            , main.is_cash_name
+            , main.wmp_amount
+            , main.point_amount
+            , main.payment_reg_dt
+            , main.payment_chg_dt
+            , main.completed_dt
+            , main.parent_method_cd
+            , main.parent_method_name
+            , main.payment_status
+            , main.payment_status_name
+            , main.diffTypeName
+            , main.point_purchase_no
+            , main.claim_purchase_no
+            , main.pay_fail_purchase_no
+            , main.claim_fail_purhcase_no
+            , IF(main.wmp_amount != main.point_amount , 'O', 'X') AS DIFFAMT
+            , main.reg_dt
+        FROM
+        (
+            SELECT
+                    pur.purchase_no
+                ,   pay.payment_no
+                ,   po.division_business
+                ,   CASE
+                        WHEN po.division_business = 'P' THEN '승인'
+                        WHEN po.division_business = 'C' THEN '취소'
+                    ELSE '-' END AS division_business_name
+                ,   po.is_cash
+                ,   CASE
+                        WHEN po.is_cash = 'Y' THEN '유료'
+                        WHEN po.is_cash = 'N' THEN '무료'
+                    ELSE '-' END AS is_cash_name
+                ,   IFNULL(CASE WHEN po.division_business = 'P' AND po.is_cash = 'Y' THEN seed.paid_point_amount
+                         WHEN po.division_business = 'P' AND po.is_cash = 'N' THEN seed.free_point_amount
+                         WHEN po.division_business = 'C' AND po.is_cash = 'Y' THEN IF(seed.payment_status IN ('F4','F8','F9'), seed.paid_point_amount, claim.pay_point_amount)
+                         WHEN po.division_business = 'C' AND po.is_cash = 'N' THEN IF(seed.payment_status IN ('F4','F8','F9'), seed.free_point_amount, claim.free_point_amount)
+                    ELSE 0 END , 0) AS wmp_amount
+                ,   IFNULL(po.amount , 0) as point_amount
+                ,	seed.reg_dt as payment_reg_dt
+                ,	seed.chg_dt as payment_chg_dt
+                ,   po.reg_dt
+                ,   po.completed_dt
+                ,   pay.parent_method_cd
+                ,   paymethod.mc_nm AS parent_method_name
+                ,   pay.payment_status
+                ,   paystatus.mc_nm AS payment_status_name
+                ,   CASE
+                        WHEN po.division_business = 'P' AND po.amount > 0 AND po.is_cash = 'Y' AND seed.point_amount > 0 AND seed.paid_point_amount = 0 THEN '[포인트]건없음'
+                        WHEN po.division_business = 'P' AND po.amount > 0 AND po.is_cash = 'N' AND seed.point_amount > 0 AND seed.free_point_amount = 0 THEN '[포인트]건없음'
+                        WHEN po.division_business = 'P' AND po.is_cash = 'Y' AND seed.paid_point_amount != 0 AND seed.paid_point_amount != po.amount THEN '[포인트]금액차이'
+                        WHEN po.division_business = 'P' AND po.is_cash = 'N' AND seed.free_point_amount != 0 AND seed.free_point_amount != po.amount THEN '[포인트]금액차이'
+                        WHEN po.division_business = 'P' AND date_format(seed.reg_dt,'%Y-%m-%d') != date_format(po.completed_dt,'%Y-%m-%d') THEN '[포인트]시간차이'
+
+                        WHEN po.division_business = 'C' AND po.is_cash = 'Y' AND seed.payment_status IN ('F4','F8','F9') AND seed.paid_point_amount != po.amount THEN '[결제실패]금액차이'
+                        WHEN po.division_business = 'C' AND po.is_cash = 'N' AND seed.payment_status IN ('F4','F8','F9') AND seed.free_point_amount != po.amount THEN '[결제실패]금액차이'
+                        WHEN po.division_business = 'C' AND po.is_cash = 'Y' AND claim.pay_point_amount != po.amount THEN '[클레임]금액차이'
+                        WHEN po.division_business = 'C' AND po.is_cash = 'N' AND claim.free_point_amount != po.amount THEN '[클레임]금액차이'
+
+                 		WHEN pay_fail.purchase_no IS NOT NULL THEN '[포인트]건없음'
+                        WHEN claim_fail.purchase_no IS NOT NULL THEN '[클레임]실패'
+                    ELSE '-' END AS diffTypeName
+				 ,	po.purchase_no AS point_purchase_no
+				 ,	claim.purchase_no AS claim_purchase_no
+				 ,	pay_fail.purchase_no AS pay_fail_purchase_no
+				 ,	claim_fail.purchase_no AS claim_fail_purhcase_no
+            FROM wmp_point_import AS po
+            LEFT JOIN  wmp_escrow.purchase AS pur ON pur.purchase_no = po.purchase_no
+            INNER JOIN wmp_escrow.payment AS pay ON pur.payment_no = pay.payment_no
+            INNER JOIN wmp_escrow.payment_seed AS seed ON pur.payment_no = seed.payment_no
+            LEFT JOIN wmp_public.mng_code AS paymethod ON pay.parent_method_cd = paymethod.mc_cd AND paymethod.gmc_cd = 'parent_method_cd' AND paymethod.use_yn = 'Y'
+            LEFT JOIN wmp_public.mng_code AS paystatus ON pay.payment_status = paystatus.mc_cd AND paystatus.gmc_cd = 'payment_status' AND paystatus.use_yn = 'Y'
+            LEFT JOIN (
+						SELECT pur.purchase_no
+						FROM wmp_escrow.payment_seed AS seed
+						INNER JOIN wmp_escrow.purchase AS pur ON seed.payment_no = pur.payment_no
+						WHERE seed.reg_dt >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+						  AND seed.reg_dt < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+						  AND seed.paid_point_amount + seed.free_point_amount > 0
+                          AND NOT EXISTS (
+                              SELECT purchase_no
+                              FROM wmp_point_import
+                              WHERE division_business = 'P'
+                                AND completed_dt >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+                                AND completed_dt < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+                                AND pur.purchase_no = purchase_no
+						  )
+            ) AS pay_fail ON pur.purchase_no = pay_fail.purchase_no
+            LEFT JOIN (
+						SELECT
+								claim_f.purchase_no
+						FROM wmp_escrow.claim_payment AS claim_f
+						WHERE claim_f.payment_status = 'P3' AND claim_f.payment_type IN ('PP','PT')
+								AND claim_f.chg_date >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+								AND claim_f.chg_date < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+                                AND claim_f.pay_point_amount + claim_f.free_point_amount > 0
+                                AND NOT EXISTS (
+                                    SELECT purchase_no
+                                    FROM wmp_point_import
+                                    WHERE completed_dt >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+                                        AND completed_dt < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+                                        AND division_business = 'C'
+                                        AND claim_f.purchase_no = purchase_no
+                                )
+            ) AS claim_fail ON pur.purchase_no = claim_fail.purchase_no
+            LEFT JOIN (
+						SELECT
+								cp.purchase_no
+                            , SUM(cp.pay_point_amount) AS pay_point_amount
+							, SUM(cp.free_point_amount) AS free_point_amount
+						FROM wmp_escrow.claim_payment AS cp
+						WHERE cp.payment_status = 'P3' AND cp.payment_type IN ('PP','PT')
+								AND cp.chg_date >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+								AND cp.chg_date < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+                                AND cp.pay_point_amount + cp.free_point_amount > 0
+						GROUP BY cp.purchase_no
+			) AS claim ON po.purchase_no = claim.purchase_no
+            WHERE po.completed_dt >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+				AND po.completed_dt < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+                AND seed.payment_status IN ('F2','F3','F4','F8','F9')
+        ]]>
+
+            <if test='paymentMethodCd != null and paymentMethodCd != ""'>
+              AND pay.parent_method_cd = #{paymentMethodCd}
+            </if>
+
+            <if test='divisionBusiness != null and divisionBusiness != ""'>
+              AND po.division_business = #{divisionBusiness}
+            </if>
+
+            <if test='paymentStatus != null and paymentStatus != ""'>
+                AND pay.payment_status  = #{paymentStatus}
+            </if>
+
+            <if test='isCash != null and isCash != ""'>
+                AND po.is_cash = #{isCash}
+            </if>
+        ) AS main
+    </select>
+
+    <select id="selectDailyPgList" parameterType="com.wemakeprice.escrow.common.dto.admin.DailyPgInfoReq" resultType="com.wemakeprice.escrow.common.dto.admin.DailyPgInfoRes">
+        <![CDATA[
+        SELECT di.seq
+        , di.title
+        , di.content
+        , IFNULL(emp_r.emp_nm, di.reg_id) AS reg_nm
+        , DATE_FORMAT(reg_dt,'%Y-%m-%d %H:%i:%s') AS reg_dt
+        , IFNULL(emp_c.emp_nm, di.chg_id) AS chg_nm
+        , DATE_FORMAT(chg_dt,'%Y-%m-%d %H:%i:%s') AS chg_dt
+        FROM pg_compare_daily_info di
+        JOIN wmp_public.employee emp_r ON di.reg_id = emp_r.emp_no
+        JOIN wmp_public.employee emp_c ON di.chg_id = emp_c.emp_no
+        WHERE di.reg_dt >= DATE_FORMAT(#{schStartDt}, '%Y-%m-%d %H:%i:%s')
+        AND di.reg_dt < DATE_ADD(DATE_FORMAT(#{schEndDt}, '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+        ]]>
+        <if test='schValue != null and schValue != ""'>
+            AND di.title LIKE CONCAT('%',#{schValue}, '%')
+        </if>
+        ORDER BY di.seq DESC
+    </select>
+
+    <select id="selectDailyPgInfo" parameterType="com.wemakeprice.escrow.common.dto.admin.DailyPgInfoReq" resultType="com.wemakeprice.escrow.common.dto.admin.DailyPgInfoRes">
+        SELECT seq
+        , title
+        , content
+        FROM pg_compare_daily_info
+        WHERE seq = #{seq}
+    </select>
+
+    <insert id="insertDailyPgInfo" parameterType="com.wemakeprice.escrow.common.dto.admin.DailyPgInfoReq" useGeneratedKeys="true" keyProperty="seq">
+        INSERT INTO pg_compare_daily_info (
+            title,
+            content,
+            reg_id,
+            reg_dt,
+            chg_id,
+            chg_dt
+        )
+        VALUES (
+            #{title},
+            #{content},
+            #{userId},
+            NOW(),
+            #{userId},
+            NOW()
+        )
+    </insert>
+
+    <update id="updateDailyPgInfo" parameterType="com.wemakeprice.escrow.common.dto.admin.DailyPgInfoReq">
+        UPDATE pg_compare_daily_info
+        SET title = #{title}
+        ,   content = #{content}
+        ,   chg_id = #{userId}
+        ,   chg_dt = NOW()
+        WHERE seq = #{seq}
+    </update>
+
+    <select id="getPgCompareReasonList" parameterType="com.wemakeprice.escrow.common.dto.admin.PgCompareReasonReq" resultType="com.wemakeprice.escrow.common.dto.admin.PgCompareReasonRes">
+        <![CDATA[
+        SELECT pi.seq
+        , pi.basic_dt
+        , pi.pg_kind
+        , pi.reason_code
+        , pi.division_business
+        , IF(pi.division_business = 'P', '승인', '취소') AS division_business_nm
+        , IFNULL(pur.purchase_no, '-') AS purchase_no
+        , IFNULL(pur.order_dt, '-') AS order_dt
+        , pi.payment_amount
+        , pi.approval_amount
+        , pi.discount_amount
+        , pi.is_cash
+        , CASE
+              WHEN pi.is_cash = 'Y' THEN '유료'
+              WHEN pi.is_cash = 'N' THEN '무료'
+          ELSE '-' END AS is_cash_name
+        , pi.parent_method_cd
+        , pi.note
+        , pi.reg_id
+        , pi.reg_dt
+        , pi.chg_id
+        , pi.chg_dt
+        FROM pg_compare_reason_info pi
+        LEFT JOIN wmp_escrow.purchase AS pur ON pur.purchase_no = pi.purchase_no
+        WHERE pi.basic_dt = #{schEndDt}
+        AND pi.use_yn = 'Y'
+        ]]>
+        ORDER BY pi.pg_kind ASC, pi.reason_code ASC
+    </select>
+
+    <insert id="insertPgCompareReasonInfo" parameterType="com.wemakeprice.escrow.common.dto.admin.PgCompareReasonReq" useGeneratedKeys="true" keyProperty="seq">
+        INSERT INTO pg_compare_reason_info (
+            basic_dt,
+            pg_kind,
+            reason_code,
+            division_business,
+            purchase_no,
+            payment_amount,
+            approval_amount,
+            discount_amount,
+            is_cash,
+            parent_method_cd,
+            <if test='note != null and note != ""'>
+              note,
+            </if>
+            use_yn,
+            reg_id,
+            chg_id
+        )
+        VALUES (
+            #{basicDt},
+            #{pgKind},
+            #{reasonCode},
+            #{divisionBusiness},
+            #{purchaseNo},
+            #{paymentAmount},
+            #{approvalAmount},
+            #{discountAmount},
+            #{isCash},
+            #{parentMethodCd},
+            <if test='note != null and note != ""'>
+               #{note},
+            </if>
+            #{useYn},
+            #{regId},
+            #{regId}
+        )
+    </insert>
+
+    <update id="updatePgCompareReasonInfo" parameterType="com.wemakeprice.escrow.common.dto.admin.PgCompareReasonReq">
+        UPDATE pg_compare_reason_info
+        SET pg_kind = #{pgKind}
+        ,   reason_code = #{reasonCode}
+        ,   division_business = #{divisionBusiness}
+        ,   purchase_no = #{purchaseNo}
+        ,   payment_amount = #{paymentAmount}
+        ,   approval_amount = #{approvalAmount}
+        ,   discount_amount = #{discountAmount}
+        ,   is_cash = #{isCash}
+        ,   parent_method_cd = #{parentMethodCd}
+        <if test='note != null and note != ""'>
+             ,   note = #{note}
+        </if>
+        ,   use_yn = #{useYn}
+        ,   chg_id = #{regId}
+        ,   chg_dt = NOW()
+        WHERE seq = #{seq}
+    </update>
+</mapper>

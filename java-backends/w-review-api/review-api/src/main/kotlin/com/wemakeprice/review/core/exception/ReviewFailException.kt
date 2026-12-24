@@ -1,0 +1,9 @@
+package com.wemakeprice.review.core.exception
+
+import com.wemakeprice.review.core.ResponseCode
+
+class ReviewFailException : ReviewExceptionAbstract(ResponseCode.REVIEW_FAIL_EXCEPTION)
+
+class ReviewFailToCreatePhaseException : ReviewExceptionAbstract(ResponseCode.FAIL_TO_CREATE_PHASE)
+
+class ReviewFailToInspectionProdException : ReviewExceptionAbstract(ResponseCode.FAIL_TO_INSPECTION_PROD)

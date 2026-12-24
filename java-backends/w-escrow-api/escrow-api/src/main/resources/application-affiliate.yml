@@ -1,0 +1,38 @@
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+spring:
+  profiles: local, dev
+
+channel-id:
+  adison: 1000183
+  payco: 1000152
+  toss: 1000197
+
+---
+spring:
+  profiles: qa
+
+channel-id:
+  adison: 1000187
+  payco: 1000134
+  toss: 1000191
+
+---
+spring:
+  profiles: stg
+
+channel-id:
+  adison: 1000188
+  payco: 0
+  toss: 1000189
+
+---
+spring:
+  profiles: prod
+
+channel-id:
+  adison: 1000291
+  payco: 1000319
+  toss: 1000338

@@ -1,0 +1,49 @@
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 60000
+      realTimeCheck:
+        connectTimeout: 5000
+        readTimeout: 10000
+
+---
+spring:
+  profiles: local, dev
+
+feign:
+  client:
+    config:
+      front:
+        url: http://internal.example.com
+
+---
+spring:
+  profiles: qa
+
+feign:
+  client:
+    config:
+      front:
+        url: http://internal.example.com
+
+---
+spring:
+  profiles: stg, perf
+
+feign:
+  client:
+    config:
+      front:
+        url: http://internal.example.com
+
+---
+spring:
+  profiles: prod
+
+feign:
+  client:
+    config:
+      front:
+        url: http://internal.example.com

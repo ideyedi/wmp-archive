@@ -1,0 +1,54 @@
+{%- set project       = salt.pillar.get('project') -%}
+{%- set profile       = salt.pillar.get('profile') -%}
+{%- set tomcat_user   = salt.pillar.get('tomcat:user') -%}
+{%- set umask         = salt.pillar.get('projects:' ~ project ~ ':umask') -%}
+{%- set jmx_port      = salt.pillar.get('projects:' ~ project ~ ':jmx:port') -%}
+{%- set jmx_user_file = salt.pillar.get('projects:' ~ project ~ ':jmx:user-file') -%}
+{%- set jmx_pass_file = salt.pillar.get('projects:' ~ project ~ ':jmx:pass-file') -%}
+{%- set catalina_opts = salt.pillar.get('projects:' ~ project ~ ':catalina:opts') -%}
+{%- set java_opts     = salt.pillar.get('projects:' ~ project ~ ':java:opts') -%}
+{%- set timeout       = salt.pillar.get('projects:' ~ project ~ ':conf:timeout') -%}
+{%- if salt.network.ip_addrs(type='public')[0] is defined -%}
+{%- set remote_ip = salt.network.ip_addrs(type='public')[0] -%}
+{%- else -%}
+{%- set remote_ip = salt.network.ip_addrs(type='private')[0] -%}
+{%- endif -%}
+TOMCAT_USER={{ tomcat_user }}
+{%- set tomcat_env = salt.pillar.get('tomcat:env') -%}
+{%- if tomcat_env %}
+{%- for key, val in tomcat_env.items() %}
+{{ key }}={{ val }}
+{%- endfor %}
+{%- endif %}
+
+{%- if umask %}
+UMASK={{ umask }}
+{%- endif %}
+CATALINA_PID=/opt/{{ project }}/run/{{ project }}.pid
+{%- for opt in catalina_opts %}
+CATALINA_OPTS="$CATALINA_OPTS {{ opt }}"
+{%- endfor %}
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote"
+CATALINA_OPTS="$CATALINA_OPTS -Djava.rmi.server.hostname={{ remote_ip }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.port={{ jmx_port }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.rmi.port={{ jmx_port }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.ssl=false"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.authenticate=true"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.access.file=$CATALINA_BASE/conf/{{ jmx_user_file }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.password.file=$CATALINA_BASE/conf/{{ jmx_pass_file }}"
+CATALINA_OPTS="$CATALINA_OPTS -XX:+HeapDumpOnOutOfMemoryError"
+CATALINA_OPTS="$CATALINA_OPTS -XX:HeapDumpPath=$CATALINA_BASE/logs"
+CATALINA_OPTS="$CATALINA_OPTS -XX:ErrorFile=$CATALINA_BASE/logs/hs_err_pid%p.log"
+
+JAVA_OPTS="$JAVA_OPTS -Dspring.profiles.active={{ profile }}"
+{%- for opt in salt.pillar.get('projects:' ~ project ~ ':java:opts') %}
+JAVA_OPTS="$JAVA_OPTS {{ opt }}"
+{%- endfor %}
+
+ADD_OPTS="$CATALINA_BASE/bin/setenv2.sh"
+test -r $ADD_OPTS && . $ADD_OPTS
+
+for add_env in $(ls $CATALINA_BASE/bin/setenv.d/*.sh)
+do
+    test -r $add_env && . $add_env
+done

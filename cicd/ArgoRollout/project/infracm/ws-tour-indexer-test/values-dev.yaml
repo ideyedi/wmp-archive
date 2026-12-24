@@ -1,0 +1,46 @@
+image:
+  tag: develop
+  pullPolicy: Always
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 2048Mi
+  requests:
+    cpu: 1000m
+    memory: 2048Mi
+
+node:
+  env: development
+  node_config_dir: /home/ubuntu/ws-tour-indexer/config
+
+cronjob:
+  crons:
+    "0":
+      name: hms-full-import-agent
+      command: "echo 'node /home/ubuntu/ws-tour-indexer/hms-full-import-agent.js'"
+      schedule: "0 8 * * *"
+    "1":
+      name: pms-full-import-agent
+      command: "echo 'node /home/ubuntu/ws-tour-indexer/pms-full-import-agent.js'"
+      schedule: "10 8 * * *"
+    "2":
+      name: ams-full-import-agent
+      command: "echo 'node /home/ubuntu/ws-tour-indexer/ams-full-import-agent.js'"
+      schedule: "0 9 * * *"
+    "3":
+      name: region-full-import-agent
+      command: "echo 'node /home/ubuntu/ws-tour-indexer/region-full-import-agent.js'"
+      schedule: "10 9 * * *"
+    "4":
+      name: address-full-import-agent
+      command: "echo 'node /home/ubuntu/ws-tour-indexer/address-full-import-agent.js'"
+      schedule: "15 9 * * *"
+    "5":
+      name: suggest-full-import-agent
+      command: "echo 'node /home/ubuntu/ws-tour-indexer/suggest-full-import-agent.js'"
+      schedule: "20 9 * * *"
+    "6":
+      name: hms-global-full-import-agent
+      command: "echo 'node /home/ubuntu/ws-tour-indexer/hms-global-full-import-agent.js'"
+      schedule: "33 9 * * *"

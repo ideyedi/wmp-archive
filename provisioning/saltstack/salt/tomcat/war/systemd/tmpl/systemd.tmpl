@@ -1,0 +1,33 @@
+{%- set project         = salt.pillar.get('project') -%}
+{%- set tomcat_home     = salt.pillar.get('tomcat:home') -%}
+{%- set java_home       = salt.pillar.get('projects:' ~ project ~ ':java:home') -%}
+{%- set tomcat_timeout  = salt.pillar.get('tomcat:env:SERVICE_START_WAIT_TIME')|default(90, true) -%}
+{%- set module_dic      = salt.pillar.get('projects:' ~ project ~ ':module') -%}
+[Unit]
+Description=Apache Tomcat Web Application Container({{ project }})
+After=network.target
+
+[Service]
+Type=forking
+PIDFile=/opt/{{ project }}/run/{{ project }}.pid
+
+Environment=LD_LIBRARY_PATH=/usr/local/apr/lib
+Environment=CATALINA_HOME={{ tomcat_home }}
+Environment=CATALINA_BASE=/opt/{{ project }}
+Environment=JAVA_HOME={{ java_home }}
+{%- if module_dic -%}
+  {%- for module_name,module_path in module_dic.items() -%}
+    {%- if module_path %}
+Environment=LD_LIBRARY_PATH=$LD_LIBRARY_PATH:{{ module_path }}
+    {%- endif %}
+  {%- endfor -%}
+{%- endif %}
+LimitNOFILE=1048576
+
+ExecStart={{ tomcat_home }}/bin/daemon.sh start
+ExecStop={{ tomcat_home }}/bin/daemon.sh  stop
+
+TimeoutStartSec={{ tomcat_timeout + 30 }}
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+[local]
+localhost
+
+[nd-vsearch-api]
+api01a.dev.vsearch.nd       ansible_host=10.107.12.156
+
+[nd-vsearch-batch]
+indexer01.dev.vsearch.nd    ansible_host=10.107.11.25
+
+[nd-ves-elk]
+v-es01a.dev.elk.nd          ansible_host=10.107.13.60
+v-es02a.dev.elk.nd          ansible_host=10.107.13.64
+v-es03a.dev.elk.nd          ansible_host=10.107.13.55
+
+[message-failover-logstash]
+api01a.dev.message-failover-logstash.nd       ansible_host=10.107.13.111
+
+[message-success-logstash]
+api01a.dev.message-logstash.nd                ansible_host=10.107.13.93
+
+[nd-cmdb-admin]
+front02a.dev.cmdb.nd   ansible_host=10.107.13.113
+front03a.dev.cmdb.nd   ansible_host=10.107.13.118

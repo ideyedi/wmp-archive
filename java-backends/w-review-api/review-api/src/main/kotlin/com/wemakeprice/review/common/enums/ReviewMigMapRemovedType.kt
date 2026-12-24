@@ -1,0 +1,13 @@
+package com.wemakeprice.review.common.enums
+
+enum class ReviewMigMapRemovedType(val type: String) {
+    EMPTY_REIVEWS(Const.EMPTY_REIVEWS),
+    EMPTY_BRANDNEW_ITEM_EXPERIENCE_GROUP_REVIEWS(Const.EMPTY_BRANDNEW_ITEM_EXPERIENCE_GROUP_REVIEWS),
+    EMPTY_ORG_PRODS(Const.EMPTY_ORG_PRODS);
+
+    object Const {
+        const val EMPTY_REIVEWS = "EMPTY_REIVEWS"
+        const val EMPTY_BRANDNEW_ITEM_EXPERIENCE_GROUP_REVIEWS = "EMPTY_BRANDNEW_ITEM_EXPERIENCE_GROUP_REVIEWS"
+        const val EMPTY_ORG_PRODS = "EMPTY_ORG_PRODS"
+    }
+}

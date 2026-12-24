@@ -1,0 +1,45 @@
+{%- set hostname      = salt.grains.get('nodename') -%}
+{%- set project       = salt.pillar.get('project') -%}
+{%- set jennifer_host = salt.pillar.get('projects:' ~ project ~ ':third_party:jennifer:host') -%}
+{%- set jennifer_port = salt.pillar.get('projects:' ~ project ~ ':third_party:jennifer:port') -%}
+{%- set instance_name = hostname.split('.') | join('_')|replace("_wemakeprice_org","")|replace("_nd","") -%}
+{%- set instance_id   = salt.grains.get('jennifer:agent:id') -%}
+
+server_address = {{ jennifer_host }}
+server_port    = {{ jennifer_port }}
+
+# default log_dir "{agent_home}/logs"
+# log_dir = {agent_home}/logs
+# log_file =
+# log_level : 1(info), 2(debug), 3(trace)
+# log_max_age : Working when log_rotation is activated. Valid ragne is (1-365)
+log_level = 1
+log_encoding = UTF-8
+log_rotation = true
+log_max_age = 30
+dump_active_service_max_age = 30
+# RT Class trace option
+# trace_file = false
+# trace_socket = false
+# trace_socket_wrapper = false
+# trace_collection = false
+# trace_throwable = false
+# trace_oom = false
+# trace_thread = false
+# trace_http_url_connection = false
+# trace_xml_parser = false
+# enable_datasource_trace = false
+# enable_reserved_context_pointcut = false
+# enable_reserved_connection_pointcut = false
+# enable_sql_pointcut = false
+# enable_reserved_sql_pointcut = false
+
+# domain_id : Valid range is (1-32767)
+domain_id = {{ jennifer_port }}
+
+# inst_id : Automatically assinged when agent is connected to server. Valid range is (1-32767)
+# inst_id =
+{% if instance_id -%}
+inst_id = {{ instance_id }}
+{%- endif %}
+inst_name = {{ instance_name }}

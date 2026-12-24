@@ -1,0 +1,2 @@
+[nd-vmypage-web]
+web01a.dev.vmypage.nd       ansible_host=10.107.13.82

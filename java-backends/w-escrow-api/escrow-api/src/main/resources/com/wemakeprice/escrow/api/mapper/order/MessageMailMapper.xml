@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.MessageMailMapper">
+
+    <!--
+        결제정보 조회
+    -->
+    <select id="selectPaymentSeed" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.payment.PaymentSeed">
+        SELECT /** ID:songyjun_1500_OrderVBankMapper_selectPaymentSeed 결제정보 조회 */
+        payment_no,
+        payment_status,
+        tot_amount,
+        pg_amount,
+        point_amount,
+        paid_point_amount,
+        free_point_amount,
+        chg_dt,
+        reg_dt
+        FROM
+        payment_seed
+        WHERE payment_no = #{paymentNo}
+    </select>
+
+    <!--
+        결제수단정보 조회
+    -->
+    <select id="selectPayment" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.payment.Payment">
+        SELECT /** ID:songyjun_1501_OrderVBankMapper_selectPayment 결제수단정보 조회 */
+        payment_seq,
+        payment_no,
+        parent_method_cd,
+        method_cd,
+        payment_status,
+        amount,
+        point_history_no,
+        pg_kind,
+        pg_mid,
+        pg_tid,
+        card_quota,
+        card_interest_yn,
+        cash_receipt_no,
+        vbank_no,
+        vbank_depositor_nm,
+        vbank_remitter_nm,
+        DATE_FORMAT(vbank_expire_dt, '%Y-%m-%d %H:%i:%s') AS vbank_expire_dt,
+        mobile_no,
+        request_dt,
+        completed_dt,
+        pg_oid,
+        reg_dt,
+        chg_dt
+        FROM
+        payment
+        WHERE payment_no = #{paymentNo}
+    </select>
+
+    <!--
+        구매정보조회
+    -->
+    <select id="selectPurchase" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.Purchase">
+        SELECT /** ID:songyjun_1504_OrderVBankMapper_selectPurchaseNo 구매정보조회 */
+            purchase_no,
+            payment_no,
+            DATE_FORMAT(order_dt, '%Y-%m-%d %H:%i:%s') AS order_dt,
+            tot_prod_price,
+            tot_ship_price,
+            tot_prod_discount,
+            tot_ship_discount,
+            cart_discount_price,
+            tot_payment_price,
+            pg_payment_price,
+            point_payment_price,
+            m_id,
+            nonmember_order_yn,
+            buyer_nm,
+            sender_nm,
+            buyer_phone,
+            app_nm,
+            reg_dt,
+            chg_dt
+        FROM
+            purchase
+        WHERE purchase_no = #{purchaseNo}
+    </select>
+
+    <!--
+        묶음정보 조회
+    -->
+    <select id="selectBundle" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.Bundle">
+        SELECT /** ID:songyjun_1505_OrderVBankMapper_selectBundle 묶음정보 조회 */
+        bundle_no,
+        purchase_no,
+        discount_price,
+        original_ship_price,
+        ship_price,
+        ship_policy_no,
+        bundle_kind,
+        ship_method,
+        prepayment_yn,
+        ship_type,
+        ship_fee,
+        free_condition,
+        diff_yn,
+        diff_count,
+        claim_ship_fee,
+        release_day,
+        release_time,
+        holiday_exception_yn,
+        chg_dt
+        FROM
+        bundle
+        WHERE purchase_no = #{purcahseNo}
+    </select>
+
+    <!--
+        배송정보 조회
+    -->
+    <select id="selectShipping" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.ship.Shipping">
+        SELECT /** ID:songyjun_1506_OrderVBankMapper_selectShipping 배송정보 조회 */
+        ship_no,
+        bundle_no,
+        m_id,
+        partner_id,
+        warehouse,
+        ship_status,
+        ship_method,
+        ship_addr_no,
+        ship_mng,
+        origin_ship_dt,
+        personal_oversea_no,
+        reg_dt,
+        chg_dt
+        FROM
+        shipping
+        WHERE bundle_no = #{bundleNo}
+    </select>
+
+    <!--
+        배송지 조회
+    -->
+    <select id="selectShippingAddress" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.ship.ShippingAddress">
+        SELECT /** ID:songyjun_1511_OrderVBankMapper_selectShippingAddress 배송지 조회 */
+        ship_addr_no,
+        receiver_nm AS receiver_name,
+        zipcode,
+        addr1,
+        addr2,
+        road_addr1,
+        road_addr2,
+        phone,
+        message_cd,
+        message,
+        safety_no_use_yn,
+        reg_dt,
+        chg_id,
+        chg_dt
+        FROM
+        shipping_address
+        WHERE ship_addr_no = #{shipAddrNo}
+    </select>
+
+    <!--
+        주문상품정보 조회
+    -->
+    <select id="selectOrderProd" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.OrderProd">
+        SELECT /** ID:songyjun_0310_ExternalOrderMapper_selectOrderProd 주문상품정보 조회 */
+        order_no,
+        purchase_no,
+        bundle_no,
+        prod_no,
+        prod_nm,
+        prod_qty,
+        prod_price,
+        order_price,
+        discount_price,
+        partner_id,
+        trade_type,
+        tax_yn,
+        seller_prod_cd,
+        md_emp_no,
+        platform,
+        affiliate_cd,
+        commission_type,
+        commission_rate,
+        commission_price,
+        cost_price,
+        opt_sel_use_yn,
+        opt_txt_use_yn,
+        prod_type,
+        reg_dt,
+        chg_dt
+        FROM
+        order_prod
+        WHERE bundle_no = #{bundleNo}
+    </select>
+
+    <!--
+    옵션정보 조회
+    -->
+    <select id="selectOrderOpt" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.OrderOpt">
+        SELECT /** ID:songyjun_0311_ExternalOrderMapper_selectOrderOpt */
+        order_opt_no,
+        order_no,
+        opt_no,
+        sopt1_title,
+        sopt1_val,
+        CONCAT(IFNULL(sopt2_title,''), IFNULL(sopt2_titles,'')) AS sopt2_title,
+        sopt2_val,
+        topt1_title,
+        topt1_val,
+        topt2_title,
+        topt2_val,
+        opt_qty,
+        seller_opt_cd,
+        stock_buy_no,
+        reg_dt
+        FROM
+        order_opt
+        WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="selectPaymentMethod" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        SELECT /** ID:songyjun_0016_AdminMapper_selectMethodCd */
+        method_cd,
+        method_nm,
+        parent_method_cd,
+        payment_kind,
+        use_yn,
+        platform,
+        img_url,
+        priority,
+        reg_id,
+        reg_dt,
+        chg_id,
+        chg_dt
+        FROM
+        payment_method
+        WHERE
+        parent_method_cd = #{parentMethodCd}
+        AND
+        method_cd = #{methodCd}
+
+    </select>
+
+</mapper>

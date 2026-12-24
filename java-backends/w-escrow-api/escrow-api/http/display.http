@@ -1,0 +1,27 @@
+### 주문서 전시 조회
+POST http://localhost:8080/v1/display-control/ordersheet
+accept: */*
+User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1
+Content-Type: application/json
+wmp-user-agent-type: MWEB
+
+{
+  "mid": 2004,
+  "businessMember": true,
+  "mobile1": "010",
+  "certificate": true,
+  "adult": true,
+  "smsCert": true,
+  "baseShipZipcode": "06174",
+  "categoryCodes": [
+    4005685
+  ],
+  "purchaseType": "NORMAL",
+  "adultLimit": true,
+  "localLiquor": false,
+  "containNpu": false,
+  "containIcp": false
+}
+
+###
+

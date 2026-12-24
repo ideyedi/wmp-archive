@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.dao.wmp_review.mapper.ReviewSlaveAdminTopicFeedMapper">
+    <select id="selectReviewTopicFeedInfoList" parameterType="com.wemakeprice.review.api.admin.topic.v4.feed.dto.ReviewTopicTeedParam" resultType="com.wemakeprice.review.api.admin.topic.v4.feed.dto.ReviewTopicFeedDto">
+        /** review-api.ReviewSlaveAdminTopicFeedMapper.selectReviewTopicFeedInfoList **/
+        SELECT a.*
+                , REPLACE(gcateCdsSet, ',_', '-') gcateCds
+        FROM (  SELECT
+                    trr.recommend_seq AS recommendSeq,
+                    trr.priority AS priority,
+                    trr.review_seq AS review_seq,
+                    Date_format(
+                    trr.disp_start_dt, '%Y-%m-%d %H:%i'
+                    ) AS dispStartDt,
+                    Date_format(
+                    trr.disp_end_dt, '%Y-%m-%d %H:%i'
+                    ) AS dispEndDt,
+                    trr.use_yn AS useYn,
+                    tr.score AS score,
+                    trr.reg_emp_no AS mId,
+                    tu.nickname AS nickname,
+                    COALESCE(tt.topic_name, '') AS topicName,
+                    tt.topic_seq AS topicSeq,
+                    Date_format(tr.reg_date, '%Y-%m-%d %H:%i') AS reviewRegDt,
+                    trr.reg_emp_nm AS regEmpNm,
+                    trr.chg_emp_nm AS chgEmpNm,
+                    Date_format(trr.reg_dt, '%Y-%m-%d %H:%i') AS regDt,
+                    Date_format(trr.chg_dt, '%Y-%m-%d %H:%i') AS chgDt,
+                    (
+                        SELECT GROUP_CONCAT(CONCAT(tc.gcate_cd, ',_', tc.disp_gcate_nm) ORDER BY tc.gcate_cd SEPARATOR ',') as gcateCds
+                        FROM tb_category tc
+                        INNER JOIN tb_view_category_group_large tvcgl ON tc.gcate_cd = tvcgl.gcate_cd AND tvcgl.use_yn ='y'
+                        INNER JOIN tb_view_category_divide tvcd ON tvcd.lcate_cd = tvcgl.lcate_cd AND tvcd.use_yn ='y'
+                        INNER JOIN tb_view_basic_prod_info tvbpi ON tvbpi.dcate_cd = tvcd.dcate_cd
+                        WHERE tvbpi.prod_no = tr.prod_no
+                          AND tc.use_yn ='y'
+                        GROUP BY tvbpi.prod_no
+                    ) AS gcateCdsSet
+                FROM tb_recommend_review trr
+                INNER JOIN tb_review tr ON trr.review_seq = tr.review_seq
+                INNER JOIN tb_user tu ON tr.review_m_id = tu.m_id
+                LEFT JOIN tb_topic_review ttr ON ttr.review_seq = trr.review_seq  AND ttr.del_yn = 'n'
+                LEFT JOIN tb_topic tt ON tt.topic_seq = ttr.topic_seq  AND tt.use_yn = 'y'
+                WHERE
+                  trr.disp_end_dt <![CDATA[ >= ]]> CONCAT(#{dispStartDt}, ' 00:00')
+                  AND trr.disp_start_dt <![CDATA[ <= ]]> CONCAT(#{dispEndDt}, ' 23:59')
+                <if test = '"TOPIC_NAME".equals(searchType) and topicName != null and !"".equals(topicName)'>
+                  AND tt.topic_name LIKE concat(#{topicName}, '%')
+                </if>
+                <if test = '"TOPIC_SEQ".equals(searchType) and topicSeq != 0'>
+                    AND tt.topic_seq = #{topicSeq}
+                </if>
+                <if test = 'useYn != null and !"".equals(useYn)'>
+                    AND trr.use_yn = #{useYn}
+                </if>
+        ) a
+        <if test = '"G_CATE_CD".equals(searchType) and gcateCd != 0'>
+            WHERE FIND_IN_SET(#{gcateCd},  gcateCdsSet)
+        </if>
+        ORDER BY recommendSeq ASC, priority ASC
+    </select>
+</mapper>

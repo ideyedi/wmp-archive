@@ -1,0 +1,14 @@
+git_url: https://internal.example.com/scm/pcs/pcs-etl.git
+build:
+build_tool_Version:
+testresultDependency: false
+tagging:
+sonar:
+webhook: true
+
+lockname: PROFILE-pcs
+max_deploy: true
+salt_func:
+    - state.apply
+salt_args:
+    - "rsync.deploy 'pillar={ project: BATCH_PROJECT, profile: BATCH_PROFILE, app_path: /opt/wmp-pcs/etl/build/, sub_dir: . }'"

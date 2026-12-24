@@ -1,0 +1,4 @@
+mirror:
+  ubuntu:
+  salt:
+  java:

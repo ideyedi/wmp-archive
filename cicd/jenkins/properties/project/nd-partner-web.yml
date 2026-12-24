@@ -1,0 +1,19 @@
+git_url: https://internal.example.com/scm/wonder/partner-web.git
+output: partner-web
+build: maven
+build_tool_Version: 3.5.0
+testresultDependency: false
+publish_artifact: maven_artfacts
+tagging:
+args: tomcat.war
+sonar: Maven
+webhook: true
+lockname:
+deploy_opt:
+    - ", pinpoint_agent: enable"
+    - ", java_opts: [ -DCSS_VER="
+    - "params.CSS_VER"
+    - ", -DJS_CACHE_VER="
+    - "params.JS_CACHE_VER"
+    - " ]"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus

@@ -1,0 +1,21 @@
+git_url: https://internal.example.com/scm/ticket/tfront-mobile.git
+output: tonestop-mobile
+build: gradle5
+build_tool_Version: none
+testresultDependency: false
+publish_artifact: gradle_multi_artifacts
+tagging: none
+args: tomcat.war
+sonar: GradleMulti
+webhook: false
+lockname:
+deploy_opt:
+    - ", pinpoint_agent: enable"
+    - ", java_opts: [ -DCSS_VER="
+    - "params.CSS_VER"
+    - ", -DFRONT_VER="
+    - "params.FRONT_VER"
+    - ", -DIMG_VER="
+    - "params.IMG_VER"
+    - " ]"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus

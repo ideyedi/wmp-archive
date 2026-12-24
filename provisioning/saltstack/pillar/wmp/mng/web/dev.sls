@@ -1,0 +1,3 @@
+ldap:                                                                                                                                                                                                                                      
+  wmp:
+    - pf-operation

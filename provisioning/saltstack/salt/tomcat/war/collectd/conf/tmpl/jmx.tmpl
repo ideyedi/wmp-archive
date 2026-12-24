@@ -1,0 +1,193 @@
+{%- set project     = salt.pillar.get('project') -%}
+{%- set hostname    = salt.grains.get('nodename') -%}
+{%- set jmx_user    = 'wmp_jmx' -%}
+{%- set jmx_pass    = 'wmp_jmx123!@#' -%}
+{%- set jmx_port    = salt.pillar.get('projects:' ~ project ~ ':jmx:port') -%}
+{%- set tomcat_port = salt.pillar.get('projects:' ~ project ~ ':conf:Service:Connector:port') -%}
+LoadPlugin java
+<Plugin "java">
+  JVMARG "-Djava.class.path=/usr/share/collectd/java/collectd-api.jar:/usr/share/collectd/java/generic-jmx.jar"
+  LoadPlugin "org.collectd.java.GenericJMX"
+
+  <Plugin "GenericJMX">
+    <MBean "classes">
+      ObjectName "java.lang:type=ClassLoading"
+      InstancePrefix "loadded-classes"
+      
+      <Value>
+        Type "gauge"
+        Table false
+        Attribute "LoadedClassCount"
+      </Value>
+    </MBean>
+
+    <MBean "gc">
+      ObjectName   "java.lang:type=GarbageCollector,*"
+      InstanceFrom "name"
+      
+      <Value>
+        Type "count"
+        Table false
+        Attribute "CollectionCount"
+      </Value>
+      
+      <Value>
+        Type "total_time_in_ms"
+        Table false
+        Attribute "CollectionTime"
+      </Value>
+    </MBean>
+
+    # Heap memory usage
+    <MBean "heap">
+      ObjectName "java.lang:type=Memory"
+      InstancePrefix "memory-heap"
+      
+      # Creates four values: committed, init, max, used
+      <Value>
+        Type "memory"  
+        Table true
+        Attribute "HeapMemoryUsage"
+      </Value>
+    </MBean>
+
+    # Non-heap memory usage
+    <MBean "nonheap">
+      ObjectName "java.lang:type=Memory"
+      InstancePrefix "memory-nonheap"
+      
+      # Creates four values: committed, init, max, used
+      <Value>
+        Type "memory"  
+        Table true
+        Attribute "NonHeapMemoryUsage"
+      </Value>
+    </MBean>
+
+    <MBean "memory_pool">
+      ObjectName "java.lang:type=MemoryPool,*"
+      InstanceFrom "name"
+      
+      <Value>
+        Type "memory"
+        Table true
+        Attribute "Usage"
+      </Value>
+    </MBean>
+
+    <MBean "thread_pool">
+      ObjectName "Catalina:type=ThreadPool,*"
+      InstanceFrom "name"
+      
+      <Value>
+        Type "threads" 
+        InstancePrefix "total"
+        Table false
+        Attribute "currentThreadCount"
+      </Value>
+      
+      <Value>
+        Type "threads" 
+        InstancePrefix "running"
+        Table false
+        Attribute "currentThreadsBusy"
+      </Value>
+    </MBean>
+
+    <MBean "dbcp2">
+      ObjectName "org.apache.commons.dbcp2:name=*,type=BasicDataSource"
+      InstancePrefix "dbcp2-"
+      InstanceFrom "name"
+
+      <Value>
+        Type "count"
+        InstancePrefix "active"
+        Table false
+        Attribute "NumActive"
+      </Value>
+
+      <Value>
+        Type "count"
+        InstancePrefix "idle"
+        Table false
+        Attribute "NumIdle"
+      </Value>
+    </MBean>
+
+    <MBean "dbcp2_connections">
+      ObjectName "org.apache.commons.dbcp2:name=*,type=BasicDataSource,connectionpool=connections"
+      InstancePrefix "dbcp2-"
+      InstanceFrom "name"
+
+      <Value>
+        Type "count"
+        InstancePrefix "active"
+        Table false
+        Attribute "NumActive"
+      </Value>
+
+      <Value>
+        Type "count"
+        InstancePrefix "idle"
+        Table false
+        Attribute "NumIdle"
+      </Value>
+
+      <Value>
+        Type "count"
+        InstancePrefix "waiter"
+        Table false
+        Attribute "NumWaiters"
+      </Value>
+    </MBean>
+
+    <MBean "catalina-req">
+      ObjectName "Catalina:type=GlobalRequestProcessor,*"
+      InstanceFrom "name"
+
+      <Value>
+        Type "bytes"
+        InstancePrefix "sent"
+        Table false
+        Attribute "bytesSent"
+      </Value>
+
+      <Value>
+        Type "bytes"
+        InstancePrefix "receive"
+        Table false
+        Attribute "bytesReceived"
+      </Value>
+
+      <Value>
+        Type "count"
+        InstancePrefix "error"
+        Table false
+        Attribute "errorCount"
+      </Value>
+
+      <Value>
+        Type "count"
+        InstancePrefix "request"
+        Table false
+        Attribute "requestCount"
+      </Value>
+    </MBean>
+
+    <Connection>
+      Host "{{ hostname }}:{{ tomcat_port }}"
+      ServiceURL "service:jmx:rmi:///jndi/rmi://localhost:{{ jmx_port }}/jmxrmi"
+      User "{{ jmx_user }}"
+      Password "{{ jmx_pass }}"
+      Collect "classes"
+      Collect "gc"
+      Collect "heap"
+      Collect "nonheap"
+      Collect "memory_pool"
+      Collect "thread_pool"
+      Collect "dbcp2"
+      Collect "dbcp2_connections"
+      Collect "catalina-req"
+    </Connection>
+  </Plugin>
+</Plugin>

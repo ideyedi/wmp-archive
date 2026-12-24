@@ -1,0 +1,9 @@
+### 주문서 조회
+GET http://internal.example.com:8080/order/selectCouponPopUp?cartPathNo=118052&payMethod=
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-user-agent-type: MWEB
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 1}
+
+###
+

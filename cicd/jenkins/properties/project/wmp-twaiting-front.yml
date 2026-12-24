@@ -1,0 +1,14 @@
+git_url: https://internal.example.com/scm/ticket/twaiting-front.git
+build:
+build_tool_Version: none
+testresultDependency: false
+tagging: none
+sonar:
+webhook: false
+
+lockname:
+max_deploy: true
+salt_func:
+    - state.apply
+salt_args:
+    - "rsync.deploy 'pillar={project: BATCH_PROJECT, profile: BATCH_PROFILE, app_path: /opt/wmp-twaiting-front, sub_dir: .}'"

@@ -1,0 +1,14 @@
+---
+- include_vars:
+    dir: "vars"
+    depth: 1
+
+- name: Check systemd type
+  debug:
+    msg: "Type: {{ embedded_type }}"
+
+- include_tasks: "systemd.yml"
+  when: embedded_type != "tomcat"
+
+- include_tasks: "tomcat_systemd.yml"
+  when: embedded_type == "tomcat"

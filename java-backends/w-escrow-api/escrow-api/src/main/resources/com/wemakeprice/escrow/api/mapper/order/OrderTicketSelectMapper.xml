@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderTicketSelectMapper">
+    <!--
+        티켓 발급업체 정보 조회
+    -->
+    <select id="selectTicketPartnerInfo" parameterType="String" resultType="com.wemakeprice.escrow.common.dto.order.TicketIssue" >
+        <![CDATA[
+        SELECT /** TicketMapper_selectTicketPartnerInfo 티켓 발급업체 정보 조회 */
+            tip.is_order AS is_order
+            ,CASE WHEN tic.is_pause = 'Y' AND tic.pause_start_dt <= NOW() AND tic.pause_end_dt >= NOW()
+			      THEN 'N'
+			 ELSE tic.is_issue END AS is_issue
+            ,tip.issue_channel AS issue_channel
+        FROM ticket_issue_partner_info tip
+        INNER JOIN ticket_issue_channel_info tic ON tip.issue_channel = tic.issue_channel
+        WHERE tip.partner_id = #{partnerId}
+        ]]>
+    </select>
+
+</mapper>

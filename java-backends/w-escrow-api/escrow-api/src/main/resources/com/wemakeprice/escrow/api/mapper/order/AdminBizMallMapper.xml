@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.AdminBizMallMapper">
+
+    <select id="selectMassEstimateOffer" parameterType="com.wemakeprice.escrow.common.dto.admin.MassEstimateOfferSearch" resultType="com.wemakeprice.escrow.common.dto.admin.MassEstimateOffer">
+        SELECT /** ID:songyjun_AdminBizMallMapper_selectMassEstimateOffer 대량견적신청정보 조회 */
+            offer_no AS offer_no
+            , m_id AS mid
+            , user_id AS user_id
+            , company_nm AS company_nm
+            , manager_nm AS manager_nm
+            , manager_mobile AS manager_mobile
+            , manager_email AS manager_email
+            , offer_info AS offer_info
+            , DATE_FORMAT(reg_dt, '%Y-%m-%d %H:%i:%s') AS reg_dt
+        FROM mass_estimate_offer meo
+        <where>
+        <if test="schOfferNo != null and schOfferNo !=''">
+            AND meo.offer_no = #{schOfferNo}
+        </if>
+        <if test="schUserId != null and schUserId !=''">
+            AND meo.user_id = #{schUserId}
+        </if>
+        <if test="schManagerNm != null and schManagerNm !=''">
+            AND meo.manager_nm LIKE CONCAT(#{schManagerNm}, '%')
+        </if>
+        <if test="schCompanyNm != null and schCompanyNm !=''">
+            AND meo.company_nm LIKE CONCAT(#{schCompanyNm},'%')
+        </if>
+        <if test='schRegEndDt != null and schRegEndDt != ""'>
+            <![CDATA[ AND meo.reg_dt <= CONCAT(#{schRegEndDt}, ' 23:59:59') ]]>
+        </if>
+        <if test='schRegStartDt != null and schRegStartDt != ""'>
+            <![CDATA[ AND meo.reg_dt >= CONCAT(#{schRegStartDt}, ' 00:00:00') ]]>
+        </if>
+        </where>
+        ORDER BY offer_no DESC
+    </select>
+
+    <select id="selectMassEstimateOfferProd" parameterType="int" resultType="com.wemakeprice.escrow.common.dto.admin.MassEstimateOfferProd">
+        SELECT /** ID:songyjun_AdminBizMallMapper_selectMassEstimateOfferProd 대량견적신청상품 조회 */
+            meop.offer_no AS offer_no
+            , meop.prod_no AS prod_no
+            , meop.prod_nm AS prod_nm
+            , meop.opt_no AS opt_no
+            , meop.opt1_val AS opt1_val
+            , meop.opt2_val AS opt2_val
+            , meop.topt1_title AS topt1_title
+            , meop.topt2_title AS topt2_title
+            , meop.topt1_val AS topt1_val
+            , meop.topt2_val AS topt2_val
+            , meop.partner_id AS partner_id
+            , ps.business_nm AS partner_nm
+            , meop.qty AS qty
+            , meop.sale_price AS sale_price
+        FROM mass_estimate_offer_prod meop
+        LEFT JOIN wmp_public.partner_seller ps ON ps.partner_id = meop.partner_id
+        <where>
+            <if test="schOfferNo != null and schOfferNo !=''">
+                AND meop.offer_no = #{schOfferNo}
+            </if>
+        </where>
+        ORDER BY meop.mass_estimate_offer_prod_seq
+    </select>
+
+</mapper>

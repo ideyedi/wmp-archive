@@ -1,0 +1,45 @@
+{%- set project      = salt.pillar.get('project') -%}
+{%- set scp_host = salt.pillar.get('projects:' ~ project ~ ':scp_host')|default('192.168.1.253', true) -%}
+{%- set scp_port = salt.pillar.get('projects:' ~ project ~ ':scp_port')|default('2525', true) -%}
+#scpdb_agent.ini
+
+[KEYINFO]
+WMP_KEY1=<REDACTED>
+WMP_KEY2=<REDACTED>
+WMP_KEY3=<REDACTED>
+WMP_KEY4=<REDACTED>
+WMP_KEY5=<REDACTED>
+WMP_KEY6=<REDACTED>
+WMP_KEY7=<REDACTED>
+WMP_KEY90=<REDACTED>
+WMP_KEY98=<REDACTED>
+WMP_KEY99=<REDACTED>
+
+[SERVER]
+H.0.0.10
+ServerPort={{ scp_port }}
+
+[SERVER2]
+H.0.0.10
+ServerPort={{ scp_port }}
+
+[TIMEOUT]
+ConnectTimeout=2
+SendTimeout=10
+RecvTimeout=10
+
+[AGENT]
+AgentID=WMP_KEY
+LicenseFilePath=/opt/nd-cryptokey-api/scp/license.cer
+LogDir=/opt/nd-cryptokey-api/scp/log
+#LogLevel=0.NO / 2.LEVEL2_ALERT / 4.LEVEL4_ERROR / 6.LEVEL6_NOTICE / 8.LEVEL8_DEBUG
+LogLevel=8
+LogCountType=1
+SiteCertFilePath=/opt/nd-cryptokey-api/scp/key/damo-site_SEOUL-WMF.cer
+CertFilePath=/opt/nd-cryptokey-api/scp/key/damo-scp_WMF-WMP_KEY.cer
+KeyFilePath=/opt/nd-cryptokey-api/scp/key/damo-scp_WMF-WMP_KEY.key
+SPIN=<REDACTED>
+#Partial Encryption CharSet=0.NO / 1.EUC-KR / 2.UTF-8
+CharSet=0
+
+#scpdb_agent.ini

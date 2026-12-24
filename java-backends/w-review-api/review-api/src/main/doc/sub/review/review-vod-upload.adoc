@@ -1,0 +1,27 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 동영상 업로드
+==== 요청
+
+include::{snippets}/review-vod-upload/curl-request.adoc[]
+
+==== 응답
+
+include::{snippets}/review-vod-upload/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/review-vod-upload/request-headers.adoc[]
+
+===== 경로
+
+include::{snippets}/review-vod-upload/request-parts.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/review-vod-upload/response-fields.adoc[]
+

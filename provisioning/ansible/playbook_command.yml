@@ -1,0 +1,10 @@
+- hosts: "{{ hostname }}"
+  gather_facts: no
+
+  tasks:
+  - debug:
+      msg: "cmd.run: {{ cmd }}"
+
+  - command: "{{ cmd }}"
+    args:
+      chdir: "{{ dir }}"

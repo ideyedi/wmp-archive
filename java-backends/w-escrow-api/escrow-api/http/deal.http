@@ -1,0 +1,10 @@
+### 상품 판매된 수량 연동(마트상품 적용)
+POST http://internal.example.com/product/linkage/setProdSalesSum
+Content-Type: application/json
+
+{
+    "prodNo": 123456,
+    "salesCount": 999
+}
+
+###

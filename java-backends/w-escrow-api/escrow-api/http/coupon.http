@@ -1,0 +1,96 @@
+# 상품/배송비 쿠폰 정보 조회
+POST http://internal.example.com/escrow/coupon/infoForOrder
+Content-Type: application/json
+
+{
+  "benefitForOrderByProdSetDtoList": [
+    {
+      "prodNo":"100111391"
+    }
+  ],
+  "directVisitCouponYn": "N",
+  "mid": 2017,
+  "issueNo": 0,
+  "couponNo": 0,
+  "discountNo": 0,
+  "agentType": "PC",
+  "channelId": 0
+}
+###
+# 상품 쿠폰 유효성 체크 (쿠폰팝업, 결제하기 버튼 클릭시)
+POST http://internal.example.com/escrow/coupon/prodCheckForOrder
+Content-Type: application/json
+
+{
+  "mid":2017,
+  "agentType":"PC",
+  "benefitForOrderSetDtoList":[
+    {
+      "mid":2017,
+      "isCart":"",
+      "isCard":"",
+      "benefitForOrderByProdSetDtoList":[
+        {
+          "prodNo":100111391,
+          "lcate":1100063,
+          "mcate":2000788,
+          "scate":3007129,
+          "dcate":4013178
+        }
+      ],
+      "startProdNo":0,
+      "endProdNo":0,
+      "issueNo":5339993,
+      "couponNo":4321
+    }
+  ],
+  "validDtYn":"N"
+}
+
+###
+POST http://internal.example.com/escrow/coupon/userBuyDateCheck?mid=2017&nonPurchasePeriod=0
+Content-Type: application/json
+
+###
+# 할인 정보 조회
+GET http://internal.example.com/api/v1/discount/infoCheckForOrder?discountNo=1
+Accept: application/json
+
+###
+# 할인 조회
+POST http://internal.example.com/api/v1/discount/infoForOrder
+Accept: application/json
+
+{
+"mid":2017,
+"isCart":"",
+"isCard":"",
+"benefitForOrderByProdSetDtoList":[
+{
+"prodNo":100112853,
+"lcate":1000036,
+"mcate":2000067,
+"scate":3000353,
+"dcate":4002022
+},
+{
+"prodNo":100113240,
+"lcate":1000018,
+"mcate":2000055,
+"scate":3000300,
+"dcate":4001766
+},
+{
+"prodNo":100113094,
+"lcate":1000036,
+"mcate":2000067,
+"scate":3000353,
+"dcate":4002022
+}
+],
+"startProdNo":0,
+"endProdNo":0
+}
+
+###
+

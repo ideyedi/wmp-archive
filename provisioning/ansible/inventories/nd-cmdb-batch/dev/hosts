@@ -1,0 +1,2 @@
+[nd-cmdb-batch]
+batch01a.dev.cmdb.nd    ansible_host=10.107.13.117

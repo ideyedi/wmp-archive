@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderHistoryTestMapper">
+
+    <!--
+        재구매 결제완료일 변경
+    -->
+    <update id="updateOrderCompleteDt" parameterType="map">
+        UPDATE /** ID:songyjun_OrderHistoryTest_updateOrderCompleteDt 재구매 결제완료일 변경 */
+          payment
+        SET
+          completed_dt = (
+              NOW() - INTERVAL #{month} MONTH
+              <if test="isMoreDay == true">
+                - INTERVAL 1 day
+              </if>
+          )
+        WHERE
+          payment_no = (
+            SELECT payment_no
+            FROM purchase
+            WHERE purchase_no = #{purchaseNo}
+          )
+    </update>
+
+    <!--
+        재구매 결제완료일 원복
+    -->
+    <update id="updateOrderCompleteDtRestore" parameterType="long">
+        UPDATE /** ID:songyjun_OrderHistoryTest_updateOrderCompleteDtRestore 재구매 결제완료일 원복 */
+          payment
+        SET
+          completed_dt = chg_dt
+          , chg_id = 'ESCROW_API'
+        WHERE
+          payment_no = (
+            SELECT payment_no
+            FROM purchase
+            WHERE purchase_no = #{value}
+          )
+    </update>
+
+</mapper>

@@ -1,0 +1,21 @@
+---
+# 속도를 줄이기 위한 방안
+# nginx가 실행 중일 경우 nginx 셋업하지 않도록 함
+- name: check nginx running status
+  command: "systemctl is-active nginx.service"
+  register: nginx_state
+  failed_when: 'nginx_state.stdout not in [ "active", "inactive" ]'
+
+- include_tasks: "{{ item }}"
+  loop:
+    - "nginx_user.yml"
+    - "install_nginx.yml"
+    - "default_config.yml"
+    - "nginx_server_config.yml"
+    - "logrotate.yml"
+  when: 'nginx_state.stdout != "active"'
+
+- name: restart_service
+  service:
+    name: nginx
+    state: restarted

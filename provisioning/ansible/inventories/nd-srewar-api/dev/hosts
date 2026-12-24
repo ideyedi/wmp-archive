@@ -1,0 +1,3 @@
+[nd-srewar-api]
+job01a.dev.testdeploy.nd    ansible_host=10.107.12.254
+job05a.dev.testdeploy.nd    ansible_host=10.107.12.214

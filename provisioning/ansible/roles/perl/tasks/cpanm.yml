@@ -1,0 +1,7 @@
+---
+- name: Provisioning CPANM
+  apt:
+    pkg:
+    - make
+    - gcc
+    - cpanminus

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.MqMapper">
+
+    <!--
+        상품별 전체 판매 갯수
+    -->
+    <select id="selectStockSellCount" parameterType="long" resultType="int">
+        SELECT /** ID:songyjun_2135_MqMapper_selectStockSellCount 상품별 전체 판매 갯수 */
+        sum(sell_qty - remain_qty)
+        FROM
+        stock_sell
+        WHERE
+        prod_no = #{prodNo}
+    </select>
+
+    <insert id="createRecentlyMemberMethod" parameterType="com.wemakeprice.escrow.common.dto.payment.RecentlyMemberMethod">
+        INSERT /** ID:songyjun_2137_MqMapper_createRecentlyMemberMethod 최근결제정보 저장 */
+        INTO recently_member_method(
+        m_id,
+        parent_method_cd,
+        method_cd,
+        reg_dt,
+        chg_dt)
+        VALUES(
+        #{mid},
+        #{parentMethodCd},
+        #{methodCd},
+        #{regDt},
+        #{chgDt})
+        ON DUPLICATE KEY UPDATE
+        parent_method_cd= #{parentMethodCd},
+        method_cd= #{methodCd},
+        chg_dt= #{chgDt}
+    </insert>
+
+    <!--
+           주문정상 완료시 장바구니 -> 주문서 이동 대상 테이블에 주문여부를 Y로 변경한다.
+           Y로 변경시 주문서 진입시 대상조회가 안됨.
+           주문성공 / 실패사유도 저장함.
+    -->
+    <update id="updateCartPathSeedOrderYn" parameterType="java.util.HashMap">
+
+        UPDATE /** ID:songyjun_2138_MqMapper_updateCartPathSeedOrderYn 주문서 이동 대상 테이블에 주문여부를 Y로 변경 */
+        cart_path_seed
+        SET order_yn = 'Y'
+        , comment = #{comment}
+        WHERE cart_path_no = #{cartPathNo}
+
+    </update>
+
+    <insert id="createMemberCashReceipt" parameterType="com.wemakeprice.escrow.common.dto.payment.MemberCashReceipt">
+        INSERT /** ID:songyjun_MqMapper_createMemberCashReceipt 현금영수증 정보 저장 */
+        INTO member_cash_receipt(
+            m_id,
+            cash_receipt_usage,
+            cash_receipt_type,
+            cash_receipt_no)
+        VALUES(
+            #{mid},
+            #{cashReceiptUsage},
+            #{cashReceiptType},
+            #{cashReceiptNo}
+        )
+        ON DUPLICATE KEY UPDATE
+            cash_receipt_usage= #{cashReceiptUsage},
+            cash_receipt_type= #{cashReceiptType},
+            cash_receipt_no= #{cashReceiptNo},
+            chg_dt = NOW()
+    </insert>
+
+    <insert id="createOrderMemberExtInfo" parameterType="com.wemakeprice.escrow.common.dto.order.OrderMemberExtInfo">
+        INSERT /** ID:songyjun_MqMapper_createOrderMemberExtInfo 주문 회원 확장 정보 저장 */
+        INTO order_member_ext_info(
+            m_id,
+            <if test="metaField1 != ''">
+                meta_field1,
+            </if>
+            meta_field2,
+            <if test="metaField3 != ''">
+                meta_field3,
+            </if>
+            <if test="metaField4 != ''">
+                meta_field4,
+            </if>
+            <if test="metaField5 != ''">
+                meta_field5,
+            </if>
+            reg_dt,
+            chg_dt)
+        VALUES(
+            #{mid},
+            <if test="metaField1 != ''">
+                #{metaField1},
+            </if>
+            #{metaField2},
+            <if test="metaField3 != ''">
+                #{metaField3},
+            </if>
+            <if test="metaField4 != ''">
+                #{metaField4},
+            </if>
+            <if test="metaField5 != ''">
+                #{metaField5},
+            </if>
+            NOW(),
+            NOW())
+        ON DUPLICATE KEY UPDATE
+            <if test="metaField1 != null and metaField1 != ''">
+                meta_field1 = #{metaField1},
+            </if>
+            <if test="metaField2 != null">
+                meta_field2 = #{metaField2},
+            </if>
+            <if test="metaField3 != null and metaField3 != ''">
+                meta_field3 = #{metaField3},
+            </if>
+            <if test="metaField4 != null and metaField4 != ''">
+                meta_field4 = #{metaField4},
+            </if>
+            <if test="metaField5 != null and metaField5 != ''">
+                meta_field5 = #{metaField5},
+            </if>
+            chg_dt = NOW()
+    </insert>
+
+    <select id="selectPurchaseStock" parameterType="java.util.List" resultType="com.wemakeprice.escrow.common.dto.stock.PurchaseStock">
+        SELECT /** MqMapper_selectPurchaseStock 판매수량 조회 */
+            prod_no, SUM(purchase_qty) AS purchase_qty
+        FROM
+            tb_purchase_stock
+        WHERE prod_no IN
+        <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">${item}</foreach>
+        GROUP BY prod_no
+    </select>
+
+    <insert id="insertPurchaseStock" parameterType="java.util.Map">
+        INSERT /** MqMapper_insertPurchaseStock 판매수량 등록 */
+        INTO tb_purchase_stock
+            (prod_no, opt_no, purchase_qty)
+        VALUES (#{purchaseStock.prodNo},
+                #{purchaseStock.optNo},
+                #{purchaseStock.purchaseQty})
+        ON DUPLICATE KEY UPDATE
+            purchase_qty = purchase_qty ${operator} #{purchaseStock.purchaseQty},
+            chg_dt = NOW()
+    </insert>
+
+</mapper>

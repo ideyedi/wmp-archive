@@ -1,0 +1,28 @@
+---
+- hosts: "{{ host_name }}"
+  gather_facts: no
+  
+  roles:
+    - { role: java }
+    - { role: disable, when: " profile == 'prod' " }
+    - { role: tomcat }
+# /opt/projectName directory 구조 잡는 롤.. 통합 가능할 것으로 보임..
+# 일단 Salt Logic대로 구현
+# 굳이 나뉠 필요가 없다면 통합하는 것도 고려
+    - { role: war }
+    - { role: systemd }
+    - { role: cert, when: " nginx.serverSSL is defined" }
+    - { role: nginx }
+    - { role: pinpoint, when: " ( pinpoint  is defined ) and pinpoint.enable "}
+    - { role: binary }
+    - { role: deploy }
+    - { role: collectd, when: " profile == 'prod' "}
+#    - { role: skel }
+#    - { role: manager }
+#    - { role: jmx }
+#    - { role: conf }
+#    - { role: systemd }
+#    - { role: logretate }
+# 아래 두개는 필요한지 의문
+#    - { role: samsung_pass }
+#    - { role: modules }

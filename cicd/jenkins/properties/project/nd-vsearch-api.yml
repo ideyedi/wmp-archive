@@ -1,0 +1,14 @@
+git_url: https://internal.example.com/scm/vvertical/v-search.git
+output: v-search-api
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: true
+publish_artifact: gradle_multi_artifacts
+tagging:
+args: app.jar
+sonar: GradleMulti
+webhook: false
+lockname:
+deploy_opt: ", pinpoint_agent: enable, openjdk: use"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus
+jdk11: true

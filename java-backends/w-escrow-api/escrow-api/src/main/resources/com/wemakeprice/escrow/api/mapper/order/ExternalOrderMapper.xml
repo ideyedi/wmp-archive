@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.ExternalOrderMapper">
+
+
+    <!--
+        상품상세 Q&A에서 주문정보 조회
+    -->
+    <select id="selectProdQuestionOrderInfo" resultType="com.wemakeprice.escrow.common.dto.external.ProdQuestionOrderInfo">
+
+        SELECT /** ID:songyjun_0301_ExternalOrderMapper_selectProdQuestionOrderInfo */
+              ps.payment_no   AS payment_no
+            , op.order_no     AS order_no
+            , op.prod_no      AS prod_no
+        FROM
+            payment_seed ps,
+            purchase pur,
+            order_prod op
+        WHERE   ps.payment_no = pur.payment_no
+         AND pur.purchase_no = op.purchase_no
+         AND pur.m_id = #{mid}
+         AND op.prod_no = #{prodNo}
+         AND pur.order_dt BETWEEN ( NOW()-INTERVAL 3 MONTH ) AND NOW()
+         AND ps.payment_status IN ('F2', 'F3')
+
+    </select>
+
+    <!--
+        파트너 > 주문/클레임관리 > 입금확인중
+        입급확인전 리스트 조회
+     -->
+    <select id="getConfirmingDeposit" resultType="com.wemakeprice.escrow.common.dto.order.ConfirmingDeposit">
+        SELECT /** ID:ExternalOrderMapper.getConfirmingDeposit */
+            pd.order_no				# 주문번호
+            ,DATE_FORMAT(pc.order_dt,'%Y-%m-%d  %H:%i:%s')  AS order_dt		# 주문일시
+            ,pc.m_id				# mId
+            ,pc.buyer_nm            # 구매자명
+            ,DATE_FORMAT(pm.vbank_expire_dt,'%Y-%m-%d' ) AS vbank_expire_dt	# 무통장 입금기한
+            ,pd.prod_no				# 상품번호
+            ,pd.prod_nm				# 상품명
+            ,op.opt_no				# 옵션번호
+            ,op.sopt1_val
+            ,op.sopt2_val
+            ,op.topt1_title
+            ,op.topt2_title
+            ,op.topt1_val
+            ,op.topt2_val
+            ,op.opt_qty				# 옵션수량
+            ,( (pd.prod_price + op.opt_price) * op.opt_qty ) AS opt_price		# 옵션금액
+        FROM shipping sh
+            INNER JOIN order_prod pd ON pd.bundle_no = sh.bundle_no
+            INNER JOIN order_opt op ON pd.order_no = op.order_no
+            INNER JOIN purchase pc ON pd.purchase_no = pc.purchase_no
+            INNER JOIN payment pm ON pc.payment_no = pm.payment_no
+            AND pm.parent_method_cd = 'VBANK' AND pm.payment_status = 'F2'
+        WHERE sh.ship_mng = 'S'
+            AND sh.partner_id = #{partnerId}
+        ORDER BY order_dt DESC
+    </select>
+
+    <!--
+        구매정보 조회
+    -->
+    <select id="selectPurchase" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.Purchase">
+        SELECT /** ID:songyjun_0303_ExternalOrderMapper_selectPurchase 구매정보조회 */
+        payment_no,
+        tot_prod_price,
+        tot_ship_price,
+        tot_prod_discount,
+        tot_ship_discount,
+        cart_discount_price,
+        tot_payment_price,
+        pg_payment_price,
+        point_payment_price,
+        m_id,
+        nonmember_order_yn,
+        buyer_nm,
+        sender_nm,
+        buyer_phone,
+        app_nm,
+        chg_dt
+        FROM
+        purchase
+        WHERE purchase_no = #{purchaseNo}
+    </select>
+
+    <!--
+        결제정보 조회
+    -->
+    <select id="selectPayment" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.payment.Payment">
+        SELECT /** ID:songyjun_0304_ExternalOrderMapper_selectPayment 결제정보조회 */
+            pmnt.payment_no,
+            pmnt.parent_method_cd,
+            pmnt.method_cd,
+            pmnt.payment_status,
+            pmnt.amount,
+            pmnt.point_history_no,
+            pmnt.pg_kind,
+            pmnt.pg_mid,
+            pmnt.pg_tid,
+            pmnt.card_quota,
+            pmnt.card_interest_yn,
+            pmnt.cash_receipt_no,
+            pmnt.vbank_no,
+            pmnt.vbank_depositor_nm,
+            pmnt.vbank_remitter_nm,
+            pmnt.vbank_expire_dt,
+            pmnt.mobile_no,
+            pmnt.request_dt,
+            pmnt.completed_dt,
+            pmnt.pg_oid,
+            pmnt.reg_dt,
+            pmnt.chg_dt
+        FROM payment pmnt
+        INNER JOIN purchase pcse  ON pmnt.payment_no = pcse.payment_no
+        WHERE pcse.purchase_no = #{purchaseNo}
+    </select>
+
+    <select id="selectPaymentSeed" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.payment.PaymentSeed">
+        SELECT /** ID:songyjun_0305_ExternalOrderMapper_selectPaymentSeed */
+        payment_no,
+        payment_status,
+        tot_amount,
+        pg_amount,
+        point_amount,
+        paid_point_amount,
+        free_point_amount,
+        reg_id,
+        reg_dt,
+        chg_id,
+        chg_dt
+        FROM
+        payment_seed
+        WHERE payment_no = #{paymentNo}
+    </select>
+
+    <!--
+        가상계좌 주문취소시 결제상태 업데이트
+    -->
+    <update id="updatePaymentSeedVBankCancel" parameterType="com.wemakeprice.escrow.common.dto.payment.PaymentSeed">
+        UPDATE /** ID:songyjun_0306_ExternalOrderMapper_updatePaymentSeedVBankCancel */
+        payment_seed
+        SET
+        <trim suffixOverrides=",">
+        payment_status = #{paymentStatus},
+        chg_id = #{chgId},
+        chg_dt = #{chgDt},
+        <if test="cancelPointAmount != null and cancelPointAmount > 0">
+            cancel_point_amount =  #{cancelPointAmount}
+        </if>
+        </trim>
+        WHERE payment_no = #{paymentNo}
+        AND payment_status = 'F2'
+    </update>
+
+    <update id="updatePaymentVBankCancel" parameterType="com.wemakeprice.escrow.common.dto.payment.Payment">
+        UPDATE /** ID:songyjun_0307_ExternalOrderMapper_updatePaymentVBankCancel */
+        payment
+        SET
+        payment_status = #{paymentStatus},
+        chg_id = #{chgId},
+        chg_dt = #{chgDt}
+        WHERE payment_no = #{paymentNo}
+        AND parent_method_cd = 'VBANK'
+        AND payment_status = 'F2'
+    </update>
+
+
+    <select id="selectOrderDiscount" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.OrderDiscount">
+        SELECT /** ID:songyjun_0309_ExternalOrderMapper_selectOrderDiscount */
+        order_discount_no,
+        purchase_no,
+        bundle_no,
+        order_no,
+        prod_no,
+        m_id                            as mid,
+        discount_kind,
+        discount_no,
+        coupon_no,
+        issue_no,
+        apply_type,
+        discount_type,
+        discount_rate,
+        discount_price,
+        discount_max,
+        purchase_min,
+        wmp_charge_rate,
+        wmp_charge_price,
+        seller_charge_rate,
+        seller_charge_price,
+        card_charge_rate,
+        card_charge_price,
+        etc_charge_rate,
+        etc_charge_price,
+        reg_dt
+        FROM order_discount
+        WHERE purchase_no = #{purchaseNo}
+    </select>
+
+</mapper>

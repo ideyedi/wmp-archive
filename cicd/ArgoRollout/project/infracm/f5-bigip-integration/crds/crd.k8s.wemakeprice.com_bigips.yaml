@@ -1,0 +1,82 @@
+
+---
+apiVersion: apiextensions.k8s.io/v1beta1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.2.5
+  creationTimestamp: null
+  name: bigips.crd.internal.example.com
+spec:
+  group: crd.internal.example.com
+  names:
+    kind: Bigip
+    listKind: BigipList
+    plural: bigips
+    singular: bigip
+  scope: Namespaced
+  subresources:
+    status: {}
+  validation:
+    openAPIV3Schema:
+      description: Bigip is the Schema for the bigips API
+      properties:
+        apiVersion:
+          description: 'APIVersion defines the versioned schema of this representation
+            of an object. Servers should convert recognized schemas to the latest
+            internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
+          type: string
+        kind:
+          description: 'Kind is a string value representing the REST resource this
+            object represents. Servers may infer this from the endpoint the client
+            submits requests to. Cannot be updated. In CamelCase. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds'
+          type: string
+        metadata:
+          type: object
+        spec:
+          description: BigipSpec defines the desired state of Bigip
+          properties:
+            address:
+              type: string
+            environment:
+              description: Environment name of environments
+              type: string
+            hostname:
+              type: string
+            nodeNamePattern:
+              items:
+                type: string
+              type: array
+          required:
+          - environment
+          - hostname
+          - nodeNamePattern
+          type: object
+        status:
+          description: BigipStatus defines the observed state of Bigip
+          properties:
+            LastNodeNamePattern:
+              items:
+                type: string
+              type: array
+            hostname:
+              type: string
+            lastSyncedTime:
+              format: date-time
+              type: string
+            state:
+              description: State contains current state of bigip resource.
+              type: string
+          type: object
+      type: object
+  version: v1
+  versions:
+  - name: v1
+    served: true
+    storage: true
+status:
+  acceptedNames:
+    kind: ""
+    plural: ""
+  conditions: []
+  storedVersions: []

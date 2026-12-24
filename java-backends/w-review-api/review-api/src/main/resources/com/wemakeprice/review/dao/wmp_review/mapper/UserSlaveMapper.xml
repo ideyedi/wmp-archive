@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.dao.wmp_review.mapper.UserSlaveMapper">
+
+    <resultMap type="com.wemakeprice.review.api.review.v4.dto.ReviewV4" id="reviewInfoResultMap">
+        <id column="review_seq" property="reviewSeq"/>
+        <result column="prod_no" property="productNo"/>
+        <result column="order_opt_no" property="orderOptNo"/>
+        <result column="prod_nm" property="productName"/>
+        <result column="opt_title" property="optionName"/>
+        <result column="dcate_cd" property="dcateCd"/>
+        <result column="review_m_id" property="mId"/>
+        <result column="order_satisfaction" property="satisfaction"/>
+        <result column="review_content" property="review10Content"/>
+        <result column="content" property="review20Content"/>
+        <result column="helpful_count" property="helpfulCount"/>
+        <result column="reply_count" property="replyCount"/>
+        <result column="reg_date" property="reviewDate"/>
+        <result column="nickname" property="nickname"/>
+        <result column="profile_image_uri" property="profileImageUri"/>
+        <result column="user_status" property="userStatus"/>
+        <result column="blind_yn" property="blindYn"/>
+        <result column="is_adult" property="isAdult"/>
+        <result column="is_expose_review" property="isExposeReview"/>
+    </resultMap>
+
+    <resultMap type="com.wemakeprice.review.api.user.v4.dto.FollowUser" id="followUserResultMap">
+        <id column="m_id" property="hiddenMId"/>
+        <result column="profile_image_uri" property="profileImageUri"/>
+        <result column="follower_sort_key" property="followerSortKey"/>
+        <result column="nickname" property="nickname"/>
+        <result column="user_status" property="userStatus"/>
+        <result column="is_following" property="isFollowing"/>
+        <result column="profile_accessible_yn" property="profileAccessibleYn"/>
+        <result column="ban_use_yn" property="banUseYn"/>
+        <result column="ranking" property="ranking"/>
+    </resultMap>
+
+    <sql id="selectUserReview">
+        SELECT
+            tr.review_seq,
+            tr.prod_no,
+            tr.order_opt_no,
+            tr.prod_nm,
+            tr.opt_title,
+            tr.review_m_id,
+            tr.blind_yn,
+            tr.experience_group_yn,
+            tr.order_satisfaction,
+            tr.content,
+            tr.review_content,
+            tr.helpful_count,
+            tr.reply_count,
+            tr.reg_date,
+            tu.expose_name_yn,
+            tu.nickname,
+            tu.profile_image_uri,
+            '' AS is_adult,
+            '' AS user_name,
+            '' AS user_status,
+            ( !(COALESCE(tvbpi.review_disp, 'N') = 'P' OR COALESCE(tvmrir.use_yn, 'n') = 'p') ) AS is_expose_review,
+            COALESCE(tvbpi.dcate_cd, 0) as dcate_cd
+    </sql>
+
+    <sql id="limitUserReview">
+        <if test='lastReviewSeq > 0'>
+            AND tr.review_seq <![CDATA[ < ]]> #{lastReviewSeq}
+        </if>
+        ORDER BY tr.review_seq DESC
+        LIMIT #{limit}
+    </sql>
+
+    <sql id="fromUserReviewForAll">
+        FROM tb_review tr
+            LEFT JOIN tb_view_basic_prod_info tvbpi
+                ON tr.prod_no = tvbpi.prod_no
+            INNER JOIN tb_user tu
+                ON tr.review_m_id = tu.m_id
+            LEFT JOIN tb_view_mng_restriction_info tvmrir
+                ON tvmrir.restriction_division = 'REVIEW'
+                AND tvmrir.restriction_kind = 'DCATE_CD'
+                AND tvmrir.cate_cd = tvbpi.dcate_cd
+        <if test='true != isMine'>
+            LEFT JOIN tb_view_mng_restriction_info tvmri
+                ON tvbpi.dcate_cd = tvmri.cate_cd
+                AND tvmri.restriction_division = 'ADULT'
+                AND tvmri.restriction_kind = 'DCATE_CD'
+                AND tvmri.use_yn = 'y'
+        </if>
+        WHERE tr.review_m_id = #{mId}
+            AND tr.del_yn = 'n'
+            AND tr.exposure_yn = 'y'
+        <if test='true != isMine'>
+            AND tr.blind_yn = 'n'
+            AND ( tvbpi.adult_limit_yn = 'n' OR tvbpi.adult_limit_yn IS NULL )
+            AND tvmri.restriction_seq IS NULL
+        </if>
+        <if test='photoReviewOnly'>
+            AND (tr.attach_count > 0 OR tr.attach_vod_count > 0)
+        </if>
+    </sql>
+
+    <select id="countUserReviewForAll" parameterType="com.wemakeprice.review.api.user.v4.dto.UserReviewParam" resultType="Long">
+        /* review-api : UserSlaveMapper.countUserReviewForAll */
+        SELECT COUNT(1)
+        <include refid="fromUserReviewForAll"/>
+    </select>
+
+    <select id="searchUserReviewByLastReviewSeqForAll" parameterType="com.wemakeprice.review.api.user.v4.dto.UserReviewParam" resultMap="reviewInfoResultMap">
+        /* review-api : UserSlaveMapper.searchUserReviewByLastReviewSeqForAll */
+        <include refid="selectUserReview"/>
+        <include refid="fromUserReviewForAll"/>
+        <include refid="limitUserReview"/>
+    </select>
+
+    <sql id="fromUserReviewForWmpReview">
+        FROM tb_review tr
+            INNER JOIN tb_view_basic_prod_info tvbpi
+                ON tr.prod_no = tvbpi.prod_no
+            INNER JOIN tb_user tu
+                ON tr.review_m_id = tu.m_id
+            LEFT JOIN tb_view_mng_restriction_info tvmrir
+                ON tvmrir.restriction_division = 'REVIEW'
+                AND tvmrir.restriction_kind = 'DCATE_CD'
+                AND tvmrir.cate_cd = tvbpi.dcate_cd
+        <if test='true != isMine'>
+            LEFT JOIN tb_view_mng_restriction_info tvmri
+                ON tvbpi.dcate_cd = tvmri.cate_cd
+                AND tvmri.restriction_division = 'ADULT'
+                AND tvmri.restriction_kind = 'DCATE_CD'
+                AND tvmri.use_yn = 'y'
+        </if>
+        WHERE tr.review_m_id = #{mId}
+            AND tr.del_yn = 'n'
+            AND tr.exposure_yn = 'y'
+            AND tr.order_opt_no <![CDATA[ <> ]]> 0
+        <if test='true != isMine'>
+            AND tr.blind_yn = 'n'
+            AND ( tvbpi.adult_limit_yn = 'n' OR tvbpi.adult_limit_yn IS NULL )
+            AND tvmri.restriction_seq IS NULL
+        </if>
+        <if test='photoReviewOnly'>
+            AND (tr.attach_count > 0 OR tr.attach_vod_count > 0)
+        </if>
+    </sql>
+
+    <select id="countUserReviewForWmpReview" parameterType="com.wemakeprice.review.api.user.v4.dto.UserReviewParam" resultType="Long">
+        /* review-api : UserSlaveMapper.countUserReviewForWmpReview */
+        SELECT COUNT(1)
+        <include refid="fromUserReviewForWmpReview"/>
+    </select>
+
+    <select id="searchUserReviewByLastReviewSeqForWmpReview" parameterType="com.wemakeprice.review.api.user.v4.dto.UserReviewParam" resultMap="reviewInfoResultMap">
+        /* review-api : UserSlaveMapper.searchUserReviewByLastReviewSeqForWmpReview */
+        <include refid="selectUserReview"/>
+        <include refid="fromUserReviewForWmpReview"/>
+        <include refid="limitUserReview"/>
+    </select>
+
+    <sql id="fromUserReviewForCategory">
+        FROM tb_review tr
+             INNER JOIN tb_view_basic_prod_info tvbpi
+                ON tr.prod_no = tvbpi.prod_no
+            INNER JOIN tb_user tu
+                ON tr.review_m_id = tu.m_id
+            INNER JOIN tb_view_category_divide tvcd ON tvcd.dcate_cd = tvbpi.dcate_cd
+                AND tvcd.use_yn = 'y'
+            LEFT JOIN tb_view_mng_restriction_info tvmrir
+                ON tvmrir.restriction_division = 'REVIEW'
+                AND tvmrir.restriction_kind = 'DCATE_CD'
+                AND tvmrir.cate_cd = tvbpi.dcate_cd
+        <if test='true != isMine'>
+            LEFT JOIN tb_view_mng_restriction_info tvmri
+                ON tvbpi.dcate_cd = tvmri.cate_cd
+                AND tvmri.restriction_division = 'ADULT'
+                AND tvmri.restriction_kind = 'DCATE_CD'
+                AND tvmri.use_yn = 'y'
+        </if>
+        WHERE tr.review_m_id = #{mId}
+          AND tr.del_yn = 'n'
+          AND tr.exposure_yn = 'y'
+          AND EXISTS (
+                SELECT 1
+                FROM
+                    tb_view_category_group_large tvcgl
+                    INNER JOIN tb_category tc ON tc.gcate_cd = tvcgl.gcate_cd
+                WHERE tvcgl.lcate_cd = tvcd.lcate_cd
+                  AND tc.use_yn = 'y'
+                  AND tvcgl.use_yn = 'y'
+                  AND tvcgl.gcate_cd = #{searchValue}
+                LIMIT 1
+              )
+        <if test='true != isMine'>
+            AND tr.blind_yn = 'n'
+            AND ( tvbpi.adult_limit_yn = 'n' OR tvbpi.adult_limit_yn IS NULL )
+            AND tvmri.restriction_seq IS NULL
+        </if>
+        <if test='photoReviewOnly'>
+            AND (tr.attach_count > 0 OR tr.attach_vod_count > 0)
+        </if>
+    </sql>
+    <select id="countUserReviewForCategory" parameterType="com.wemakeprice.review.api.user.v4.dto.UserReviewParam" resultType="Long">
+        /* review-api : UserSlaveMapper.countUserReviewForCategory */
+        SELECT COUNT(1)
+        <include refid="fromUserReviewForCategory"/>
+    </select>
+
+    <select id="searchUserReviewByLastReviewSeqForCategory" parameterType="com.wemakeprice.review.api.user.v4.dto.UserReviewParam" resultMap="reviewInfoResultMap">
+        /* review-api : UserSlaveMapper.searchUserReviewByLastReviewSeqForCategory */
+        <include refid="selectUserReview"/>
+        <include refid="fromUserReviewForCategory"/>
+        <include refid="limitUserReview"/>
+    </select>
+
+    <sql id="fromUserReviewForTopic">
+        FROM tb_review tr
+            INNER JOIN tb_user tu
+                ON tr.review_m_id = tu.m_id
+            INNER JOIN tb_topic_review ttr
+                ON tr.review_seq = ttr.review_seq
+            LEFT JOIN tb_view_basic_prod_info tvbpi
+                ON tr.prod_no = tvbpi.prod_no
+            LEFT JOIN tb_view_mng_restriction_info tvmrir
+                ON tvmrir.restriction_division = 'REVIEW'
+                AND tvmrir.restriction_kind = 'DCATE_CD'
+                AND tvmrir.cate_cd = tvbpi.dcate_cd
+        <if test='true != isMine'>
+            LEFT JOIN tb_view_mng_restriction_info tvmri
+                ON tvbpi.dcate_cd = tvmri.cate_cd
+                AND tvmri.restriction_division = 'ADULT'
+                AND tvmri.restriction_kind = 'DCATE_CD'
+                AND tvmri.use_yn = 'y'
+        </if>
+        WHERE tr.review_m_id = #{mId}
+            AND tr.del_yn = 'n'
+            AND tr.exposure_yn = 'y'
+            AND ttr.topic_seq = #{searchValue}
+            AND ttr.del_yn = 'n'
+        <if test='true != isMine'>
+            AND tr.blind_yn = 'n'
+            AND ( tvbpi.adult_limit_yn = 'n' OR tvbpi.adult_limit_yn IS NULL )
+            AND tvmri.restriction_seq IS NULL
+        </if>
+        <if test='photoReviewOnly'>
+            AND (tr.attach_count > 0 OR tr.attach_vod_count > 0)
+        </if>
+    </sql>
+
+    <select id="countUserReviewForTopic" parameterType="com.wemakeprice.review.api.user.v4.dto.UserReviewParam" resultType="Long">
+        /* review-api : UserSlaveMapper.countUserReviewForTopic */
+        SELECT COUNT(1)
+        <include refid="fromUserReviewForTopic"/>
+    </select>
+
+    <select id="searchUserReviewByLastReviewSeqForTopic" parameterType="com.wemakeprice.review.api.user.v4.dto.UserReviewParam" resultMap="reviewInfoResultMap">
+        /* review-api : UserSlaveMapper.searchUserReviewByLastReviewSeqForTopic */
+        <include refid="selectUserReview"/>
+        <include refid="fromUserReviewForTopic"/>
+        <include refid="limitUserReview"/>
+    </select>
+
+    <select id="selectFollowingList" parameterType="com.wemakeprice.review.api.user.v4.dto.UserFollowParam" resultMap="followUserResultMap">
+            /* review-api : UserSlaveMapper.selectFollowingList */
+            SELECT
+                tu.m_id,
+                tu.profile_image_uri,
+                tu.nickname,
+                tvbmi.user_status,
+                (
+                    SELECT IF(COUNT(1) > 0, true, false)
+                    FROM tb_user_follow tuf2
+                    WHERE tuf2.m_id = #{selfMId}
+                        AND tuf2.m_id_follow = tu.m_id
+                ) AS is_following,
+                tu.profile_accessible_yn,
+                tub.use_yn AS ban_use_yn,
+                turd.ranking
+            FROM tb_user_follow tuf
+                INNER JOIN tb_user tu
+                    ON tuf.m_id_follow = tu.m_id
+                INNER JOIN tb_view_basic_member_info tvbmi
+                    ON tuf.m_id_follow = tvbmi.m_id
+                LEFT OUTER JOIN tb_user_ban tub
+                    ON tuf.m_id_follow = tub.banned_m_id AND tub.ban_m_id = #{targetMId}
+                LEFT OUTER JOIN tb_user_ranking_daily turd
+                    ON turd.ranking_date = #{rankingDate} AND turd.m_id = tuf.m_id_follow
+                LEFT OUTER JOIN tb_user_report tur
+                    ON tuf.m_id = tur.report_m_id AND tuf.m_id_follow = tur.reported_m_id AND tur.del_yn = 'n'
+            WHERE tuf.m_id = #{targetMId}
+              AND tur.report_seq IS NULL
+            ORDER BY tuf.reg_dt DESC
+        </select>
+
+        <select id="selectFollowerList" parameterType="com.wemakeprice.review.api.user.v4.dto.UserFollowParam" resultMap="followUserResultMap">
+            /* review-api : UserSlaveMapper.selectFollowerList */
+            SELECT *
+            FROM(SELECT
+                    CAST(concat( UNIX_TIMESTAMP( tuf.reg_dt),   LPAD(tu.m_id , 10, 0)) AS UNSIGNED) AS follower_sort_key,
+                    tu.m_id,
+                    tu.profile_image_uri,
+                    tu.nickname,
+                    tvbmi.user_status,
+                    (
+                        SELECT IF(COUNT(1) > 0, true, false)
+                        FROM tb_user_follow tuf2
+                        WHERE tuf2.m_id = #{selfMId}
+                            AND tuf2.m_id_follow = tu.m_id
+                    ) AS is_following,
+                    tu.profile_accessible_yn,
+                    tub.use_yn AS ban_use_yn,
+                    turd.ranking
+                 FROM tb_user_follow tuf
+                    INNER JOIN tb_user tu
+                        ON tuf.m_id = tu.m_id
+                    INNER JOIN tb_view_basic_member_info tvbmi
+                        ON tuf.m_id = tvbmi.m_id
+                    LEFT OUTER JOIN tb_user_ban tub
+                        ON tuf.m_id = tub.banned_m_id AND tub.ban_m_id = #{targetMId}
+                    LEFT OUTER JOIN tb_user_ranking_daily turd
+                        ON turd.ranking_date = #{rankingDate} AND turd.m_id = tuf.m_id
+                    LEFT OUTER JOIN tb_user_report tur
+                        ON tuf.m_id_follow = tur.report_m_id AND tuf.m_id = tur.reported_m_id AND tur.del_yn = 'n'
+                 WHERE tuf.m_id_follow = #{targetMId}
+                   AND tur.report_seq IS NULL) AS follower
+            <if test='lastFollowerSortKey != null and !"".equals(lastFollowerSortKey)'>
+            WHERE follower_sort_key <![CDATA[ < ]]> #{lastFollowerSortKey}
+            </if>
+            ORDER BY follower_sort_key DESC
+             LIMIT #{limit}
+        </select>
+</mapper>

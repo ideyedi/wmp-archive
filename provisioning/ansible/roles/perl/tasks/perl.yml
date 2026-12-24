@@ -1,0 +1,13 @@
+---
+- name: Install perl
+  apt:
+    pkg:
+    - perl
+    state: present
+    update_cache: yes
+
+- apt:
+    pkg:
+    - perl-doc
+    state: present
+    update_cache: yes

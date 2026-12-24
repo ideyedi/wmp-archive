@@ -1,0 +1,8 @@
+rootProject.name = 'escrow'
+include 'escrow-dto'
+include 'escrow-api'
+include 'escrow-support'
+
+include 'order'
+include 'order-api-adaptor'
+

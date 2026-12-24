@@ -1,0 +1,26 @@
+---
+- name: NGINX Server configuration
+  template:
+    src: "./templates/{{ nginx_items.src }}"
+    dest: "/etc/nginx/sites-available/{{ nginx_items.dest }}"
+    mode: 0644
+  with_items:
+   - { src: "server.j2", dest: "{{ project }}.conf" }
+   - { src: "server-ssl.j2", dest: "{{ project }}-ssl.conf" }
+  loop_control: 
+    loop_var: nginx_items
+
+- file:
+    src: "/etc/nginx/sites-available/{{ symlink }}" 
+    dest: "/etc/nginx/sites-enabled/{{ symlink }}"
+    state: link
+    owner: root
+    group: root
+    force: yes
+    mode: 0755
+  with_items:
+   - "default"
+   - "{{ project }}.conf"
+   - "{{ project }}-ssl.conf"
+  loop_control:
+    loop_var: symlink

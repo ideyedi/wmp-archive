@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: escrow-api
+  zipkin:
+    service:
+      ## !주의 서비스의 실제 명칭을 입력해 주세요.
+      name: escrow-api
+
+---
+spring:
+  profiles: local
+# 배송2.0 공통 설정
+tea:
+  kafka-appender:
+    bootstrap-servers: nd-log-mq.internal.example.com:9092
+
+---
+spring:
+  profiles: dev
+# 배송2.0 공통 설정
+tea:
+  kafka-appender:
+    bootstrap-servers: nd-log-mq.internal.example.com:9092
+
+---
+spring:
+  profiles: qa
+# 배송2.0 공통 설정
+tea:
+  kafka-appender:
+    bootstrap-servers: nd-log-mq.internal.example.com:9092
+
+---
+spring:
+  profiles: stg
+# 배송2.0 공통 설정
+tea:
+  kafka-appender:
+    bootstrap-servers: nd-log-mq.internal.example.com:9092
+
+---
+spring:
+  profiles: pre-prod
+
+---
+spring:
+  profiles: prod
+# 배송2.0 공통 설정
+tea:
+  kafka-appender:
+    bootstrap-servers: internal.example.com:9092
+
+---
+spring:
+  profiles: perf
+# 배송2.0 공통 설정
+tea:
+  kafka-appender:
+    bootstrap-servers: nd-log-mq.internal.example.com:9092

@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.CashReceiptMapper">
+    <select id="selectCashReceiptList" parameterType="com.wemakeprice.escrow.common.dto.admin.CashReceiptSetDto" resultType="com.wemakeprice.escrow.common.dto.admin.CashReceiptGetDto">
+        SELECT
+            crc.pg_mid,
+            IF(crc.method = 'AUTH', '승인', '취소') AS method,
+            crc.bundle_no,
+            crc.payment_no,
+            crc.purchase_no,
+            crc.parent_method_cd,
+            crc.pg_oid,
+            crc.partner_id,
+            crc.amount,
+            '' AS cash_card_num,
+            crc.custom_mert_name,
+            crc.custom_business_num,
+            crc.custom_mert_phone,
+            IF(crc.cash_receipt_use = '1', '소득공제', '지출증빙') AS cash_receipt_use,
+            IF(crc.cash_card_num = '0100001234' , 'Y' , 'N' ) AS self_issue,
+            crc.cash_receipt_type,
+            crc.pg_tid,
+            crc.pg_seq_no,
+            crc.pg_method_cd,
+            crc.cash_receipt_tid,
+            crc.platform,
+            pur.m_id,
+            pur.buyer_nm,
+            pur.buyer_phone,
+            DATE_FORMAT(crc.reg_dt , '%Y/%m/%d %H:%i:%S') AS reg_dt,
+            DATE_FORMAT(pay.request_dt , '%Y/%m/%d %H:%i:%S') AS request_dt,
+            DATE_FORMAT(pay.completed_dt , '%Y/%m/%d %H:%i:%S') AS completed_dt,
+            IF(crc.result_cd = '0000' , '성공' , '실패') AS result,
+            IFNULL(crc.result_message , '-') AS resultMessage,
+            IF(pay.culture_cost_yn = 'Y' , '문화비소득공제' , '-') AS culture_cost_yn,
+            IFNULL(crc.cash_receipt_num , '-') AS cash_receipt_num,
+            DATE_FORMAT(sp.complete_dt, '%Y-%m-%d %H:%i:%S') AS ship_complete_dt /* 배송완료일 */
+        FROM cash_receipt_complete AS crc
+        INNER JOIN purchase AS pur ON crc.payment_no = pur.payment_no
+        INNER JOIN payment AS pay ON crc.payment_no = pay.payment_no
+        INNER JOIN shipping AS sp ON crc.bundle_no = sp.bundle_no
+        <where>
+            <if test='flagDt == "requestDt"'>
+                <![CDATA[ pay.request_dt >= DATE_FORMAT(#{schStartDt}, "%Y-%m-%d %H:%i:%S")  ]]>
+                <![CDATA[ AND pay.request_dt <= date_add(DATE_FORMAT(#{schEndDt}, "%Y-%m-%d %H:%i:%S"), interval 1 day) ]]>
+            </if>
+            <if test='flagDt == "completeDt"'>
+                <![CDATA[ pay.completed_dt >= DATE_FORMAT(#{schStartDt}, "%Y-%m-%d %H:%i:%S")  ]]>
+                <![CDATA[ AND pay.completed_dt <= date_add(DATE_FORMAT(#{schEndDt}, "%Y-%m-%d %H:%i:%S"), interval 1 day) ]]>
+            </if>
+            <if test='flagDt == "regDt"'>
+                <![CDATA[ crc.reg_dt >= DATE_FORMAT(#{schStartDt}, "%Y-%m-%d %H:%i:%S")  ]]>
+                <![CDATA[ AND crc.reg_dt <= date_add(DATE_FORMAT(#{schEndDt}, "%Y-%m-%d %H:%i:%S"), interval 1 day)  ]]>
+            </if>
+            <if test='flagDt == "shipCompleteDt"'>
+                <![CDATA[ sp.complete_dt >= DATE_FORMAT(#{schStartDt}, "%Y-%m-%d %H:%i:%S")  ]]>
+                <![CDATA[ AND sp.complete_dt <= date_add(DATE_FORMAT(#{schEndDt}, "%Y-%m-%d %H:%i:%S"), interval 1 day)  ]]>
+            </if>
+        </where>
+        <if test='schMemberValue != null and schMemberValue != ""'>
+            <choose>
+                <when test='schMemberType=="M"'>
+                    AND pur.m_id = #{schMemberValue}
+                </when>
+                <when test='schMemberType=="N"'>
+                    AND pur.nonmember_order_yn = 'Y'
+                  <choose>
+                      <when test='schNonMemberKind=="name"'>
+                          AND pur.buyer_nm = #{schMemberValue}
+                      </when>
+                      <when test='schNonMemberKind=="phone"'>
+                          AND pur.buyer_phone = #{schMemberValue}
+                      </when>
+                  </choose>
+                </when>
+            </choose>
+        </if>
+        <if test='parentMethodCd != null and parentMethodCd != ""'>
+            AND crc.parent_method_cd = #{parentMethodCd}
+        </if>
+        <if test='schValue != null and schValue != ""'>
+            <choose>
+                <when test='flagNum == "purchaseNo"'>
+                    AND crc.purchase_no = #{schValue}
+                </when>
+                <when test='flagNum == "bundleNo"'>
+                    AND crc.bundle_no = #{schValue}
+                </when>
+                <when test='flagNum == "partnerId"'>
+                    AND crc.partner_id = #{schValue}
+                </when>
+            </choose>
+        </if>
+        ORDER BY crc.purchase_no DESC , crc.bundle_no DESC
+    </select>
+
+    <select id="selectCashReceiptListForPartner" parameterType="com.wemakeprice.escrow.common.dto.partner.PartnerCashReceiptSetDto" resultType="com.wemakeprice.escrow.common.dto.partner.PartnerCashReceiptGetDto">
+        SELECT
+            IFNULL(cash.month, '합계') AS month
+            , cash.totalAmount
+            , cash.cnt
+            , cash.dateType
+        FROM (
+            SELECT
+                  SUM(if(crc.method = 'AUTH', crc.amount, 0)) - SUM(IF(crc.method = 'CANCEL', crc.amount, 0)) AS totalAmount
+                , COUNT(*) AS cnt
+                , #{schValue} AS dateType
+                <choose>
+                  <when test='schValue == "completedDt"'>
+                      , DATE_FORMAT(pay.completed_dt, '%Y-%m') AS month
+                  </when>
+                  <when test='schValue == "regDt"'>
+                      , DATE_FORMAT(crc.reg_dt, '%Y-%m') AS month
+                  </when>
+                  <when test='schValue == "shipCompleteDt"'>
+                      , DATE_FORMAT(sp.complete_dt, '%Y-%m') AS month
+                  </when>
+                </choose>
+            FROM cash_receipt_complete AS crc
+            INNER JOIN payment AS pay ON crc.payment_no = pay.payment_no
+            INNER JOIN shipping AS sp ON crc.bundle_no = sp.bundle_no
+            WHERE crc.partner_id = #{schPartnerId}
+            AND crc.custom_business_num = #{schPartnerNo}
+            AND crc.result_cd = '0000'
+            <choose>
+                <when test='schValue == "completedDt"'>
+                    <![CDATA[
+                    AND pay.completed_dt >= DATE_FORMAT(CONCAT(#{schStartDtY}, '-', #{schStartDtM}, '-01'), '%Y-%m-%d %H:%i:%S')
+                    AND pay.completed_dt < DATE_ADD((CONCAT(#{schEndDtY}, '-', #{schEndDtM}, '-01')), interval 1 MONTH)
+                    GROUP BY DATE_FORMAT(pay.completed_dt, '%Y-%m') WITH ROLLUP
+                    ]]>
+                </when>
+                <when test='schValue == "regDt"'>
+                    <![CDATA[
+                    AND crc.reg_dt >= DATE_FORMAT(CONCAT(#{schStartDtY}, '-', #{schStartDtM}, '-01'), '%Y-%m-%d %H:%i:%S')
+                    AND crc.reg_dt < DATE_ADD((CONCAT(#{schEndDtY}, '-', #{schEndDtM}, '-01')), interval 1 MONTH)
+                    GROUP BY DATE_FORMAT(crc.reg_dt, '%Y-%m') WITH ROLLUP
+                    ]]>
+                </when>
+                <when test='schValue == "shipCompleteDt"'>
+                    <![CDATA[
+                    AND sp.complete_dt >= DATE_FORMAT(CONCAT(#{schStartDtY}, '-', #{schStartDtM}, '-01'), '%Y-%m-%d %H:%i:%S')
+                    AND sp.complete_dt < DATE_ADD((CONCAT(#{schEndDtY}, '-', #{schEndDtM}, '-01')), interval 1 MONTH)
+                    GROUP BY DATE_FORMAT(sp.complete_dt, '%Y-%m') WITH ROLLUP
+                    ]]>
+                </when>
+            </choose>
+        ) AS cash
+    </select>
+
+    <select id="selectCashReceiptDetailListForPartner" parameterType="com.wemakeprice.escrow.common.dto.partner.PartnerCashReceiptDetailSetDto" resultType="com.wemakeprice.escrow.common.dto.partner.PartnerCashReceiptDetailGetDto">
+        SELECT
+            crc.pg_mid
+            , crc.platform
+            , IF(crc.method = 'AUTH', '승인', '취소') AS method
+            , crc.bundle_no
+            , crc.purchase_no
+            , crc.pg_oid
+            , crc.cash_receipt_num
+            , crc.partner_id
+            , crc.amount
+            , DATE_FORMAT(pay.completed_dt , '%Y-%m-%d %H:%i:%S') AS completed_dt
+            , DATE_FORMAT(crc.reg_dt , '%Y-%m-%d %H:%i:%S') AS reg_dt
+            , DATE_FORMAT(sp.complete_dt, '%Y-%m-%d %H:%i:%S') AS ship_complete_dt /* 배송완료일 */
+        FROM cash_receipt_complete AS crc
+        INNER JOIN payment AS pay ON crc.payment_no = pay.payment_no
+        INNER JOIN shipping AS sp ON crc.bundle_no = sp.bundle_no
+        WHERE crc.partner_id = #{schPartnerId}
+        AND crc.custom_business_num = #{schPartnerNo}
+        <choose>
+            <when test='schValue == "completedDt"'>
+                <![CDATA[
+                AND pay.completed_dt >= DATE_FORMAT(CONCAT(#{schDate}, '-01'), '%Y-%m-%d %H:%i:%S')
+                AND pay.completed_dt < DATE_ADD(DATE_ADD((CONCAT(#{schDate}, '-01')), interval 1 MONTH), interval -1 SECOND)
+                ]]>
+            </when>
+            <when test='schValue == "regDt"'>
+                <![CDATA[
+                AND crc.reg_dt >= DATE_FORMAT(CONCAT(#{schDate}, '-01'), '%Y-%m-%d %H:%i:%S')
+                AND crc.reg_dt < DATE_ADD(DATE_ADD((CONCAT(#{schDate}, '-01')), interval 1 MONTH), interval -1 SECOND)
+                ]]>
+            </when>
+            <when test='schValue == "shipCompleteDt"'>
+                <![CDATA[
+                AND sp.complete_dt >= DATE_FORMAT(CONCAT(#{schDate}, '-01'), '%Y-%m-%d %H:%i:%S')
+                AND sp.complete_dt < DATE_ADD(DATE_ADD((CONCAT(#{schDate}, '-01')), interval 1 MONTH), interval -1 SECOND)
+                ]]>
+            </when>
+        </choose>
+        AND crc.result_cd = '0000'
+        ORDER BY crc.purchase_no, crc.reg_dt
+    </select>
+
+    <select id="selectCashReceiptInfo" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.admin.CashReceiptGetDto">
+        SELECT
+          MAX(cash_receipt_complete_no) AS cash_receipt_complete_no
+        , bundle_no
+        , payment_no
+        , pg_oid
+        , pg_tid
+        , pg_mid
+        , pg_seq_no
+        , pg_method_cd
+        , method
+        , purchase_no
+        , cash_receipt_num
+        , platform
+        , DATE_FORMAT(reg_dt, '%Y%m%d') AS cash_receipt_issue_dt
+        , (CASE WHEN pg_mid REGEXP '(^[LG]|^t[LG]).*$' THEN 'L' ELSE 'S' END) AS cash_receipt_issue_type
+        FROM cash_receipt_complete
+        WHERE payment_no = #{paymentNo}
+        AND method = 'AUTH'
+        GROUP BY bundle_no, payment_no, pg_oid, pg_tid, pg_mid, pg_seq_no, pg_method_cd, method, purchase_no
+        ORDER BY cash_receipt_complete_no DESC
+    </select>
+
+    <select id="selectCashReceiptInfoBySettleBank" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.admin.CashReceiptGetDto">
+	    SELECT
+          crc.cash_receipt_complete_no
+        , crc.bundle_no
+        , crc.payment_no
+        , pg_oid
+        , pg_tid
+        , pg_mid
+        , pg_seq_no
+        , pg_method_cd
+        , method
+        , purchase_no
+        , cash_receipt_num
+        , platform
+        , DATE_FORMAT(reg_dt, '%Y%m%d') AS cash_receipt_issue_dt
+        , (CASE WHEN pg_mid REGEXP '(^[LG]|^t[LG]).*$' THEN 'L' ELSE 'S' END) AS cash_receipt_issue_type, cash_receipt_num
+        FROM cash_receipt_complete crc
+        INNER JOIN (
+            SELECT MAX(cash_receipt_complete_no) AS cash_receipt_complete_no
+            FROM cash_receipt_complete
+            WHERE payment_no  = #{paymentNo}
+            GROUP BY bundle_no, payment_no
+        ) crc2 ON crc.cash_receipt_complete_no = crc2.cash_receipt_complete_no
+        GROUP BY bundle_no, payment_no, pg_oid, pg_tid, pg_mid, pg_seq_no, pg_method_cd, method, purchase_no
+        ORDER BY cash_receipt_complete_no DESC
+    </select>
+</mapper>

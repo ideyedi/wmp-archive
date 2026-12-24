@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.ClaimMapper">
+
+
+    <!--
+        주문취소요청시 결제상태 체크
+    -->
+    <select id="selectOrderCancelPaymentStatus" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.claim.ClaimOrderCancelStatus">
+        SELECT /** ID:songyjun_0201_ClaimMapper_selectOrderCancelPaymentStatus 결제상태조회 */
+            ps.payment_no 		      AS payment_no
+            , pur.purchase_no	      AS purchase_no
+            , ps.payment_status	      AS payment_status
+        FROM purchase pur INNER JOIN payment_seed ps ON pur.payment_no = ps.payment_no
+        WHERE ps.payment_status IN ('F2','F3')
+        AND pur.purchase_no = #{purchaseNo}
+        AND pur.m_id = #{mid}
+
+    </select>
+
+    <!--
+        주문취소요청시 배송상태 체크
+    -->
+    <select id="selectOrderCancelShipStatus" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.claim.ClaimOrderCancelStatus">
+        SELECT /** ID:songyjun_0202_ClaimMapper_selectOrderCancelShipStatus 배송상태조회 */
+              ship.ship_no			      AS ship_no
+            , ship.ship_status	          AS ship_status
+        FROM shipping ship
+        WHERE ship.bundle_no = #{bundleNo}
+        AND   ship.m_id = #{mid}
+        AND ship.ship_status IN
+        <foreach collection="cancelableShipStatusList" item="item" index="index" separator="," open="(" close=")">#{item}</foreach>
+    </select>
+
+    <insert id="createStockBuy" parameterType="com.wemakeprice.escrow.common.dto.stock.StockBuy" useGeneratedKeys="true" keyProperty="stockBuyNo">
+        INSERT INTO stock_buy (
+            stock_sell_no,
+            buy_qty,
+            buy_status,
+            reg_dt,
+            chg_dt)
+        VALUES (
+            #{stockSellNo},
+            #{buyQty},
+            #{buyStatus},
+            #{regDt},
+            #{chgDt}
+        )
+    </insert>
+
+</mapper>

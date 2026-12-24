@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.dao.wmp_review.mapper.ReplySlaveMapper">
+
+    <resultMap id="ReplyMap" type="com.wemakeprice.review.api.review.v4.dto.Reply" autoMapping="true">
+        <id column="replySeq" property="replySeq"/>
+        <result column="mId" property="mId"/>
+        <result column="nickName" property="nickName"/>
+        <result column="imageUri" property="imageUri"/>
+        <result column="regDt" property="regDt"/>
+        <result column="helpfulCount" property="helpfulCount"/>
+        <result column="replySeqParent" property="replySeqParent"/>
+        <result column="isMine" property="isMine"/>
+        <result column="isLike" property="isLike"/>
+        <result column="comment" property="content"/>
+        <result column="delYn" property="delYn"/>
+        <result column="blindYn" property="blindYn"/>
+        <result column="isReport" property="isReport"/>
+        <result column="isBanUser" property="isBanUser"/>
+        <result column="isUserReported" property="isUserReported"/>
+    </resultMap>
+
+    <resultMap id="replyMapSingle" type="com.wemakeprice.review.api.review.v4.dto.Reply">
+            <id column="replySeq" property="replySeq"/>
+            <result column="mId" property="mId"/>
+            <result column="nickName" property="nickName"/>
+            <result column="imageUri" property="imageUri"/>
+            <result column="regDt" property="regDt"/>
+            <result column="helpfulCount" property="helpfulCount"/>
+            <result column="replySeqParent" property="replySeqParent"/>
+            <result column="isMine" property="isMine"/>
+            <result column="isLike" property="isLike"/>
+            <result column="comment" property="content"/>
+            <result column="delYn" property="delYn"/>
+            <result column="blindYn" property="blindYn"/>
+            <result column="isReport" property="isReport"/>
+            <result column="isBanUser" property="isBanUser"/>
+        </resultMap>
+
+    <select id="selectReplyList" parameterType="com.wemakeprice.review.api.review.v4.dto.ReplyParam" resultMap="ReplyMap">
+        SELECT
+            tr.reply_seq AS replySeq,
+            tr.m_id AS mId,
+            tu.nickname AS nickName,
+            tu.profile_image_uri AS imageUri,
+            tr.comment AS content,
+            tr.reg_dt AS regDt,
+            tr.helpful_count AS helpfulCount,
+            tr.reply_seq_parent AS replySeqParent,
+            if(
+                        tr.m_id = #{mId}, true, false)            AS isMine,
+            if( if(tr.reply_seq_parent = 0,
+                    EXISTS(
+                            SELECT
+                                1
+                            FROM
+                                tb_reply_helpful trh
+                            WHERE
+                                trh.m_id = #{mId}
+                              AND trh.helpful_yn = 'y'
+                              AND trh.reply_seq = tr.reply_seq
+                    ),
+                    EXISTS(
+                           SELECT
+                               1
+                           FROM
+                               tb_reply_helpful trh
+                           WHERE
+                               trh.m_id = #{mId}
+                             AND trh.helpful_yn = 'y'
+                             AND trh.reply_seq = tr.reply_seq_parent
+                    )
+                ),
+                    true,
+                    false
+                ) AS isLike,
+            tr.del_yn AS delYn,
+            tr.blind_yn AS blindYn,
+            if( if(tr.reply_seq_parent = 0,
+                    EXISTS(
+                            SELECT
+                                1
+                            FROM
+                                tb_reply_report trreport
+                            WHERE
+                                trreport.report_m_id = #{mId}
+                              AND trreport.del_yn = 'n'
+                              AND trreport.reply_seq = tr.reply_seq
+                        ),
+                    EXISTS(
+                           SELECT
+                               1
+                           FROM
+                               tb_reply_report trreport
+                           WHERE
+                               trreport.report_m_id = #{mId}
+                             AND trreport.del_yn = 'n'
+                             AND trreport.reply_seq = tr.reply_seq_parent
+                       )
+                ),
+                    true,
+                    false
+                ) AS isReport,
+            if(
+                    EXISTS(
+                            SELECT
+                                1
+                            FROM
+                                tb_user_ban tub
+                            WHERE
+                                tub.ban_m_id = #{mId}
+                              AND tub.use_yn = 'y'
+                              AND tub.banned_m_id = tr.m_id
+                        ),
+                    true,
+                    false
+                ) AS isBanUser,
+            if(
+                    EXISTS(
+                            SELECT
+                                1
+                            FROM
+                                tb_user_report tur
+                            WHERE
+                                tur.report_m_id = #{mId}
+                              AND tur.del_yn = 'n'
+                              AND tur.reported_m_id = tr.m_id
+                        ),
+                    true,
+                    false
+                ) AS isUserReported
+        FROM
+             (
+                (SELECT reply_seq, reply_seq_parent, comment, m_id, review_seq, helpful_count, reg_dt, del_yn, blind_yn FROM tb_reply trtemp
+                    WHERE
+                        NOT (del_yn ='y' AND COALESCE((SELECT COUNT(1) FROM tb_reply temp where trtemp.reply_seq = temp.reply_seq_parent and temp.del_yn = 'n'),0) = 0 )
+                        AND review_seq = #{reviewSeq}
+                        AND depth = 0
+                        <if test="lastReplySeq != 0">
+                            AND reply_seq <![CDATA[ < ]]> #{lastReplySeq}
+                        </if>
+                    ORDER BY reply_seq DESC LIMIT #{limit} )
+                UNION ALL
+                (SELECT reply_seq_parent reply_seq, reply_seq reply_seq_parent, comment, m_id, review_seq, helpful_count, reg_dt, del_yn, blind_yn FROM tb_reply rtrtemp
+                    WHERE del_yn ='n'
+                        AND review_seq = #{reviewSeq}
+                        AND depth = 1
+                        <if test="lastReplySeq != 0">
+                            AND reply_seq_parent <![CDATA[ <= ]]> #{lastReplySeq}
+                        </if>
+                        AND if(reply_seq_parent = #{lastReplySeq}, reply_seq <![CDATA[ > ]]> #{lastReReplySeq}, true)
+                    ORDER BY reply_seq_parent DESC , reply_seq LIMIT #{limit})
+            ) tr
+        INNER JOIN tb_user tu on tr.m_id = tu.m_id
+        order by tr.reply_seq desc, tr.reply_seq_parent
+        limit #{limit}
+
+    </select>
+
+    <select id="selectByReplySeq" parameterType="map" resultMap="replyMapSingle">
+    /* review-api : ReplySlaveMapper.selectByReplySeq */
+        SELECT
+            tr.reply_seq AS replySeq,
+            tr.m_id AS mId,
+            tu.nickname AS nickName,
+            tu.profile_image_uri AS imageUri,
+            tr.comment AS content,
+            tr.reg_dt AS regDt,
+            tr.helpful_count AS helpfulCount,
+            tr.reply_seq_parent AS replySeqParent,
+            if(
+                        tr.m_id = #{mId}, true, false)            AS isMine,
+            if(
+                    EXISTS(
+                            SELECT
+                                1
+                            FROM
+                                tb_reply_helpful trh
+                            WHERE
+                                trh.m_id = #{mId}
+                              AND trh.helpful_yn = 'y'
+                              AND trh.reply_seq = tr.reply_seq
+                        ),
+                    true,
+                    false
+                ) AS isLike,
+            tr.del_yn AS delYn,
+            tr.blind_yn AS blindYn,
+            if(
+                    EXISTS(
+                            SELECT
+                                1
+                            FROM
+                                tb_reply_report trreport
+                            WHERE
+                                trreport.report_m_id = #{mId}
+                              AND trreport.del_yn = 'n'
+                              AND trreport.reply_seq = tr.reply_seq
+                        ),
+                    true,
+                    false
+                ) AS isReport,
+            if(
+                    EXISTS(
+                            SELECT
+                                1
+                            FROM
+                                tb_user_ban tub
+                            WHERE
+                                tub.ban_m_id = #{mId}
+                              AND tub.use_yn = 'y'
+                              AND tub.banned_m_id = tr.m_id
+                        ),
+                    true,
+                    false
+                ) AS isBanUser
+        FROM
+            tb_reply tr
+                INNER JOIN tb_user tu ON tr.m_id = tu.m_id
+        WHERE
+            tr.reply_seq = #{replySeq}
+        </select>
+</mapper>

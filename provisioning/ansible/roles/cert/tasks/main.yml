@@ -1,0 +1,5 @@
+---
+- name: Copy certification files
+  copy:
+    src: ./templates/ssl
+    dest: /opt/

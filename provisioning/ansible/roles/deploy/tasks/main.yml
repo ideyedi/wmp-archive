@@ -1,0 +1,9 @@
+---
+- include_vars:
+    dir: "vars"
+
+- include_tasks: "manual_deploy.yml"
+  when: deploy_method != "rolling"
+
+- include_tasks: "rolling_deploy.yml"
+  when: deploy_method == "rolling"

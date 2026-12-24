@@ -1,0 +1,41 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 상품 구매후기 목록 API(v2.1)
+
+구(old) 버전 API 에 비해 호출 스펙이 다소 변경되었으며, 서베이 응답 정보 필터링이 추가되었다.
+응답 정보에도 서베이 응답 정보가 추가되었다.
+v2.1 에서 추가된 항목은 아래 응답 규격에서 Version 필드가 2.1 로 마킹되어 있다.
+
+==== 요청
+
+include::{snippets}/product-review-list-v2.1/curl-request.adoc[]
+
+include::{snippets}/product-review-list-v2.1/http-request.adoc[]
+
+구(old) 버전 API 는 GET 메소드를 사용하지만, 신규 API 는 POST 메소드를 사용하는 방식으로 변경되었으며, 엔드포인트에 `search` 가 추가되었다.
+요청 파라미터가 전부 요청 본문으로 이동되었다. `Content-Type` 은 `application/json;charset=UTF-8` 이다.
+
+==== 응답
+
+include::{snippets}/product-review-list-v2.1/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/product-review-list-v2.1/request-headers.adoc[]
+
+===== 경로
+
+include::{snippets}/product-review-list-v2.1/path-parameters.adoc[]
+
+===== 본문
+
+include::{snippets}/product-review-list-v2.1/request-fields.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/product-review-list-v2.1/response-fields.adoc[]
+

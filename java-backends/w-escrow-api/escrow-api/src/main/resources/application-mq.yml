@@ -1,0 +1,101 @@
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+# RabbitMQ 서비스 추가설정
+spring:
+  profiles: local, perf
+
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: (WKMS)ESCROW_API_LOCAL_RABBITMQ_ID
+    password: "<REDACTED>"
+    listener:
+      simple:
+        prefetch: 3
+        max-concurrency: 10
+
+mq:
+  enabled: false # 서버별 mq 사용여부
+  wmp:
+    queueName : local-wmpQueue
+    exchangeName : local-wmpQueue-exchange
+
+---
+spring:
+  profiles: dev
+
+  rabbitmq:
+    host: 10.0.0.195
+    port: 5672
+    username: (WKMS)ESCROW_API_RABBITMQ_ID
+    password: "<REDACTED>"
+    listener:
+      simple:
+        prefetch: 3
+        max-concurrency: 10
+mq:
+  enabled: true # 서버별 mq 사용여부
+  wmp:
+    queueName : dev-wmpQueue
+    exchangeName : dev-wmpQueue-exchange
+---
+spring:
+  profiles: qa
+
+  rabbitmq:
+    host: 10.0.0.40
+    port: 5672
+    username: (WKMS)ESCROW_API_RABBITMQ_ID
+    password: "<REDACTED>"
+    listener:
+      simple:
+        prefetch: 3
+        max-concurrency: 10
+
+mq:
+  enabled: true # 서버별 mq 사용여부
+  wmp:
+    queueName: qa-wmpQueue
+    exchangeName: qa-wmpQueue-exchange
+
+---
+spring:
+  profiles: stg
+
+  rabbitmq:
+    host: internal.example.com
+    port: 5672
+    username: (WKMS)ESCROW_API_RABBITMQ_ID
+    password: "<REDACTED>"
+    listener:
+      simple:
+        prefetch: 3
+        max-concurrency: 10
+
+mq:
+  enabled: true # 서버별 mq 사용여부
+  wmp:
+    queueName: stg-wmpQueue
+    exchangeName: stg-wmpQueue-exchange
+
+---
+spring:
+  profiles: prod
+
+  rabbitmq:
+    host: internal.example.com
+    port: 5672
+    username: (WKMS)ESCROW_API_RABBITMQ_ID
+    password: "<REDACTED>"
+    listener:
+      simple:
+        prefetch: 2
+        max-concurrency: 4
+
+mq:
+  enabled: true # 서버별 mq 사용여부
+  wmp:
+    queueName: prod-wmpQueue
+    exchangeName: prod-wmpQueue-exchange

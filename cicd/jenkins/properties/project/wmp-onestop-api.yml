@@ -1,0 +1,13 @@
+git_url: https://internal.example.com/scm/ticket/tfront-api.git
+output: tonestop-api
+build: gradle5
+build_tool_Version: none
+testresultDependency: false
+publish_artifact: gradle_multi_artifacts
+tagging:
+args: tomcat.war
+sonar: GradleMulti
+webhook: false
+lockname:
+deploy_opt: ", pinpoint_agent: enable"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus

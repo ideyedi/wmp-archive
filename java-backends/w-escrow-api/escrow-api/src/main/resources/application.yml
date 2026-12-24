@@ -1,0 +1,185 @@
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+server:
+  port: 8080
+  compression: # embedded tomcat 기동 시에 사용되는 설정. tomcat server 에서 실행할 경우는 server.xml 에 설정.
+    min-response-size: 1
+    enabled: true
+
+springdoc:
+  api-docs:
+    groups:
+      enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    displayRequestDuration: true
+    groups-order: DESC
+  cache:
+    disabled: true
+
+spring:
+  application:
+    name: escrow-api
+  profiles:
+    active: local # default profile
+    include:
+      - mq
+      - support
+      - datasource
+      - green
+      - order-adaptor
+      - partner
+      - affiliate
+  # jooq 를 사용하고 있을 경우에는 충돌이 발생할 수 있습니다.
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.jooq.JooqAutoConfiguration
+
+  # zipkin, sleuth 설정 시작.
+  sleuth:
+    rxjava.schedulers.hook.enabled: false
+    enabled: true
+    sampler:
+      percentage: 1.0
+
+  zipkin:
+    enabled: false
+  # zipkin, sleuth 설정 끝.
+
+# actuator 기본 설정
+management:
+  context-path: /servicemanager  # actuator root uri (수정하지 말것.)
+  security:
+    enabled: false  # false 이면 actuator endpoint 에 security 적용하지 않는다.
+
+# spring security 기본 설정
+security:
+  basic:
+    enabled: false  # false 이면 security 하지 않는다.
+    path: /swagger-ui.html, /v2/api-docs, /configuration/ui, /swagger-resources, /configuration/security, /webjars/**  # security 적용 시 대상 endpoint 를 설정 한다. (각 서비스 상황에 맞게 수정을 한다. 웹서버 계열은 '/' 는 제거한다.)
+  user:
+    name: wmp  # security login id
+    password: "<REDACTED>"
+
+# logging config
+logging:
+  config: classpath:logback-spring.xml
+  file: ${spring.application.name}  # logback-spring.xml 에서 .log 붙여준다.
+
+wpay:
+  default-service-id: testwpay
+
+---
+spring:
+  profiles: local
+
+# Message & Mail Send flag
+sendMessageMail:
+  message:
+    enabled: false
+  mail:
+    enabled: false
+
+front-web-url:
+  pc: https://internal.example.com
+  mobile: https://internal.example.com
+
+
+---
+spring:
+  profiles: dev
+
+# Message & Mail Send flag
+sendMessageMail:
+  message:
+    enabled: true
+  mail:
+    enabled: true
+
+front-web-url:
+  pc: https://internal.example.com
+  mobile: https://internal.example.com
+
+management:
+  security:
+    enabled: true
+security:
+  basic:
+    enabled: true
+
+---
+spring:
+  profiles: qa
+
+# Message & Mail Send flag
+sendMessageMail:
+  message:
+    enabled: true
+  mail:
+    enabled: true
+
+front-web-url:
+  pc: https://internal.example.com
+  mobile: https://internal.example.com
+
+management:
+  security:
+    enabled: true
+security:
+  basic:
+    enabled: true
+
+---
+spring:
+  profiles: stg, perf
+
+# Message & Mail Send flag
+sendMessageMail:
+  message:
+    enabled: true
+  mail:
+    enabled: true
+
+front-web-url:
+  pc: https://internal.example.com
+  mobile: https://internal.example.com
+
+management:
+  security:
+    enabled: true
+security:
+  basic:
+    enabled: true
+
+---
+spring:
+  profiles: prod
+
+# Message & Mail Send flag
+sendMessageMail:
+  message:
+    enabled: true
+  mail:
+    enabled: true
+
+front-web-url:
+  pc: https://internal.example.com
+  mobile: https://internal.example.com
+
+management:
+  security:
+    enabled: true
+security:
+  basic:
+    enabled: true
+
+wpay:
+  default-service-id: wpay001
+
+#특정서비스 접근허용 IP
+accessAllowIp:
+  payment:
+    - 172.16.0.19
+    - 172.16.0.19

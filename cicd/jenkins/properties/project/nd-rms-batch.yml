@@ -1,0 +1,13 @@
+git_url: https://internal.example.com/scm/tmmn/rms-batch.git
+output: rms_batch
+build: maven
+build_tool_Version: 3.3.9
+testresultDependency: false
+publish_artifact: maven_artfacts
+tagging:
+args: tomcat.war
+sonar: Maven
+webhook: true
+lockname:
+deploy_opt: ", pinpoint_agent: enable"
+deploycheck: checkServicemanager,validationMD5

@@ -1,0 +1,16 @@
+{% set project = slspath.split('/') | join('-') %}
+
+projects:
+  ## This is the KEY to get this pillar data from state argument
+  {{ project }}:
+    third_party:
+      elasticsearch:
+        clustername: nd.qa.searchaddr
+        unicast_hosts:
+          - "10.0.0.35:9300"
+        master:
+          jvm_min_heap: 1g
+          jvm_max_heap: 1g
+        client:
+          jvm_min_heap: 1g
+          jvm_max_heap: 1g

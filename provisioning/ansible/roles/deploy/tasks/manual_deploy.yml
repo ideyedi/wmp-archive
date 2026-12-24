@@ -1,0 +1,30 @@
+---
+- name: Start to manual deploy process
+  systemd:
+    name: "{{ project }}.service"
+    state: stopped
+
+- name: Move artifact for executing
+  copy:
+    src: /opt/deploy/{{ project }}.jar
+    dest: /opt/{{ project }}/{{ project }}.jar
+    force: yes
+    mode: 0755
+    owner: "{{ user }}"
+    group: "{{ group }}"
+    remote_src: yes
+  when: embedded_type == "appjar"
+
+- systemd:
+    name: "{{ project }}.service"
+    state: started
+
+# 서비스 시작 후 대기
+- name: "Sleep for service checking ( {{ sleep_sec }}s )"
+  command: "sleep {{ sleep_sec }}"
+
+- command: "systemctl is-active {{ project }}.service"
+  register: ret_cmd
+
+- debug:
+    msg: "{{ ret_cmd }}"

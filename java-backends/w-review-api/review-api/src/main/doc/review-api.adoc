@@ -1,0 +1,47 @@
+= 구매후기 API 가이드
+v2.1, 개인화서비스개발팀, {date}
+:doctype: book
+:icons: font
+:source-highlighter: highlightjs
+:toc: left
+:toclevels: 2
+:sectlinks:
+:sectnums:
+
+== 상품 영역
+
+include::sub/product/product-review-info-v2.0.adoc[]
+include::sub/product/product-review-info-v2.1.adoc[]
+
+include::sub/product/product-review-list-v2.0.adoc[]
+include::sub/product/product-review-list-v2.1.adoc[]
+
+include::sub/product/product-review-writable-v2.0.adoc[]
+include::sub/product/product-review-writable-v2.1.adoc[]
+
+include::sub/product/product-review-write-v2.0.adoc[]
+include::sub/product/product-review-write-v2.1.adoc[]
+
+== 어드민 영역
+
+include::sub/admin/survey/survey-category-search-v2.1.adoc[]
+include::sub/admin/survey/survey-question-search-v2.1.adoc[]
+include::sub/admin/survey/survey-question-existManagedName-v2.1.adoc[]
+include::sub/admin/survey/survey-question-product-write-v2.1.adoc[]
+include::sub/admin/survey/survey-question-customer-write-v2.1.adoc[]
+include::sub/admin/survey/survey-question-usable-modify-v2.1.adoc[]
+
+== 체험단 영역
+
+include::sub/experienceGroup/mypage-experienceGroup-product-list-v2.1.adoc[]
+include::sub/experienceGroup/biz-experienceGroup-participated-phase-list-v2.0.adoc[]
+
+== 유저 영역
+
+include::sub/user/mypage-user-profile-image-write-v2.0.adoc[]
+include::sub/user/wstyle-mypage-info-v2.2.adoc[]
+
+== 위메프픽 영역
+
+include::sub/wepick/wepick-product-v3.0.adoc[]
+include::sub/wepick/wepick-deal-v3.0.adoc[]

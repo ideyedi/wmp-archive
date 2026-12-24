@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.api.mapper.BizMasterMapper">
+
+    <insert id="insertBlindRequest" parameterType="reviewBlindRequestDto">
+        INSERT INTO `tb_review_blind_request`
+        (
+        `review_seq`,
+        `request_company_id`,
+        `request_company_nm`,
+        `emp_no`,
+        `emp_nm`,
+        `blind_reason`,
+        `approval_yn`,
+        `del_yn`,
+        `reg_date`,
+        `modify_date`)
+        VALUES
+        (
+        #{reviewSeq},
+        #{requestCompanyId},
+        #{requestCompanyNm},
+        #{empNo},
+        #{empNm},
+        #{blindReason},
+        #{approvalYn},
+        #{delYn},
+        NOW(),
+        NOW());
+    </insert>
+
+
+</mapper>

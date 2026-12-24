@@ -1,0 +1,42 @@
+{%- set project      = salt.pillar.get('project') -%}
+{%- set scp_host = salt.pillar.get('projects:' ~ project ~ ':scp_host')|default('192.168.1.253', true) -%}
+{%- set scp_port = salt.pillar.get('projects:' ~ project ~ ':scp_port')|default('2525', true) -%}
+#scpdb_agent.ini
+
+[KEYINFO]
+CUL_KEY1=CUL_KEY1,/opt/wmp-tcryptokey-api/scp/key/CUL_KEY1.kscp
+CUL_KEY2=CUL_KEY2,/opt/wmp-tcryptokey-api/scp/key/CUL_KEY2.kscp
+CUL_KEY3=CUL_KEY3,/opt/wmp-tcryptokey-api/scp/key/CUL_KEY3.kscp
+CUL_KEY4=CUL_KEY4,/opt/wmp-tcryptokey-api/scp/key/CUL_KEY4.kscp
+CUL_KEY5=CUL_KEY5,/opt/wmp-tcryptokey-api/scp/key/CUL_KEY5.kscp
+CUL_KEY6=CUL_KEY6,/opt/wmp-tcryptokey-api/scp/key/CUL_KEY6.kscp
+
+
+[SERVER]
+H.0.0.10
+ServerPort={{ scp_port }}
+
+[SERVER2]
+H.0.0.10
+ServerPort={{ scp_port }}
+
+[TIMEOUT]
+ConnectTimeout=2
+SendTimeout=10
+RecvTimeout=10
+
+[AGENT]
+AgentID=CUL_KEY
+LicenseFilePath=/opt/wmp-tcryptokey-api/scp/license.cer
+LogDir=/opt/wmp-tcryptokey-api/scp/log
+#LogLevel=0.NO / 2.LEVEL2_ALERT / 4.LEVEL4_ERROR / 6.LEVEL6_NOTICE / 8.LEVEL8_DEBUG
+LogLevel=8
+LogCountType=1
+SiteCertFilePath=/opt/wmp-tcryptokey-api/scp/key/damo-site_WEMAKE-WEMAKEPRICE.cer
+CertFilePath=/opt/wmp-tcryptokey-api/scp/key/damo-scp_WEMAKEPRICE-CUL_KEY.cer
+KeyFilePath=/opt/wmp-tcryptokey-api/scp/key/damo-scp_WEMAKEPRICE-CUL_KEY.key
+SPIN=<REDACTED>
+#Partial Encryption CharSet=0.NO / 1.EUC-KR / 2.UTF-8
+CharSet=0
+
+#scpdb_agent.ini

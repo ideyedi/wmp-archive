@@ -1,0 +1,36 @@
+[Unit]
+Description=Java Application Container({{ project }})
+After=network.target
+
+[Service]
+Type=simple
+PIDFile=/opt/{{ project }}/run/{{ project }}.pid
+Environment=JAVA_HOME={{ java_home }}
+LimitNOFILE=1048576
+User={{ user }}
+Group={{ group }}
+WorkingDirectory=/opt/{{ project }}
+SuccessExitStatus=143
+
+ExecStart={{ java_home }}/bin/java -jar \
+{% for option in jvm_options %}
+{{ option }} \{{''}}
+{% endfor %}
+{% if java_opts is defined %}
+{% for static_info in java_opts %}
+{{ static_info }} \{{''}}
+{% endfor %}
+{% endif %}
+{% if pinpoint.enable == true %}
+-javaagent:{{ project_lib_dir }}/{{ pinpoint.ver }}/{{ pinpoint.bootstrap }}.jar \
+-Dpinpoint.agentId={{ agent_id[0:24] }} \
+-Dpinpoint.applicationName={{ project[0:24] }} \
+-Dpinpoint.profiler.profiles.active={{ profile }} \
+-Dpinpoint.log4j2.formatMsgNoLookups=true \
+{% endif %}
+-Dspring.profiles.active={{ profile }} \
+-Djava.rmi.server.hostname={{ ansible_host }} \
+ {{ project }}.jar
+
+[Install]
+WantedBy=multi-user.target

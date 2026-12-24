@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.CartSelectMapper">
+
+
+    <!--
+        장바구니 번호 조회. cart_no 중복발생 대비 한건 조회하도록 변경(2017-11-01)
+    -->
+    <select id="selectMemberCartNo" resultType="java.lang.Long">
+
+        SELECT /** ID:songyjun_1100_CartMapper_selectMemberCartNo 장바구니 번호 조회 */
+            min(cart_no)       AS cart_no
+        FROM
+            cart_seed
+        <where>
+            <choose>
+                <!-- 비회원일경우 -->
+                <when test="mid == 0">
+                    AND session_id = #{sessionId}
+                    AND m_id = 0
+                </when>
+                <!-- 회원일경우 -->
+                <otherwise>
+                    AND m_id = #{mid}
+                </otherwise>
+            </choose>
+        </where>
+
+    </select>
+
+
+    <!--
+        M아이디 / sessionId 로 장바구니번호를 조회. cart_no 중복발생 대비 한건 조회하도록 변경(2017-11-01)
+    -->
+    <select id="selectCartSeed" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_1101_CartMapper_selectCartSeed M아이디 / sessionId 로 장바구니번호를 조회 */
+	          cart_no       as cart_no
+            , m_id          as mid
+            , session_id    as session_id
+        FROM
+          cart_seed
+        <where>
+          cart_no =
+            ( SELECT min(cart_no) FROM cart_seed
+                <where>
+                    <choose>
+                        <!-- 비회원일경우 -->
+                        <when test="mid == 0">
+                            <if test="cartNo != null and cartNo !=''">AND cart_no=#{cartNo} </if>
+                            <if test="sessionId != null and sessionId !=''">AND session_id = #{sessionId} </if>
+                            <if test="mid != null and mid!=''">AND m_id=#{mid} </if>
+                        </when>
+                        <!-- 회원일경우 -->
+                        <otherwise>
+                            <if test="mid != null and mid!=''">AND m_id=#{mid}</if>
+                            <if test="cartNo != null and cartNo !=''">AND cart_no=#{cartNo}</if>
+                        </otherwise>
+                    </choose>
+                </where>
+            )
+        </where>
+
+    </select>
+
+    <!--
+        회원 비회원에 따른 장바구니 정보를 조회한다.
+    -->
+    <select id="selectCartCookieInfo" resultType="com.wemakeprice.green.web.client.header.CartHeader">
+        SELECT /** ID:songyjun_1102_CartMapper_selectCartCookieInfo 회원 비회원에 따른 장바구니 정보를 조회 */
+            MIN(cs.cart_no) AS cart_no,
+            MIN(cs.session_id) AS session_id,
+            COUNT(DISTINCT IF(cart_type = 'NORMAL' or cart_type = 'MART', CONCAT(IFNULL(branch_id,''),'_',prod_no), null)) AS cart_qty,
+            COUNT(DISTINCT IF(cart_type = 'MART', CONCAT(IFNULL(branch_id,''),'_',prod_no), null)) AS mart_qty,
+            COUNT(DISTINCT IF(cart_type = 'WST',  prod_no, null)) AS wstyle_qty
+        FROM cart_seed cs
+        LEFT JOIN cart c
+        ON cs.cart_no = c.cart_no
+        <where>
+            <choose>
+                <!-- 비회원일경우 -->
+                <when test="mid == 0">
+                    <if test="cartNo != null and cartNo !=''">AND cs.cart_no = #{cartNo} </if>
+                    <if test="sessionId != null and sessionId !=''">AND cs.session_id = #{sessionId} </if>
+                    <if test="mid != null and mid != ''">AND cs.m_id = #{mid} </if>
+                </when>
+                <!-- 회원일경우 -->
+                <otherwise>
+                    <if test="mid != null and mid!=''">AND cs.m_id = #{mid}</if>
+                    <if test="cartNo != null and cartNo !=''">AND cs.cart_no = #{cartNo}</if>
+                </otherwise>
+            </choose>
+        </where>
+    </select>
+
+    <!--
+        회원 비회원에 따른 장바구니 수량을 조회한다.
+    -->
+    <select id="selectCartCount" resultType="com.wemakeprice.escrow.common.dto.cart.CartCount">
+        SELECT /** ID:songyjun_1102_CartMapper_selectCookieCartInfo 회원 비회원에 따른 장바구니 정보를 조회 */
+            MIN(cs.cart_no) AS cart_no,
+        COUNT(DISTINCT IF(cart_type = 'NORMAL' or cart_type = 'MART', CONCAT(IFNULL(branch_id,''),'_',prod_no), null)) AS cart_qty,
+        COUNT(DISTINCT IF(cart_type = 'MART', CONCAT(IFNULL(branch_id,''),'_',prod_no), null)) AS mart_qty,
+        COUNT(DISTINCT IF(cart_type = 'WST',  prod_no, null)) AS wstyle_qty
+        FROM cart_seed cs
+        LEFT JOIN cart c ON cs.cart_no = c.cart_no
+        <where>
+            <if test="mid != null and mid!=''">AND cs.m_id = #{mid}</if>
+            <choose>
+                <!-- 비회원일경우 -->
+                <when test="mid == 0">
+                    <if test="sessionId != null and sessionId !=''">AND cs.session_id = #{sessionId}</if>
+                </when>
+            </choose>
+        </where>
+    </select>
+
+    <!--
+       회원 / 비회원에 따른 장바구니 상품갯수 조회.
+   -->
+    <select id="selectCartProdCount" resultType="java.lang.Integer">
+
+        SELECT /** ID:songyjun_1103_CartMapper_selectCartProdCount 회원 / 비회원에 따른 장바구니 상품갯수 조회. */
+        COUNT(DISTINCT c.prod_no) AS cartQty
+        FROM cart c
+        INNER JOIN cart_seed cs ON c.cart_no = cs.cart_no
+        <where>
+            <choose>
+                <!-- 비회원일경우 -->
+                <when test="mid == 0">
+                    <if test="cartNo != null and cartNo !=''">AND cs.cart_no=#{cartNo} </if>
+                    <if test="sessionId != null and sessionId !=''">AND cs.session_id = #{sessionId} </if>
+                    <if test="mid != null and mid!=''">AND cs.m_id=#{mid} </if>
+                </when>
+                <!-- 회원일경우 -->
+                <otherwise>
+                    <if test="mid != null and mid!=''">AND cs.m_id=#{mid}</if>
+                    <if test="cartNo != null and cartNo !=''">AND cs.cart_no=#{cartNo}</if>
+                </otherwise>
+            </choose>
+        </where>
+    </select>
+
+    <!--
+        고객의 장바구니를 조회한다.
+    -->
+    <select id="selectCartList" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_1104_CartMapper_selectCartList 고객의 장바구니를 조회한다. */
+             cs.m_id                        AS mid                  /*회원일련번호*/
+            ,cs.session_id                  AS session_id           /*장바구니UniqueKey값*/
+            ,c.cart_no                      AS cart_no              /*장바구니번호*/
+            ,c.cart_seq                     AS cart_seq             /*장바구니순번*/
+            ,c.prod_no                      AS prod_no              /*상품번호*/
+            ,c.deal_no                      AS deal_no              /*딜번호 */
+            ,c.opt_no                       AS opt_no               /*옵션번호*/
+            ,c.depth                        AS depth                /*옵션depth*/
+            ,IFNULL(c.topt1_title,'')       AS topt1_title          /*텍스트옵션1타이틀*/
+            ,IFNULL(c.topt1_val,'')         AS topt1_val            /*텍스트옵션1값*/
+            ,IFNULL(c.topt2_title,'')       AS topt2_title          /*텍스트옵션2타이틀*/
+            ,IFNULL(c.topt2_val,'')         AS topt2_val            /*텍스트옵션2값*/
+            ,c.qty                          AS qty                  /*수량*/
+            ,c.sale_price                   AS sale_price           /*상품판매가*/
+            ,c.reg_dt                       AS reg_dt               /*등록일시*/
+            ,c.chg_dt                       AS chg_dt               /*수정일시*/
+        <if test="cartType.name() != null and cartType.name() !=''">
+            ,c.cart_type                    AS cart_type            /*카트구분*/
+            ,c.branch_id                    AS branch_id            /*지점번호*/
+        </if>
+        FROM
+          cart_seed cs INNER JOIN cart c ON cs.cart_no = c.cart_no
+        WHERE
+              cs.m_id = #{mid}
+          AND c.cart_no = #{cartNo}
+        <if test="cartType.name() != null and cartType.name() !=''">
+            AND c.cart_type = #{cartType}
+        </if>
+        ORDER BY c.chg_dt desc
+
+    </select>
+
+    <!--
+        고객의 장바구니를 조회한다.
+    -->
+    <select id="selectCartListForAll" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** 주문개발팀:CartSelectMapper.selectCartListForAll 고객의 장바구니를 조회한다. */
+             cs.m_id                        AS mid                  /*회원일련번호*/
+            ,cs.session_id                  AS session_id           /*장바구니UniqueKey값*/
+            ,c.cart_no                      AS cart_no              /*장바구니번호*/
+            ,c.cart_seq                     AS cart_seq             /*장바구니순번*/
+            ,c.prod_no                      AS prod_no              /*상품번호*/
+            ,c.opt_no                       AS opt_no               /*옵션번호*/
+            ,c.depth                        AS depth                /*옵션depth*/
+            ,IFNULL(c.topt1_title,'')       AS topt1_title          /*텍스트옵션1타이틀*/
+            ,IFNULL(c.topt1_val,'')         AS topt1_val            /*텍스트옵션1값*/
+            ,IFNULL(c.topt2_title,'')       AS topt2_title          /*텍스트옵션2타이틀*/
+            ,IFNULL(c.topt2_val,'')         AS topt2_val            /*텍스트옵션2값*/
+            ,c.qty                          AS qty                  /*수량*/
+            ,c.sale_price                   AS sale_price           /*상품판매가*/
+            ,c.reg_dt                       AS reg_dt               /*등록일시*/
+            ,c.chg_dt                       AS chg_dt               /*수정일시*/
+        FROM
+          cart_seed cs INNER JOIN cart c ON cs.cart_no = c.cart_no
+        WHERE
+              cs.m_id = #{mid}
+          AND c.cart_no = #{cartNo}
+        ORDER BY c.chg_dt desc
+
+    </select>
+
+    <!--
+       장바구니 동일 상품정보 존재 유무 조회
+       조회조건 : cart_no, prod_no, opt_no, topt1_val, topt2_val, mid
+   -->
+    <select id="selectCartProdDetail" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_1105_CartMapper_selectCartProdDetail 장바구니 동일 상품정보 존재 유무 조회 */
+          c.cart_seq       AS cart_seq
+          , c.cart_no        AS cart_no
+          , c.opt_no         AS opt_no
+          , c.qty            AS qty
+        FROM
+        cart_seed cs
+        INNER JOIN
+        cart c ON cs.cart_no = c.cart_no
+        WHERE cs.m_id = #{mid}
+        AND c.cart_no = #{cartNo}
+        AND c.prod_no = #{prodNo}
+        AND c.opt_no = #{optNo}
+        AND c.topt1_val = #{topt1Val}
+        AND c.topt2_val = #{topt2Val}
+        AND c.cart_type = #{cartType}
+        <if test="branchId != null and branchId !=''">
+            AND c.branch_id = #{branchId}
+        </if>
+    </select>
+
+    <!--
+       장바구니 저장 상품 갯수 조회
+       100개 이상일경우 초과된 상품을 삭제 한다.
+    -->
+    <select id="selectCartProdLimitCount" resultType="java.lang.Integer">
+
+        SELECT /** ID:songyjun_1106_CartMapper_selectCartProdLimitCount 장바구니 저장 상품 갯수 조회 */
+            COUNT(DISTINCT c.prod_no)
+        FROM
+            cart c
+        WHERE
+            c.cart_no = #{cartNo}
+          AND c.cart_limit_yn = 'N'
+          AND c.cart_type = #{cartType}
+
+    </select>
+
+    <!--
+       100개 초과한 삭제대상 상품번호 조회
+    -->
+    <select id="selectCartProdLimitList" resultType="java.lang.String">
+
+        SELECT /** ID:songyjun_1107_CartMapper_selectCartProdLimitList 100개 초과한 삭제대상 상품번호 조회 */
+        a.prod_no        AS prod_no
+          FROM (
+                SELECT
+                    DISTINCT c.prod_no    AS prod_no
+                    , c.chg_dt            AS chg_dt
+                FROM
+                    cart c
+                WHERE
+                    c.cart_no = #{cartNo}
+                AND c.cart_limit_yn = 'N'
+                AND c.cart_type = #{cartType}
+                ORDER BY chg_dt
+          ) a
+        LIMIT 0,#{targetCount}
+
+    </select>
+
+    <!--
+        옵션수정 조회
+    -->
+    <select id="selectOptionList" parameterType="com.wemakeprice.escrow.common.dto.cart.CartOptionParam" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_1108_CartMapper_selectOptionList 옵션수정 조회 */
+        cs.m_id                        AS mid                  /*회원일련번호*/
+        ,cs.session_id                  AS session_id           /*장바구니UniqueKey값*/
+        ,c.cart_no                      AS cart_no              /*장바구니번호*/
+        ,c.cart_seq                     AS cart_seq             /*장바구니순번*/
+        ,c.prod_no                      AS prod_no              /*상품번호*/
+        ,c.opt_no                       AS opt_no               /*옵션번호*/
+        ,c.depth                        AS depth                /*옵션depth*/
+        ,IFNULL(c.topt1_title,'')       AS topt1_title          /*텍스트옵션1타이틀*/
+        ,IFNULL(c.topt1_val,'')         AS topt1_val            /*텍스트옵션1값*/
+        ,IFNULL(c.topt2_title,'')       AS topt2_title          /*텍스트옵션2타이틀*/
+        ,IFNULL(c.topt2_val,'')         AS topt2_val            /*텍스트옵션2값*/
+        ,c.qty                          AS qty                  /*수량*/
+        ,c.sale_price                   AS sale_price           /*상품판매가*/
+        ,c.reg_dt                       AS reg_dt               /*등록일시*/
+        ,c.chg_dt                       AS chg_dt               /*수정일시*/
+        ,c.cart_type                    AS cart_type            /*카트구분*/
+        ,c.branch_id                    AS branch_id            /*지점번호*/
+        FROM
+        cart_seed cs INNER JOIN cart c ON cs.cart_no = c.cart_no
+        WHERE
+            cs.m_id = #{mid}
+        AND cs.session_id = #{sessionId}
+        AND c.cart_no = #{cartNo}
+        AND c.prod_no = #{prodNo}
+        AND c.cart_type = #{cartType}
+        <if test="branchId != null and branchId !=''">
+            AND c.branch_id = #{branchId}
+        </if>
+        ORDER BY c.chg_dt desc
+
+    </select>
+
+    <!-- 비회원 회원 장바구니 merge 시 비회원 장바구니 통로 MAX 번호 조회 -->
+    <select id="selectCartPathNo" resultType="java.lang.Long">
+        SELECT /** ID:songyjun_1109_CartMapper_selectCartPathNo 비회원 장바구니 통로 MAX 번호 조회. */
+        IFNULL(MAX(cps.cart_path_no),0) AS cartPathNo
+        FROM cart_path_seed cps
+        <where>
+            <if test="cartNo != null and cartNo !=''">AND cps.cart_no=#{cartNo}</if>
+            <if test="sessionId != null and sessionId !=''">AND cps.session_id=#{sessionId}</if>
+        </where>
+        AND   cps.create_dt >= DATE_ADD(NOW(), INTERVAL -60 MINUTE)
+        AND   cps.order_yn = 'N'
+    </select>
+
+    <!-- 비회원 구매하기시 장바구니 통로에 담은 상품 리스트 조회 -->
+    <select id="selectCartListForCartPath" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_1110_CartMapper_selectCartListForCartPath 융합 고객의 장바구니를 조회한다. */
+        cs.m_id                        AS mid                  /*회원일련번호*/
+        ,cs.session_id                  AS session_id           /*장바구니UniqueKey값*/
+        ,cp.cart_no                      AS cart_no              /*장바구니번호*/
+        ,cp.cart_seq                     AS cart_seq             /*장바구니순번*/
+        ,cp.prod_no                      AS prod_no              /*상품번호*/
+        ,cp.opt_no                       AS opt_no               /*옵션번호*/
+        ,cp.depth                        AS depth                /*옵션depth*/
+        ,IFNULL(cp.topt1_title,'')       AS topt1_title          /*텍스트옵션1타이틀*/
+        ,IFNULL(cp.topt1_val,'')         AS topt1_val            /*텍스트옵션1값*/
+        ,IFNULL(cp.topt2_title,'')       AS topt2_title          /*텍스트옵션2타이틀*/
+        ,IFNULL(cp.topt2_val,'')         AS topt2_val            /*텍스트옵션2값*/
+        ,cp.qty                          AS qty                  /*수량*/
+        ,cp.sale_price                   AS sale_price           /*상품판매가*/
+        ,cp.reg_dt                       AS reg_dt               /*등록일시*/
+        ,cp.chg_dt                       AS chg_dt               /*수정일시*/
+        FROM
+        cart_seed cs
+        INNER JOIN cart_path cp ON cs.cart_no = cp.cart_no
+        <where>
+            <choose>
+                <!-- 비회원일경우 -->
+                <when test="mid == 0">
+                    <if test="cartNo != null and cartNo !=''">AND cs.cart_no=#{cartNo} </if>
+                    <if test="sessionId != null and sessionId !=''">AND cs.session_id = #{sessionId} </if>
+                    <if test="mid != null and mid!=''">AND cs.m_id=#{mid} </if>
+                </when>
+                <!-- 회원일경우 -->
+                <otherwise>
+                    <if test="mid != null and mid!=''">AND cs.m_id=#{mid}</if>
+                    <if test="cartNo != null and cartNo !=''">AND cs.cart_no=#{cartNo}</if>
+                </otherwise>
+            </choose>
+        </where>
+        AND cp.cart_path_no = #{cartPathNo}
+        ORDER BY cp.chg_dt desc
+
+    </select>
+
+    <!--
+    	장바구니 구매하기 시 주문서 저장할 장바구니 상품 정보를 조회한다.
+    -->
+    <select id="selectCartForCartPath" parameterType="java.lang.Long" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+        SELECT /** ID:songyjun_CartSelectMapper_selectCartForCartPath 주문서 저장할 고객의 장바구니 상품을 조회한다. */
+        cart_seq,
+        cart_no,
+        deal_no,
+        prod_no,
+        opt_no,
+        depth,
+        topt1_title,
+        topt1_val,
+        topt2_title,
+        topt2_val,
+        qty,
+        sale_price,
+        cart_limit_yn,
+        cart_type,
+        branch_id
+        FROM cart
+        WHERE cart_seq = #{cartSeq}
+    </select>
+
+</mapper>

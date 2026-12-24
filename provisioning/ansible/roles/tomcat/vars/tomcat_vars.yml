@@ -1,0 +1,2 @@
+tomcat_binary_dir: "/usr/local/{{tomcat.ver}}"
+jsvc_src_dir: commons-daemon

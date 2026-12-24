@@ -1,0 +1,3 @@
+rootProject.name = 'review'
+include 'review-dto'
+include 'review-api'

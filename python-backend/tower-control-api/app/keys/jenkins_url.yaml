@@ -1,0 +1,30 @@
+---
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+# batch Jenkins-info
+dev:
+  url: http://jenkins.internal.example.com
+  api_id: "<REDACTED>"
+  api_token: "<REDACTED>"
+
+qa:
+  url: http://jenkins.internal.example.com
+
+stg:
+  url: http://jenkins.internal.example.com
+
+prod:
+  url: http://jenkins.internal.example.com
+  api_id: "<REDACTED>"
+  api_token: "<REDACTED>"
+
+pre-prod:
+  url: http://jenkins.internal.example.com
+
+# wdeploy-info
+wdeploy:
+  url: http://internal.example.com
+  api_id: "<REDACTED>"
+  api_token: "<REDACTED>"

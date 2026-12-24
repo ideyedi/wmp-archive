@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.PaymentSeedMapper">
+
+    <!--
+        payment_seed 테이블 정보 생성
+        payment_no key값을 리턴한다.
+    -->
+    <insert id="createPaymentSeed" parameterType="com.wemakeprice.escrow.common.dto.payment.PaymentSeed" useGeneratedKeys="true" keyProperty="paymentNo">
+        INSERT /** ID:songyjun_1600_PaymentSeedMapper_createPaymentSeed 결제수단정보 생성 */
+          INTO payment_seed (
+            payment_status,
+            tot_amount,
+            pg_amount,
+            point_amount,
+            paid_point_amount,
+            free_point_amount,
+            reg_id,
+            reg_dt,
+            chg_id,
+            chg_dt)
+        VALUES (
+            #{paymentStatus},
+            #{totAmount},
+            #{pgAmount},
+            #{pointAmount},
+            #{paidPointAmount},
+            #{freePointAmount},
+            #{regId},
+            #{regDt},
+            #{chgId},
+            #{chgDt}
+        )
+    </insert>
+
+    <!--
+        주문생성 완료 후
+        payment_seed에 필요한 정보를 Update한다
+    -->
+    <update id="updatePaymentSeed" parameterType="com.wemakeprice.escrow.common.dto.payment.PaymentSeed">
+        UPDATE /** ID:songyjun_1603_PaymentSeedMapper_updatePaymentSeed 결제수단정보 수정 */
+              payment_seed
+        SET
+            payment_status = #{paymentStatus},
+            paid_point_amount = #{paidPointAmount},
+            free_point_amount = #{freePointAmount},
+            chg_dt = #{chgDt}
+        WHERE
+            payment_no = #{paymentNo}
+    </update>
+
+    <!--
+        payment 테이블 정보 생성
+    -->
+    <insert id="createPayment" parameterType="com.wemakeprice.escrow.common.dto.payment.Payment" useGeneratedKeys="true" keyProperty="paymentSeq">
+        INSERT /** ID:songyjun_1601_PaymentSeedMapper_createPayment 결제정보 생성 */
+          INTO payment (
+            payment_no,
+            parent_method_cd,
+            method_cd,
+            payment_status,
+            amount,
+            pg_kind,
+            card_quota_ipt,
+            card_interest_yn_ipt,
+            cash_receipt_usage,
+            cash_receipt_type,
+            cash_receipt_no,
+            vbank_expire_dt,
+            request_dt,
+            pg_oid,
+            culture_cost_yn,
+            attr,
+            reg_id,
+            reg_dt,
+            chg_id,
+            chg_dt)
+        VALUES (
+            #{paymentNo},
+            #{parentMethodCd},
+            #{methodCd},
+            #{paymentStatus},
+            #{amount},
+            #{pgKind},
+            #{cardQuota},
+            #{cardInterestYn},
+            #{cashReceiptUsage},
+            #{cashReceiptType},
+            #{cashReceiptNo},
+            #{vbankExpireDt},
+            #{requestDt},
+            #{pgOid},
+            #{cultureCostYn},
+            #{attr},
+            #{regId},
+            #{regDt},
+            #{chgId},
+            #{chgDt}
+        )
+    </insert>
+
+    <!--
+       주문생성 완료 후
+       paymnet에 필요한 정보를 Update한다.
+   -->
+    <update id="updatePayment" parameterType="com.wemakeprice.escrow.common.dto.payment.Payment">
+        UPDATE /** ID:songyjun_1604_PaymentSeedMapper_updatePayment 결제정보 수정 */
+            payment
+        SET
+            payment_status = #{paymentStatus},
+            point_history_no = #{pointHistoryNo},
+            pg_kind = #{pgKind},
+            pg_mid = #{pgMid},
+            pg_tid = #{pgTid},
+            pg_oid = #{pgOid},
+            pg_biz_no = #{pgBizNo},
+            card_no = #{cardNo},
+            card_quota = #{cardQuota},
+            card_interest_yn = #{cardInterestYn},
+            approval_no = #{approvalNo},
+            vbank_no = #{vbankNo},
+            vbank_depositor_nm = #{vbankDepositorNm},
+            vbank_remitter_nm = #{vbankRemitterNm},
+            mobile_corp = #{mobileCorp},
+            mobile_no = #{mobileNo},
+            mobile_van_cd = #{mobileVanCd},
+            completed_dt = #{completedDt},
+            comment = #{comment},
+            receive_cd = #{receiveCd},
+            easy_method_cd = #{easyMethodCd},
+            easy_method_detail_cd = #{easyMethodDetailCd},
+            easy_method_pg_cd = #{easyMethodPgCd},
+            chg_dt = #{chgDt}
+        WHERE
+        payment_seq = #{paymentSeq}
+    </update>
+
+    <!--
+        purchase 테이블 정보 생성
+        purchase_no key값을 리턴한다.
+    -->
+    <insert id="createPurchase" parameterType="com.wemakeprice.escrow.common.dto.order.production.Purchase" useGeneratedKeys="true" keyProperty="purchaseNo">
+        INSERT /** ID:songyjun_1602_PaymentSeedMapper_createPurchase 구매정보 생성 */
+          INTO purchase (
+            payment_no,
+            cart_path_no,
+            order_dt,
+            order_type,
+            tot_prod_price,
+            tot_ship_price,
+            tot_prod_discount,
+            tot_ship_discount,
+            cart_discount_price,
+            tot_payment_price,
+            pg_payment_price,
+            point_payment_price,
+            m_id,
+            nonmember_order_yn,
+            buyer_nm,
+            sender_nm,
+            buyer_phone,
+            user_classify,
+            platform,
+            os_type,
+            app_nm,
+            affiliate_cd,
+            affiliate_extra_no,
+            request_ip,
+            list_disp_yn,
+            reg_dt,
+            chg_dt,
+            keyword)
+        VALUES (
+            #{paymentNo},
+            #{cartPathNo},
+            #{orderDt},
+            #{orderType},
+            #{totProdPrice},
+            #{totShipPrice},
+            #{totProdDiscount},
+            #{totShipDiscount},
+            #{cartDiscountPrice},
+            #{totPaymentPrice},
+            #{pgPaymentPrice},
+            #{pointPaymentPrice},
+            #{mid},
+            #{nonmemberOrderYn},
+            #{buyerNm},
+            #{senderNm},
+            #{buyerPhone},
+            #{userClassify},
+            #{platform},
+            #{osType},
+            #{appNm},
+            #{affiliateCd},
+            #{affiliateExtraNo},
+            #{requestIp},
+            IFNULL(#{listDispYn},'Y'),
+            #{regDt},
+            #{chgDt},
+            #{keyword}
+        )
+    </insert>
+
+    <!--
+       tb_purchase_user_snapshot 테이블 정보 생성
+       user_snapshot_no key값을 리턴한다.
+   -->
+    <insert id="createPurchaseUserSnapshot" parameterType="com.wemakeprice.escrow.common.dto.order.production.PurchaseUserSnapshot" useGeneratedKeys="true" keyProperty="userSnapshotNo">
+        INSERT /** ID:escrow-api.PaymentSeedMapper_createPurchaseUserSnapshot 구매 사용자 스냅샷 생성 */
+          INTO tb_purchase_user_snapshot (
+            purchase_no,
+            m_id,
+            grade,
+            inner_grade,
+            reg_dt)
+        VALUES (
+            #{purchaseNo},
+            #{mid},
+            #{grade},
+            #{innerGrade},
+            #{regDt}
+        )
+    </insert>
+
+    <!--
+        주문생성 완료 후
+        Purchase에 필요한 정보 Update
+        todo : 입력된 정보에 대한 검증이 완료되었고, 후에 재계산한값을 다시 Update하는것은 불필요해 보임
+        재검토 해서 제외허던지 해야 할거 같음(2018.1.31)
+    -->
+    <update id ="updatePurchase" parameterType="com.wemakeprice.escrow.common.dto.order.production.Purchase">
+        UPDATE /** ID:songyjun_1607_PaymentSeedMapper_updatePurchase 구매정보 수정 */
+        purchase
+        SET
+        tot_prod_price = #{totProdPrice},
+        tot_ship_price = #{totShipPrice},
+        tot_prod_discount = #{totProdDiscount},
+        tot_payment_price = #{totPaymentPrice},
+        tot_ship_discount = #{totShipDiscount},
+        pg_payment_price = #{pgPaymentPrice}
+        WHERE
+        purchase_no = #{purchaseNo}
+    </update>
+
+
+    <!--
+        주문생성 실패시
+        포인트 사용주문은 포인트 금액이 정상적으로 취소한 금액 Update
+    -->
+    <update id="updatePaymentSeedCancelPointAmt" parameterType="com.wemakeprice.escrow.common.dto.payment.PaymentSeed">
+        UPDATE /** ID:songyjun_1605_PaymentSeedMapper_updatePaymentSeedCancelPointAmt  포인트 취소한 금액 수정 */
+          payment_seed
+        SET
+            cancel_point_amount = #{cancelPointAmount},
+            chg_dt = #{chgDt}
+        WHERE
+          payment_no = #{paymentNo}
+    </update>
+
+</mapper>

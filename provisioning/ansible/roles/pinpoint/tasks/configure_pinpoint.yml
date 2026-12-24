@@ -1,0 +1,45 @@
+---
+- name: "Overwrite pinpoint file - Value: {{ pp_overwrite }}"
+  stat: "path={{ pinpoint_dir }}"
+  register: pp_dir
+
+- name: "delivey pinpoint {{ pinpoint.ver }}"
+  copy:
+    src: "./files/{{ pinpoint.ver }}"
+    dest: "{{ pinpoint_lib }}/"
+    force: yes
+    mode: 0755
+    owner: "{{ user }}"
+    group: "{{ group }}"
+  when: pp_dir.stat.exists == false
+
+- file:
+    path: "{{ pinpoint_config }}/{{ profile }}"
+    state: directory
+    mode: 0755
+    owner: "{{ user }}"
+    group: "{{ group }}"
+  when: pp_dir.stat.exists == false
+
+- template:
+    src: "./templates/{{ pinpoint.ver }}/pinpoint.config.tmpl"
+    dest: "/opt/{{ project }}/lib/{{ pinpoint.ver }}/profiles/{{ profile }}/pinpoint.config"
+    owner: "{{ user }}"
+    group: "{{ group }}"
+  when: pp_overwrite == true
+
+- name: config log4j
+  template:
+    src: "./templates/{{ pinpoint.ver }}/log4j2.xml.tmpl"
+    dest: "{{ pinpoint_config }}/{{ profile }}/log4j2.xml"
+    owner: "{{ user }}"
+    group: "{{ group }}"
+  when: pp_overwrite == true
+
+- name: add pinpoint opts
+  template:
+    src: "./templates/pinpoint.sh.tmpl"
+    dest: "/opt/{{ project }}/bin/setenv.d/pinpoint.sh"
+    owner: "{{ user }}"
+    group: "{{ group }}"
+  when: embedded_type == "tomcat"

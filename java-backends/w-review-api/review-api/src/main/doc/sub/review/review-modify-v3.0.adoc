@@ -1,0 +1,36 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 구매후기 수정 (v3.0)
+
+==== 요청
+
+include::{snippets}/review-modify-v3.0/curl-request.adoc[]
+include::{snippets}/review-modify-v3.0/http-request.adoc[]
+
+include::{snippets}/app-review-modify-v3.0/curl-request.adoc[]
+include::{snippets}/app-review-modify-v3.0/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/review-modify-v3.0/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/review-modify-v3.0/request-headers.adoc[]
+
+===== 경로
+
+include::{snippets}/review-modify-v3.0/path-parameters.adoc[]
+
+===== 본문
+
+include::{snippets}/review-modify-v3.0/request-fields.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/review-modify-v3.0/response-fields.adoc[]
+

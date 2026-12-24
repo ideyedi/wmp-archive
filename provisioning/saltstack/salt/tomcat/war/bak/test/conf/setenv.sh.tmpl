@@ -1,0 +1,32 @@
+{%- set project = salt.pillar.get('project') -%}
+{%- set jmx_port = salt.pillar.get('projects:' ~ project ~ ':jmx:port') -%}
+{%- set tomcat_user = salt.pillar.get('tomcat:user') -%}
+{%- set wmp_appdir = salt.pillar.get('wmp:appdir') -%}
+{%- set user = salt.pillar.get('tomcat:user') -%}
+{%- set profile = salt.pillar.get('profile') -%}
+{%- set java_opts = salt.pillar.get('projects:' ~ project ~ ':java_opts') -%}
+TOMCAT_USER={{ tomcat_user }}
+
+CATALINA_PID={{ wmp_appdir }}/{{ project }}/temp/{{ project }}.pid
+CATALINA_OPTS="$CATALINA_OPTS -Djava.net.preferIPv4Stack=true"
+CATALINA_OPTS="$CATALINA_OPTS -Duser.timezone=Asia/Seoul"
+CATALINA_OPTS="$CATALINA_OPTS -Djava.security.egd=file:/dev/./urandom"
+CATALINA_OPTS="$CATALINA_OPTS -Dfile.encoding=UTF8"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.port={{ jmx_port }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.rmi.port={{ jmx_port }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.ssl=false"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.authenticate=true"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.password.file=$CATALINA_BASE/conf/jmxremote.password"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.access.file=$CATALINA_BASE/conf/jmxremote.access"
+CATALINA_OPTS="$CATALINA_OPTS -server -Xms512m -Xmx2048m"
+CATALINA_OPTS="$CATALINA_OPTS -XX:-HeapDumpOnOutOfMemoryError"
+CATALINA_OPTS="$CATALINA_OPTS -XX:HeapDumpPath=$CATALINA_BASE/logs"
+
+JAVA_OPTS="$JAVA_OPTS -Dspring.profiles.active={{ profile }}"
+{% for opt in salt.pillar.get('projects:' ~ project ~ ':java_opts') %}
+JAVA_OPTS="$JAVA_OPTS {{ opt }}"
+{%- endfor %}
+
+ADD_OPT=$CATALINA_BASE/bin/setenv2.sh
+test -r $ADD_OPT && . $ADD_OPT

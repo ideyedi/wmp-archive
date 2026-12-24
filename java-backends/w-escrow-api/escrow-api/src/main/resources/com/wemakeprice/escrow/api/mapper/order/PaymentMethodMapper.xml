@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.PaymentMethodMapper">
+
+    <select id="selectPaymentMethodByPgCode" parameterType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod"
+            resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        SELECT /** ID:david_choi_PaymentMethodSlaveMapper_selectPaymentMethod PG사별 결제수단코드로 위메프 결제수단코드 찾기 */
+        method_cd as methodCd,
+        method_nm as methodNm,
+        parent_method_cd as parentMethodCd
+        FROM payment_method
+        WHERE
+        <choose>
+            <when test='lguCd != null and lguCd != ""'>
+                parent_method_cd = "CARD" AND lgu_cd = #{lguCd}
+            </when>
+            <when test='inicisCd != null and inicisCd != ""'>
+                parent_method_cd = "CARD" AND inicis_cd = #{inicisCd}
+            </when>
+            <when test='kcpCd != null and kcpCd != ""'>
+                parent_method_cd = "CARD" AND kcp_cd = #{kcpCd}
+            </when>
+            <when test='kiccCd != null and kiccCd != ""'>
+                parent_method_cd = "CARD" AND kicc_cd = #{kiccCd}
+            </when>
+            <when test='wonderCd != null and wonderCd != ""'>
+                wonder_cd = #{wonderCd}
+            </when>
+        </choose>
+        LIMIT 1
+    </select>
+
+    <select id="selectPaymentMethodsForWPay" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        SELECT parent_method_cd,
+               method_cd,
+               priority,
+               wonder_cd
+        FROM payment_method
+        where wonder_cd is not null
+    </select>
+
+</mapper>

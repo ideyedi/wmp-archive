@@ -1,0 +1,50 @@
+---
+spring:
+  profiles: local
+
+internal:
+  escrow:
+    url: http://internal.example.com/
+  wpay:
+    url: https://internal.example.com
+    key: IrZjEz9viwSa9Vky
+---
+spring:
+  profiles: dev, test
+
+internal:
+  escrow:
+    url: http://internal.example.com/
+  wpay:
+    url: https://internal.example.com
+    key: IrZjEz9viwSa9Vky
+---
+spring:
+  profiles: qa
+
+internal:
+  escrow:
+    url: http://internal.example.com/
+  wpay:
+    url: https://internal.example.com
+    key: IrZjEz9viwSa9Vky
+---
+spring:
+  profiles: stg, perf
+
+internal:
+  escrow:
+    url: http://internal.example.com/
+  wpay:
+    url: https://internal.example.com
+    key: IrZjEz9viwSa9Vky
+---
+spring:
+  profiles: prod
+
+internal:
+  escrow:
+    url: http://internal.example.com/
+  wpay:
+    url: https://internal.example.com
+    key: IrZjEz9viwSa9Vky

@@ -1,0 +1,106 @@
+### 주문서 조회
+GET http://internal.example.com:8080/order/selectOrderSheet?cartPathNo=120111&purchaseRequest=CART
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-user-agent-type: MWEB
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad"}
+
+### 주문서 유저 조회
+POST http://internal.example.com:8080/v1/ordersheet/user
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 1}
+
+### 주문서 결제 조회
+POST http://internal.example.com:8080/v1/ordersheet/payment
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-user-agent-type: APP
+wmp-app-name: WStyle
+wmp-app-version: 4.0.0
+User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 13_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)  WStyle/4.0.0
+wmp-user-agent: Mozilla/5.0 (iPhone; CPU iPhone OS 14_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) WStyle iOS App/4.0.0
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 1}
+
+{
+  "mid": 1000002001,
+  "userClassifyType": "NORMAL",
+  "prodNoList": [100113240, 100114533, 100152197, 100208135, 100075554],
+  "lcateList": [1000018, 1000036, 1000014, 1000028, 1000036],
+  "mcateList": [2000055, 2000067, 2000031, 2000114, 2000067],
+  "scateList": [3000300, 3000353, 3000187, 3000635, 3000353],
+  "dcateList": [4001766, 4002022, 4000931, 4003869, 4002022],
+  "containNpuRpu": false,
+  "platform": "MOBILE"
+}
+
+
+
+### 환불코드목록 조회
+GET http://internal.example.com:8080/v1/ordersheet/payment/refundCodeList
+Content-Type: application/json
+
+### 결제수단 혜택문구 조회
+GET http://localhost:8080/v1/ordersheet/payment/paymentMethodAdvantageNotices?platform=MOBILE
+Content-Type: application/json
+
+### 주문서 상품 조회
+POST http://localhost:8080/v1/ordersheet/products
+accept: */*
+Content-Type: application/json
+wmp-mid: 1000000599
+wmp-cart:  {"cartNo":11236,"sessionId":"111","cartQty": 1}
+wmp-user-agent-type: PC
+
+{
+  "sessionId": "11",
+  "cartPathNo": 124763,
+  "cartNo": 11236,
+  "mid": 1000000599,
+  "orderReferrerPage": "CART",
+  "userAgentType": "MWEB",
+  "businessMember": true,
+  "userClassifyType": "NORMAL",
+  "baseShipAddr1": "경기도 과천시 중앙동 81",
+  "baseShipRoadNmAddr1": "경기도 과천시 자하동길 18 (중앙동)",
+  "baseShipZipcode": "13800",
+  "adult": true
+}
+
+### 주문서 할인 정보 조회
+POST http://internal.example.com:8080/v1/ordersheet/discount
+accept: */*
+Content-Type: application/json
+User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1
+wmp-mid: 1000002001
+wmp-user-agent-type: MWEB
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 1}
+
+{
+  "excludeWPayCoupon":true,
+  "purchaseType": "NORMAL",
+  "cartPathNo": 125688,
+  "autoDiscountApply": true,
+  "cardPaymentMethodList": [
+    "W130"
+  ],
+  "discountParams": [
+    {
+      "prodNo": 100061669,
+      "lcateCd": 1000106,
+      "mcateCd": 2000377,
+      "scateCd": 3005632,
+      "dcateCd": 4008794,
+      "salePrice": 10000,
+      "salePriceQty": 1
+    }
+  ]
+}
+
+### 무이자 카드 조회
+GET http://internal.example.com:8080/v1/ordersheet/card/freeInterest
+Content-Type: application/json
+User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1
+wmp-user-agent-type: MWEB
+
+###

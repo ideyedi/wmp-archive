@@ -1,0 +1,45 @@
+### 주문서 할인 정보 조회
+POST http://internal.example.com:8080/v1/ordersheet/discount
+accept: */*
+Content-Type: application/json
+wmp-mid: 1000006289
+wmp-user-agent-type: MWEB
+
+{
+  "mid": 1000006289,
+  "affiliateCd": 0,
+  "purchaseType": "NORMAL",
+  "userAgentType": "MWEB",
+  "cartPathNo": 125842,
+  "autoDiscountApply": true,
+  "excludeWPayCoupon": false,
+  "cardPaymentMethodList": [
+    "WSPY",
+    "WPNW",
+    "WPKO",
+    "WKAO",
+    "WDPY"
+  ],
+  "discountParams": [
+    {
+      "prodNo": 100111391,
+      "lcateCd": 1000018,
+      "mcateCd": 2000055,
+      "scateCd": 3000300,
+      "dcateCd": 4001766,
+      "salePrice": 2000,
+      "salePriceQty": 1
+    }
+  ]
+}
+
+### 카드사 청구할인 정보 조회API
+#API Spec : http://internal.example.com/chargeDiscount/{prodNo}/{channelId}
+GET http://internal.example.com/chargeDiscount/10000258/1000181
+Accept: application/json
+
+###
+
+
+
+

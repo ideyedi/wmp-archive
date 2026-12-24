@@ -1,0 +1,48 @@
+---
+- name: remove_env_file
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "/etc/profile.d/jdk11.sh"
+    - "/etc/profile.d/jdk11.csh"
+
+- name: enviroment_file_jdk11
+  copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+  loop:
+    - { src: '../files/1.11/jdk11.csh', dest: '/etc/profile.d/jdk11.csh' }
+    - { src: '../files/1.11/jdk11.sh', dest: '/etc/profile.d/jdk11.sh' }
+
+- name: Check java11 directory
+  stat: path=/usr/lib/jvm/java-11-openjdk
+  register: dir_java
+
+# Unzip the file and deliver it to the target server
+- name: extract_jdk11
+  unarchive:
+    src: ../files/1.11/OpenJDK11U-jdk_x64_linux_11.0.10_9.tar.gz
+    dest: /usr/local/src/
+    remote_src: no
+  when: dir_java.stat.exists == false
+
+# Make dir
+- name: make_dir
+  file:
+    path: /usr/lib/jvm
+    state: directory
+  when: dir_java.stat.exists == false
+
+# move dir
+- name: move_java_directory
+  command: mv /usr/local/src/openjdk-11.0.10_9 /usr/lib/jvm/java-11-openjdk
+  when: dir_java.stat.exists == false
+
+# symbolic link
+- name: create_symlink_jdk11
+  file:
+    src: /usr/lib/jvm/java-11-openjdk/bin/java
+    dest: /usr/bin/java
+    state: link
+

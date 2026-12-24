@@ -1,0 +1,14 @@
+git_url: https://internal.example.com/scm/ticket/wticket-global-web.git
+build:
+build_tool_Version: none
+testresultDependency: false
+tagging: none
+sonar:
+webhook: false
+
+lockname:
+max_deploy: false
+salt_func:
+    - state.apply
+salt_args:
+    - "rsync.deploy 'pillar={project: BATCH_PROJECT, profile: BATCH_PROFILE, app_path: /opt/wmp-global-web, sub_dir: ., rsync_opts: \"--chown=root:root\"}'"

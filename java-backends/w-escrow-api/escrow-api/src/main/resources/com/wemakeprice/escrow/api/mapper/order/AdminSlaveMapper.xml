@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.AdminSlaveMapper">
+    <select id="selectVbankNotiFailList" parameterType="com.wemakeprice.escrow.common.dto.admin.VbankFailListSetDto" resultType="com.wemakeprice.escrow.common.dto.admin.VbankFailListGetDto">
+        SELECT
+            pur.m_id
+            , pur.purchase_no
+            , pur.payment_no
+            , pur.buyer_nm
+            , pur.buyer_phone
+            , pur.pg_payment_price
+            , pay.pg_kind
+            , pay.pg_oid
+            , pay.payment_status
+            , IFNULL(mc.mc_nm, '-') AS payment_status_nm
+            , pvm.result_cd
+            , pvm.result_message
+            , pur.order_dt AS request_order_dt
+            , pay.chg_dt AS cancel_order_dt
+            , pvm.reg_dt AS vbank_noti_dt
+            , pvm.chg_dt AS exec_batch_dt
+        FROM purchase AS pur
+        JOIN payment AS pay
+            ON pay.payment_no = pur.payment_no
+        JOIN payment_vbank_manage AS pvm
+            ON pvm.purchase_no = pur.purchase_no
+        LEFT JOIN wmp_public.mng_code AS mc
+            ON pay.payment_status = mc.mc_cd
+            AND mc.gmc_cd = 'payment_status'
+        WHERE pvm.result_cd = 'F'
+        AND pvm.reg_id = 'PG'
+        <if test='(schValue == null or schValue == "")'>
+            <choose>
+                <when test='(schStartDt != null and schStartDt != "") and (schEndDt != null and schEndDt != "")'>
+                    <![CDATA[
+                        AND pur.reg_dt >= DATE_FORMAT(CONCAT(#{schStartDt}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                        AND pur.reg_dt <= DATE_FORMAT(CONCAT(#{schEndDt}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+                    ]]>
+                </when>
+                <otherwise>
+                    AND 1 = 0
+                </otherwise>
+            </choose>
+        </if>
+        <if test='schValue != null and schValue != ""'>
+            <if test='schType == "purchaseNo"'>
+                AND pur.purchase_no = #{schValue}
+            </if>
+            <if test='schType == "wmpMid"'>
+                AND pur.m_id = #{schValue}
+            </if>
+            <if test='schType == "pgOid"'>
+                AND pay.pg_oid = #{schValue}
+            </if>
+        </if>
+        ORDER BY pur.purchase_no DESC
+    </select>
+</mapper>

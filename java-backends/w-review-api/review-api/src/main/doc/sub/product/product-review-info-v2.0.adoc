@@ -1,0 +1,35 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== [.line-through]#상품 구매후기 전체보기 API(old version, deprecated)#
+
+추후 제거될 API 다.
+
+==== 요청
+
+include::{snippets}/product-review-info-v2.0/curl-request.adoc[]
+
+include::{snippets}/product-review-info-v2.0/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/product-review-info-v2.0/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/product-review-info-v2.0/request-headers.adoc[]
+
+===== 경로
+
+include::{snippets}/product-review-info-v2.0/path-parameters.adoc[]
+
+===== 쿼리
+
+include::{snippets}/product-review-info-v2.0/request-parameters.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/product-review-info-v2.0/response-fields.adoc[]

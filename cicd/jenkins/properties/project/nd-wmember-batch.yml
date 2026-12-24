@@ -1,0 +1,15 @@
+git_url: https://internal.example.com/scm/wonder/w-member.git
+output: member-batch
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: false
+tagging:
+sonar: GradleMulti
+webhook: false
+
+lockname:
+max_deploy: true
+salt_func:
+    - state.apply
+salt_args:
+    - "deploy.batch 'pillar={project: BATCH_PROJECT, profile: BATCH_PROFILE}'"

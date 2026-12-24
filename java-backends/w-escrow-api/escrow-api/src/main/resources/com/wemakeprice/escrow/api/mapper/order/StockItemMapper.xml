@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.StockItemMapper">
+
+    <sql id="selectStockSellColumn" >
+        s.stock_sell_no,
+        s.prod_no,
+        s.opt_no,
+        s.sell_qty,
+        s.remain_qty,
+        s.use_yn,
+        s.reg_dt,
+        s.chg_dt
+    </sql>
+    <!--
+        구매수량 상태변경
+    -->
+    <update id ="completeStock" parameterType="com.wemakeprice.escrow.api.service.stock.item.CompleteStockRequest">
+        UPDATE /** ID:StockItemMapper_completeStock 구매완료 상태변경 */
+        stock_buy
+        SET
+        buy_status = #{status},
+        chg_dt = #{completeDate}
+        WHERE
+        stock_buy_no IN
+        <foreach collection="stockBuyNos" item="stockBuyNo" index="index" separator="," open="(" close=")" >
+         #{stockBuyNo}
+        </foreach>
+        AND
+        buy_status = 'S0'
+    </update>
+
+    <select id="selectStockSellsByStockBuyNos" parameterType="java.util.Set" resultType="com.wemakeprice.escrow.common.dto.stock.StockSell">
+        SELECT /** ID:StockItemMapper_selectStockSellsByStockBuyNos */
+            <include refid="selectStockSellColumn" />
+        FROM
+            stock_sell s, stock_buy b
+        WHERE
+            s.stock_sell_no = b.stock_sell_no
+            AND b.stock_buy_no IN
+        <foreach collection="collection" item="stockBuyNo" index="index" separator="," open="(" close=")" >
+            #{stockBuyNo}
+        </foreach>
+        ORDER BY s.stock_sell_no asc
+    </select>
+
+    <!-- use test -->
+    <select id="selectStockSellsByStockSellNos" parameterType="java.util.Set" resultType="com.wemakeprice.escrow.common.dto.stock.StockSell">
+        SELECT /** ID:StockItemMapper_selectStockSellsByStockSellNos */
+        <include refid="selectStockSellColumn" />
+        FROM
+        stock_sell s
+        WHERE
+        s.stock_sell_no IN
+        <foreach collection="collection" item="stockSellNo" index="index" separator="," open="(" close=")" >
+            #{stockSellNo}
+        </foreach>
+        ORDER BY s.stock_sell_no asc
+    </select>
+
+
+    <select id="selectBuyQuantities" parameterType="com.wemakeprice.escrow.common.dto.stock.StockSell" resultType="com.wemakeprice.escrow.api.service.stock.item.StockSellNoAndQuantity">
+        SELECT /** ID:StockItemMapper_selectBuyQuantities */
+            stock_sell_no, IFNULL(sum(buy_qty), 0) as buyQuantity
+        FROM stock_buy
+        WHERE
+            stock_sell_no IN
+        <foreach collection="collection" item="item" index="index" separator="," open="(" close=")" >
+            #{item.stockSellNo}
+        </foreach>
+        AND buy_status = 'S3'
+        GROUP BY stock_sell_no
+        ORDER BY stock_sell_no asc
+    </select>
+    <!--
+        잔여수량 변경 (Legacy)
+    -->
+    <update id="changeRemainQuantities" parameterType="com.wemakeprice.escrow.api.service.stock.item.StockSellWithBuyQuantity">
+        UPDATE /** ID:StockItemMapper_changeRemainQuantities 잔여수량 변경 */
+            stock_sell
+        SET
+            remain_qty = sell_qty - CASE
+            <foreach collection="collection" item="item" index="key">
+                WHEN stock_sell_no = #{item.stockSellNo} THEN #{item.buyQuantity}
+            </foreach>
+            END
+            WHERE stock_sell_no in
+            <foreach collection="collection" item="item" separator="," open="(" close=")" >
+                #{item.stockSellNo}
+            </foreach>
+    </update>
+
+
+    <update id="updateStockBuyVBankCancel" parameterType="map">
+        UPDATE /** ID:StockItemMapper_updateStockBuyVBankCancel */
+            order_prod op
+        INNER JOIN order_opt oo ON op.order_no = oo.order_no
+        INNER JOIN stock_buy sb ON oo.stock_buy_no = sb.stock_buy_no
+        SET sb.buy_status = #{buyStatus}, sb.chg_dt = #{chgDt}
+        WHERE op.purchase_no = #{purchaseNo}
+        AND sb.buy_status = 'S3'
+    </update>
+
+    <select id="selectStockBuyByClaimStockBuyRequest" parameterType="com.wemakeprice.escrow.api.service.stock.item.ClaimStockBuyRequest" resultType="com.wemakeprice.escrow.common.dto.stock.StockBuy">
+        SELECT /** ID:StockItemMapper_selectStockBuyByClaimStockBuyRequest 구매수량정보 조회 */
+            stock_buy_no,
+            stock_sell_no,
+            buy_qty,
+            buy_status,
+            reg_dt,
+            chg_dt
+        FROM
+            stock_buy
+        WHERE
+            claim_bundle_no = #{claimBundleNo}
+            AND stock_sell_no = #{stockSellNo}
+    </select>
+
+    <select id="selectStockSellByOrderOptNo" parameterType="java.lang.Long" resultType="com.wemakeprice.escrow.common.dto.stock.StockSell" >
+        SELECT
+        <include refid="selectStockSellColumn" />
+        FROM stock_sell s, stock_buy b, order_opt op
+        WHERE s.stock_sell_no = b.stock_sell_no
+        AND op.stock_buy_no = b.stock_buy_no
+        AND op.order_opt_no = #{orderOptNo}
+    </select>
+</mapper>

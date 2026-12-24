@@ -1,0 +1,15 @@
+git_url: https://internal.example.com/scm/vvertical/v-search.git
+build: gradleWrapper
+output: v-indexer-catalog-batch
+build_tool_Version: none
+testresultDependency: true
+tagging:
+sonar: GradleMulti
+webhook: true
+lockname:
+max_deploy: true
+salt_func:
+    - state.apply
+salt_args:
+    - "deploy.batch 'pillar={project: BATCH_PROJECT, profile: BATCH_PROFILE}'"
+jdk11: true

@@ -1,0 +1,52 @@
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+image:
+  repository: internal.example.com/infracm/web-api
+  pullPolicy: Always
+  tag: "staging"
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+  hosts:
+    - host: internal.example.com
+      paths: ["/"]
+  tls:
+    - secretName: internal.example.com
+      hosts:
+        - internal.example.com
+
+envs:
+  REGION: 'stg'
+  ARGOCD_HOST: "internal.example.com"
+  ARGOCD_GRPC_HOST: "internal.example.com"
+  RANCHER_HOST: "https://internal.example.com/k8s/clusters"
+  ARGOCD_TOKEN: "<REDACTED_JWT_TOKEN>"
+  ARGOCD_USERNAME: "admin"
+  ARGOCD_PASSWORD: "<REDACTED>"
+  HELM_REPO: "ssh://user@example.com:7999/deploy/k8s.git"
+  BIGIP_ENABLED: "true"
+  BIGIP_HOST: "172.16.0.5"
+  BIGIP_USERNAME: "infracm-kubernetes"
+  BIGIP_PASSWORD: "<REDACTED>"
+  BIGIP_SNATPOOL: "k8s_snat_172.19.44.0"
+  JENKINS_HOST: "https://internal.example.com"
+  JENKINS_USERNAME: "admin"
+  JENKINS_TOKEN: "<REDACTED>"
+  DB_HOST: "mysql.mysql"
+  DB_USER: "app_bigip"
+  DB_PASSWORD: "<REDACTED>"
+  DB_NAME: "wmp_bigip"
+  MAX_WORKERS: "3"
+  BITBUCKET_TOKEN: "<REDACTED>"
+  BITBUCKET_USERNAME: 'ci_infracm'
+  BITBUCKET_PASSWORD: "<REDACTED>"
+  BITBUCKET_DEFAULT_REVIEWER: 'shh,heegene,ljs403'
+  HARBOR_USERNAME: 'system'
+  HARBOR_PASSWORD: "<REDACTED>"
+  PIPELINE_WEBHOOK: "<REDACTED>"
+  CORS_ALLOW_ORIGINS: "http://127.0.0.1,http://127.0.0.1:8080,http://localhost,http://localhost:8080,http://internal.example.com,https://internal.example.com,http://internal.example.com,https://internal.example.com,http://internal.example.com,https://internal.example.com,http://internal.example.com,https://internal.example.com"

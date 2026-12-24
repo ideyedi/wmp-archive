@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.api.mapper.BizSlaveMapper">
+
+    <sql id="bizClause">
+        review.company_id = #{companyId}
+        and review.del_yn = 'n'
+        and review.blind_yn = 'n'
+        and review.exposure_yn = 'y'
+        <![CDATA[
+        and review.reg_date >= concat(#{startDate}, '000000')
+        and review.reg_date <= concat(#{endDate}, '235959')
+        ]]>
+        <if test='searchKey == 1 and searchValue != null and searchValue != "" and searchValue != "0"'>
+            and review.prod_no = #{searchValue}
+        </if>
+        <if test='searchKey == 2 and searchValue != null and searchValue != "" and searchValue != "0"'>
+            and review.review_m_id = #{searchValue}
+        </if>
+        <if test='searchKey == 3 and searchValue != null and searchValue != "" and searchValue != "0"'>
+            and review.order_no = #{searchValue}
+        </if>
+        <if test='searchKey == 5 and searchValue != null and searchValue != ""'>
+            and review.review_m_id = #{searchValue}
+        </if>
+    </sql>
+
+
+    <resultMap type="review" id="reviewInfoForBiz">
+        <id column="review_seq" property="reviewSeq"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="prod_no" property="prodNo"/>
+        <result column="prod_nm" property="prodNm"/>
+        <result column="opt_no" property="optNo"/>
+        <result column="opt_title" property="optTitle"/>
+        <result column="review_m_id" property="reviewMId"/>
+        <result column="review_user_id" property="reviewUserId"/>
+        <result column="review_user_name" property="reviewUserName"/>
+        <result column="blind_yn" property="blindYn"/>
+        <result column="exposure_yn" property="exposureYn"/>
+        <result column="report_count" property="reportCount"/>
+        <result column="helpful_count" property="helpfulCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="total_satisfaction" property="totalSatisfaction"/>
+        <result column="order_satisfaction" property="orderSatisfaction"/>
+        <result column="ship_satisfaction" property="shipSatisfaction"/>
+        <result column="user_agent_cd" property="userAgentCd"/>
+        <result column="attach_count" property="attachCount"/>
+        <result column="del_yn" property="delYn"/>
+        <result column="reg_date" property="regDate"/>
+        <result column="modify_date" property="modifyDate"/>
+        <result column="sale_status" property="saleStatus"/>
+        <result column="blind_seq" property="blindRequest.blindSeq"/>
+    </resultMap>
+
+    <select id="getBizReviewList" parameterType="bizSearchParam" resultMap="reviewInfoForBiz">
+        SELECT data.review_seq,
+        data.order_no,
+        data.prod_no,
+        data.prod_nm,
+        data.opt_no,
+        data.opt_title,
+        IF(data.content IS NULL OR data.content = '', data.review_content, data.content) AS review_content,
+        data.review_m_id,
+        data.review_user_id,
+        data.review_user_name,
+        data.company_id,
+        data.company_name,
+        data.blind_yn,
+        data.report_count,
+        data.helpful_count,
+        data.like_count,
+        data.total_satisfaction,
+        data.order_satisfaction,
+        data.ship_satisfaction,
+        data.user_agent_cd,
+        data.attach_count,
+        data.del_yn,
+        data.sale_status,
+        data.reg_date,
+        data.modify_date,
+        data.blind_seq,
+        blind.approval_yn as `blindRequest.approvalYn`,
+        blind.blind_reason as `blindRequest.blindReason`,
+        blind.emp_no as `blindRequest.empNo`,
+        blind.emp_nm as `blindRequest.empNm`,
+        CASE WHEN data.blind_seq IS NULL AND blind.approval_yn IS NULL THEN 1
+        WHEN data.blind_seq IS NOT NULL AND blind.approval_yn = '' THEN 2
+        WHEN data.blind_seq IS NOT NULL AND blind.approval_yn = 'n' THEN 3
+        WHEN data.blind_yn = 'y' AND blind.approval_yn = 'y' THEN 4
+        WHEN data.blind_yn = 'n' AND blind.approval_yn = 'y' THEN 5
+        END as blindStatusCode
+        FROM ( SELECT review.review_seq,
+        review.order_no,
+        review.prod_no,
+        review.prod_nm,
+        review.opt_no,
+        review.opt_title,
+        review.review_content,
+        review.content,
+        review.review_m_id,
+        review.review_user_id,
+        review.review_user_name,
+        review.company_id,
+        review.company_name,
+        review.blind_yn,
+        review.report_count,
+        review.helpful_count,
+        review.like_count,
+        review.order_satisfaction * 2 AS total_satisfaction,
+        review.order_satisfaction,
+        review.order_satisfaction AS ship_satisfaction,
+        review.user_agent_cd,
+        review.attach_count,
+        review.del_yn,
+        ( SELECT blind_seq FROM tb_review_blind_request WHERE review_seq = review.review_seq ORDER BY blind_seq DESC
+        LIMIT 1 ) as blind_seq,
+        wmp_public.uf_s_prod_status_name(review.prod_no) as sale_status,
+        DATE_FORMAT(review.reg_date, '%Y-%m-%d %H:%i:%s') AS reg_date,
+        DATE_FORMAT(review.modify_date, '%Y-%m-%d %H:%i:%s') AS modify_date
+        FROM tb_review as review
+        JOIN wmp_public.prod prod on review.prod_no = prod.prod_no
+        WHERE
+        <include refid="bizClause"></include>
+        GROUP BY review_seq
+        ORDER BY review.review_seq desc
+        <if test='excel != 1'>
+            LIMIT #{startLimit}, #{limit}
+        </if>
+        ) data
+        LEFT OUTER JOIN tb_review_blind_request blind
+        ON data.blind_seq = blind.blind_seq
+        WHERE 1 = 1
+        <choose>
+            <when test='blindRequestStatus == "1"'>
+                AND ( data.blind_seq IS NULL AND blind.approval_yn IS NULL OR data.blind_yn = 'n' AND blind.approval_yn
+                = 'y' )
+            </when>
+            <when test='blindRequestStatus == "2"'>
+                AND data.blind_seq IS NOT NULL AND blind.approval_yn = ''
+            </when>
+            <when test='blindRequestStatus == "3"'>
+                AND data.blind_seq IS NOT NULL AND blind.approval_yn = 'n'
+            </when>
+            <when test='blindRequestStatus == "4"'>
+                AND data.blind_yn = 'y' AND blind.approval_yn = 'y'
+            </when>
+            <when test='blindRequestStatus == "5"'>
+                AND data.blind_yn = 'n' AND blind.approval_yn = 'y'
+            </when>
+        </choose>
+    </select>
+
+    <select id="getLastBlindRequest" parameterType="Long" resultType="reviewBlindRequestDto">
+         SELECT blind.blind_seq,
+                blind.review_seq,
+                blind.request_company_id,
+                blind.request_company_nm,
+                blind.emp_no,
+                blind.emp_nm,
+                blind.blind_reason,
+                blind.approval_yn,
+                blind.del_yn,
+                (SELECT reason_content FROM tb_review_view_status_history WHERE review_seq = blind.review_seq ORDER BY view_status_history_seq DESC LIMIT 1) as reasonContent,
+                DATE_FORMAT(blind.reg_date, '%Y-%m-%d %H:%i:%s') AS reg_date,
+                DATE_FORMAT(blind.modify_date, '%Y-%m-%d %H:%i:%s') AS modify_date,
+                CASE WHEN blind.blind_seq IS NULL     AND blind.approval_yn IS NULL THEN 1
+                     WHEN blind.blind_seq IS NOT NULL AND blind.approval_yn = ''    THEN 2
+                     WHEN blind.blind_seq IS NOT NULL AND blind.approval_yn = 'n'   THEN 3
+                     WHEN review.blind_yn = 'y' AND blind.approval_yn = 'y' THEN 4
+                     WHEN review.blind_yn = 'n' AND blind.approval_yn = 'y' THEN 5
+                 END as blindStatusCode
+           FROM (SELECT blind_seq,
+                        review_seq,
+                        request_company_id,
+                        request_company_nm,
+                        emp_no,
+                        emp_nm,
+                        blind_reason,
+                        approval_yn,
+                        del_yn,
+                        reg_date,
+                        modify_date
+                   FROM tb_review_blind_request
+                  WHERE review_seq = #{reviewSeq}
+                  ORDER BY blind_seq DESC
+                  LIMIT 1 ) AS blind
+           LEFT OUTER JOIN tb_review review
+                        ON blind.review_seq = review.review_seq
+    </select>
+
+</mapper>

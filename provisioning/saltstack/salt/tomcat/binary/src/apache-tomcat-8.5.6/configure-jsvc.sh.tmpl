@@ -1,0 +1,4 @@
+{%- set java_home = salt.pillar.get('java:home') -%}
+make clean 2> /dev/null
+make distclean 2> /dev/null
+./configure --with-java={{ java_home }}

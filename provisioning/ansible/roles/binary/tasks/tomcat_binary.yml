@@ -1,0 +1,21 @@
+---
+- name: Download artifact
+  get_url:
+    url: http://jenkins-build.internal.example.com/{{ profile }}/{{ project }}/latest-build
+    dest: /opt/{{ project }}/webapps/ROOT.war
+    force: yes
+
+- name: Mode 755 for files
+  file:
+    path: /opt/{{ project }}/webapps/ROOT.war
+    mode: 0755
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+- name: "run directory owner"
+  file:
+    path: "/opt/{{ project }}/run"
+    owner: "{{ user }}"
+    group: "{{ group }}"
+    mode: 0755
+    state: directory

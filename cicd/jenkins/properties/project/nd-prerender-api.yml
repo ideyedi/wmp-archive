@@ -1,0 +1,23 @@
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+git_url: https://internal.example.com/scm/wonder/prerender.git
+output: nd-prerender-api
+build: npm
+build_tool_Version: none
+testresultDependency: false
+publish_artifact: npm_artifacts
+tagging: FRONT_VER
+args: nodejs_pkg.build
+webhook: false
+lockname:
+deploy_opt:
+    - ", FRONT_VER: "
+    - "params.FRONT_VER"
+    - ", CSS_VER: "
+    - "params.CSS_VER"
+deploycheck: validationMD5,checkLbstatus
+hookUrl:
+  - https://hooks.slack.com/services/<REDACTED>
+#  - https://hooks.slack.com/services/<REDACTED>

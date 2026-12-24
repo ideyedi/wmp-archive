@@ -1,0 +1,8 @@
+---
+- name: symlink_to_java
+  file:
+    src: /usr/lib/jvm/{{ java_version }}/bin
+    dest: /usr/bin/java
+    owner: root
+    state: link
+

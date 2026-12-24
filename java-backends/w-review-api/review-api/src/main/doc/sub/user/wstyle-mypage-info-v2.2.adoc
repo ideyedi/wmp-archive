@@ -1,0 +1,27 @@
+ifndef::snippets[]
+:snippets: ../../../../../../build/generated-snippets
+endif::[]
+
+=== WStyle App 마이페이지
+
+WStyle App 마이페이지에서 사용되는 '작성가능한 구매후기 개수'와 '프로필 이미지'를 제공함
+
+==== 요청
+
+include::{snippets}/wstyle-mypage-info-v2.2/curl-request.adoc[]
+
+include::{snippets}/wstyle-mypage-info-v2.2/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/wstyle-mypage-info-v2.2/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/wstyle-mypage-info-v2.2/request-headers.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/wstyle-mypage-info-v2.2/response-fields.adoc[]

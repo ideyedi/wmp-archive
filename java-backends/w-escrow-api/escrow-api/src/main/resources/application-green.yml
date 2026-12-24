@@ -1,0 +1,344 @@
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+spring:
+  profiles: local
+
+green:
+  resource-routes:
+    ip:
+      url: http://internal.example.com:8080/
+    prod:
+      url: http://internal.example.com/
+    deal:
+      url: http://internal.example.com/
+    member:
+      url: http://internal.example.com/
+    partner:
+      url: http://internal.example.com
+    payment:
+      url: http://internal.example.com/
+    #      url: http://internal.example.com:8082/
+    point:
+      url: http://10.0.0.140/
+    coupon:
+      url: http://internal.example.com/
+    front:
+      url: http://internal.example.com/
+    shipping:
+      url: http://internal.example.com/
+    promotion:
+      url: http://internal.example.com/
+    fdeal:
+      url: http://internal.example.com/
+    frontPartner:
+      url: http://internal.example.com/
+    analysisLog:
+      url: http://internal.example.com/
+    message:
+      url: http://internal.example.com/
+    mail:
+      url: http://internal.example.com/
+    assist:
+      url: http://internal.example.com/
+    address:
+      url: http://internal.example.com/
+    pointApi:
+      url: http://point-api.internal.example.com:8080
+    reviewApi:
+      url: http://internal.example.com
+    vShipping:
+      url: https://internal.example.com/
+    analyticsMkt:
+      url: https://internal.example.com
+    marsClient:
+      url: http://internal.example.com
+    ticketService:
+      url: http://internal.example.com
+    escrowExt:
+      url: http://internal.example.com
+  resource-client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 60000
+      readTimeout5:
+        connectTimeout: 3000
+        readTimeout: 5000
+      readTimeout10:
+        connectTimeout: 5000
+        readTimeout: 10000
+
+
+---
+spring:
+  profiles: dev
+
+green:
+  resource-routes:
+    ip:
+      url: http://internal.example.com/
+    prod:
+      url: http://internal.example.com/
+    deal:
+      url: http://internal.example.com/
+    member:
+      url: http://internal.example.com/
+    partner:
+      url: http://internal.example.com
+    payment:
+      url: http://internal.example.com/
+    point:
+      url: http://10.0.0.140/
+    coupon:
+      url: http://internal.example.com/
+    front:
+      url: http://internal.example.com/
+    shipping:
+      url: http://internal.example.com/
+    promotion:
+      url: http://internal.example.com/
+    fdeal:
+      url: http://internal.example.com/
+    frontPartner:
+      url: http://internal.example.com/
+    analysisLog:
+      url: http://internal.example.com/
+    message:
+      url: http://internal.example.com/
+    mail:
+      url: http://internal.example.com/
+    assist:
+      url: http://internal.example.com/
+    address:
+      url: http://internal.example.com/
+    pointApi:
+      url: http://point-api.internal.example.com:8080
+    reviewApi:
+      url: http://internal.example.com
+    vShipping:
+      url: https://internal.example.com/
+    analyticsMkt:
+      url: https://internal.example.com
+    marsClient:
+      url: http://internal.example.com
+    ticketService:
+      url: http://internal.example.com
+    escrowExt:
+      url: http://internal.example.com
+  resource-client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 60000
+      readTimeout5:
+        connectTimeout: 3000
+        readTimeout: 5000
+      readTimeout10:
+        connectTimeout: 5000
+        readTimeout: 10000
+
+---
+spring:
+  profiles: qa
+
+green:
+  resource-routes:
+    ip:
+      url: http://internal.example.com/
+    prod:
+      url: http://internal.example.com/
+    deal:
+      url: http://internal.example.com/
+    member:
+      url: http://internal.example.com/
+    partner:
+      url: http://internal.example.com
+    payment:
+      url: http://internal.example.com/
+    point:
+      url: http://10.0.0.140/
+    coupon:
+      url: http://internal.example.com/
+    front:
+      url: http://internal.example.com/
+    shipping:
+      url: http://internal.example.com/
+    promotion:
+      url: http://internal.example.com/
+    fdeal:
+      url: http://internal.example.com/
+    frontPartner:
+      url: http://internal.example.com/
+    analysisLog:
+      url: http://internal.example.com/
+    message:
+      url: http://internal.example.com/
+    mail:
+      url: http://internal.example.com/
+    assist:
+      url: http://internal.example.com/
+    address:
+      url: http://internal.example.com/
+    pointApi:
+      url: http://point-api.internal.example.com:8080
+    reviewApi:
+      url: http://internal.example.com
+    vShipping:
+      url: https://internal.example.com/
+    analyticsMkt:
+      url: https://internal.example.com
+    marsClient:
+      url: http://internal.example.com
+    ticketService:
+      url: http://internal.example.com
+    escrowExt:
+      url: http://internal.example.com
+  resource-client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 60000
+      readTimeout5:
+        connectTimeout: 3000
+        readTimeout: 5000
+      readTimeout10:
+        connectTimeout: 5000
+        readTimeout: 10000
+
+---
+spring:
+  profiles: stg, perf
+
+green:
+  resource-routes:
+    ip:
+      url: http://internal.example.com/
+    prod:
+      url: http://internal.example.com/
+    deal:
+      url: http://internal.example.com/
+    member:
+      url: http://internal.example.com/
+    partner:
+      url: http://internal.example.com
+    payment:
+      url: http://internal.example.com/
+    point:
+      url: http://10.0.0.140/
+    coupon:
+      url: http://internal.example.com/
+    front:
+      url: http://internal.example.com/
+    shipping:
+      url: http://internal.example.com/
+    promotion:
+      url: http://internal.example.com/
+    fdeal:
+      url: http://internal.example.com/
+    frontPartner:
+      url: http://internal.example.com/
+    analysisLog:
+      url: http://internal.example.com/
+    message:
+      url: http://internal.example.com/
+    mail:
+      url: http://internal.example.com/
+    assist:
+      url: http://internal.example.com/
+    address:
+      url: http://internal.example.com/
+    pointApi:
+      url: http://point-api.internal.example.com:8080
+    reviewApi:
+      url: http://internal.example.com
+    vShipping:
+      url: https://internal.example.com/
+    analyticsMkt:
+      url: https://internal.example.com
+    marsClient:
+      url: http://internal.example.com
+    ticketService:
+      url: http://internal.example.com
+    escrowExt:
+      url: http://internal.example.com
+  resource-client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 60000
+      readTimeout5:
+        connectTimeout: 3000
+        readTimeout: 5000
+      readTimeout10:
+        connectTimeout: 5000
+        readTimeout: 10000
+
+---
+spring:
+  profiles: prod
+
+green:
+  resource-routes:
+    ip:
+      url: http://internal.example.com/
+    prod:
+      url: http://internal.example.com/
+    deal:
+      url: http://internal.example.com/
+    member:
+      url: http://internal.example.com/
+    partner:
+      url: http://internal.example.com
+    payment:
+      url: http://internal.example.com/
+    point:
+      url: http://internal.example.com/
+    coupon:
+      url: http://internal.example.com/
+    front:
+      url: http://internal.example.com/
+    shipping:
+      url: http://internal.example.com/
+    promotion:
+      url: http://internal.example.com/
+    fdeal:
+      url: http://internal.example.com/
+    frontPartner:
+      url: http://internal.example.com/
+    analysisLog:
+      url: http://internal.example.com/
+    message:
+      url: http://internal.example.com/
+    mail:
+      url: http://internal.example.com/
+    assist:
+      url: http://internal.example.com/
+    address:
+      url: http://internal.example.com/
+    pointApi:
+      url: http://internal.example.com
+    reviewApi:
+      url: http://internal.example.com
+    vShipping:
+      url: https://internal.example.com/
+    analyticsMkt:
+      url: https://internal.example.com
+    marsClient:
+      url: http://internal.example.com
+    ticketService:
+      url: http://internal.example.com
+    escrowExt:
+      url: http://internal.example.com
+  resource-client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 60000
+      readTimeout5:
+        connectTimeout: 3000
+        readTimeout: 5000
+      readTimeout10:
+        connectTimeout: 5000
+        readTimeout: 10000

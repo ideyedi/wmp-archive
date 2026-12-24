@@ -1,0 +1,150 @@
+project.extensions.profile = hasProperty("profile") ? property("profile") : "local"
+
+ext {
+    // 해당 API 의 domain name - nexus upload 시 group 의 com.wemakeprice.{domainName} 으로 등록됨.
+    domainName = "escrow-api"
+    // 해당 API에서 사용하는 Library 버전.
+    projectLibraryVersion = "0.0.1-RELEASE"
+    // green-framework include 버전 정의.
+    greenFrameworkVersion = "1.0.15-RELEASE"
+    // springBoot 버전 정의.
+    springBootVersion = "1.5.19.RELEASE"
+    // java version
+    javaVersion = 1.8
+    // zipkin 설정
+    cloudVersion = "Edgware.SR6"
+}
+
+// build script 라이브러리 클래스패스 추가.
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath "org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:2.5"
+    }
+    ext {
+        logbackVersion = "1.2.3"
+    }
+}
+
+allprojects {
+    group "com.wemakeprice.${domainName}"
+
+    apply plugin: "java"
+    apply plugin: "idea"
+}
+
+subprojects {
+    sourceCompatibility = "${javaVersion}"
+    targetCompatibility = "${javaVersion}"
+
+    // compile encoding 설정.
+    tasks.withType(JavaCompile) {
+        options.encoding = "UTF-8"
+    }
+
+    // sonarqube 플러그인 추가.
+    apply plugin: "org.sonarqube"
+
+    // sonarqube task 에서 사용할 프로퍼티 정보 설정.
+    sonarqube {
+        properties {
+            property "sonar.projectName", project.name
+            property "sonar.projectVersion", "1.0.0"
+            property "sonar.host.url", "http://sonar.internal.example.com/"
+            property "sonar.login", "9ea7d8a504b6a34a042ab7c618322ba24d2bbf4c"
+        }
+    }
+
+    apply plugin: "jacoco"
+
+    version projectLibraryVersion
+
+    // 공통 dependency 정의.
+    dependencies {
+        compileOnly "org.projectlombok:lombok:1.18.12"
+        testCompile("org.projectlombok:lombok:1.18.12")
+        annotationProcessor 'org.projectlombok:lombok:1.18.12'
+
+
+        // green framework
+        compile("com.wemakeprice.green:green-web:${greenFrameworkVersion}") { changing = true }
+        compile("com.wemakeprice.green:green-crypto:${greenFrameworkVersion}") { changing = true }
+        compile("com.wemakeprice.green:green-front:${greenFrameworkVersion}") { changing = true }
+        compile("com.wemakeprice.green:green-header:${greenFrameworkVersion}") { changing = true }
+        compile group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: '2.10.1'
+        compile group: 'com.fasterxml.jackson.core', name: 'jackson-annotations', version: '2.10.1'
+        compile group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.10.1'
+        // swagger
+        implementation group: 'org.springdoc', name: 'springdoc-openapi-ui', version: '1.4.1'
+        compile("io.springfox:springfox-swagger-ui:2.6.0")
+        compile("io.springfox:springfox-swagger2:2.6.0")
+
+        /* point adapter */
+        if (project.property('profile') == "qa") {
+            compile("com.wmp.point:point-adapter:0.0.15-QA-SNAPSHOT") { changing = true }
+        } else if (project.property('profile') == "stg") {
+            compile("com.wmp.point:point-adapter:0.0.15-STG-SNAPSHOT") { changing = true }
+        } else if (project.property('profile') == "prod") {
+            compile("com.wmp.point:point-adapter:0.0.15-RELEASE") { changing = true }
+        } else {
+            compile("com.wmp.point:point-adapter:0.0.15-DEV-SNAPSHOT") { changing = true }
+        }
+
+        compile group: 'org.jetbrains', name: 'annotations', version: '16.0.1'
+
+        // mart api
+        compile("com.wemakeprice.mart:mart-api-adaptor:0.0.14.RELEASE"){ changing = true }
+
+        compile 'com.zaxxer:HikariCP:3.4.5'
+
+        compile("org.springframework.boot:spring-boot-configuration-processor:${springBootVersion}")
+        testCompile("org.springframework.boot:spring-boot-starter-test:${springBootVersion}")
+
+        // for test
+        testCompile 'org.mockito:mockito-core:3.12.4'
+        testCompile 'org.mockito:mockito-inline:3.12.4'
+    }
+
+    sourceSets {
+        integrationTest {
+            java.srcDir file('src/integration-test/java')
+            resources.srcDir file('src/integration-test/resources')
+            compileClasspath += sourceSets.main.output + sourceSets.test.output + configurations.testRuntime
+            runtimeClasspath += sourceSets.main.output + sourceSets.test.output + configurations.testRuntime
+        }
+    }
+
+    repositories {
+        maven {
+            url "http://nexus.internal.example.com/content/repositories/central"
+            credentials {
+                username "development"
+                password "development"
+            }
+        }
+        maven {
+            url "http://nexus.internal.example.com/content/repositories/thirdparty"
+            credentials {
+                username "development"
+                password "development"
+            }
+        }
+        maven {
+            url "http://nexus.internal.example.com/content/repositories/releases"
+            credentials {
+                username "development"
+                password "development"
+            }
+        }
+        maven {
+            url "http://nexus.internal.example.com/content/repositories/snapshots"
+            credentials {
+                username "development"
+                password "development"
+            }
+        }
+        mavenCentral()
+    }
+}

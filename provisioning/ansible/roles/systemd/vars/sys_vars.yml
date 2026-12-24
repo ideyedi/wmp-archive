@@ -1,0 +1,5 @@
+project_lib_dir: "/opt/{{ project }}/lib"
+agent_id: "{{ inventory_hostname }}"
+lbstatus_file: "{{ lb.lbStatusCheck | default('lbStatusCheck.txt') }}"
+tomcat_timeout: "{{ tomcat.env.SERVICE_START_WAIT_TIME | int }}"
+embedded_type: "{{ embedded | default('appjar') }}"

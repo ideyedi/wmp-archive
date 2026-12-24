@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.dao.wmp_review.mapper.TopicReviewSlaveMapper">
+
+    <select id="selectReviewTopicList" parameterType="java.util.List" resultType="com.wemakeprice.review.api.topic.v4.dto.ReviewFilterChip">
+        /* review-api : TopicReviewSlaveMapper.selectReviewTopicList */
+        SELECT ttr.review_seq,
+               'TOPIC' AS chip_type,
+               ttr.topic_seq AS chip_cd,
+               (SELECT topic_name FROM tb_topic WHERE topic_seq = ttr.topic_seq) AS chip_nm
+        FROM tb_topic_review ttr
+        INNER JOIN tb_topic tt ON tt.topic_seq = ttr.topic_seq
+        WHERE ttr.review_seq IN
+            <foreach collection="list" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+            AND ttr.del_yn = 'n'
+    </select>
+
+</mapper>

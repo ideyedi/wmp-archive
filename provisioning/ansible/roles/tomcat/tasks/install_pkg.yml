@@ -1,0 +1,10 @@
+---
+- name: Install package tomcat
+  apt:
+    pkg:
+    - libcap-dev
+    - build-essential
+    - libapr1-dev
+    - libssl-dev
+    - libexpat1-dev
+    state: present

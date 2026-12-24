@@ -1,0 +1,25 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 위메프쉐어 리뷰 조회 (v3.0)
+
+==== 요청
+
+include::{snippets}/share-review-v3.0/curl-request.adoc[]
+include::{snippets}/share-review-v3.0/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/share-review-v3.0/http-response.adoc[]
+
+==== 요청 규격
+
+===== 경로
+
+include::{snippets}/share-review-v3.0/path-parameters.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/share-review-v3.0/response-fields.adoc[]
+

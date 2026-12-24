@@ -1,0 +1,43 @@
+apply plugin: "maven"
+apply plugin: "maven-publish"
+
+// 공통 jar 설정.
+jar {
+    // 매니페스트 설정.
+    manifest {
+        attributes("Built-By": "Gradle"
+                , "Implementation-Version": project.version)
+    }
+}
+
+// sources.jar 설정.
+task sourceJar(type: Jar, dependsOn: classes) {
+    classifier "sources"
+    from sourceSets.main.allSource
+}
+
+artifacts {
+    archives jar
+    archives sourceJar
+}
+
+dependencies {
+    compileOnly("org.mybatis:mybatis:3.4.1")
+
+    compile group: 'com.ibm.icu', name: 'icu4j', version: '59.1'
+    compile group: 'joda-time', name: 'joda-time', version: '2.9.7'
+    compile("ch.qos.logback:logback-classic:1.1.7")
+}
+
+uploadArchives {
+    repositories {
+        mavenDeployer {
+            repository(url: "http://nexus.internal.example.com/content/repositories/releases/") {
+                authentication(userName: "<REDACTED_USER>", password: "<REDACTED_PASSWORD>")
+            }
+            snapshotRepository(url: "http://nexus.internal.example.com/content/repositories/snapshots/") {
+                authentication(userName: "<REDACTED_USER>", password: "<REDACTED_PASSWORD>")
+            }
+        }
+    }
+}

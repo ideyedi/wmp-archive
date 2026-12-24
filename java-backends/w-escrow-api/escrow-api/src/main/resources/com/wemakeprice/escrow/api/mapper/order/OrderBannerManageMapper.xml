@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderBannerManageMapper">
+    <!--
+            주문완료페이지 배너 조회
+        -->
+    <select id="selectOrderBannerList" resultType="com.wemakeprice.escrow.common.dto.order.OrderBannerManage">
+        SELECT /**ESCROW_OrderBannerManageMapper_getOrderBannerList_주문 배너 리스트 조회*/
+            obm.banner_seq               AS banner_seq
+            , obm.display_area           AS display_area
+            , obm.display_start_dt       AS display_start_dt
+            , obm.display_end_dt         AS display_end_dt
+            , obm.display_target         AS display_target
+            , obm.device_type            AS device_type
+            , obm.link_type              AS link_type
+            , obm.promotion_no           AS promotion_no
+            , obm.link_pc_url            AS link_pc_url
+            , obm.link_mobile_url        AS link_mobile_url
+            , obm.img_pc_url             AS img_pc_url
+            , obm.img_mobile_url         AS img_mobile_url
+            , obm.mobile_header_nm       AS mobile_header_nm
+        FROM
+            order_banner_manage obm
+        WHERE
+            <![CDATA[
+                display_start_dt <= now() AND now() <= display_end_dt
+            ]]>
+            AND device_type IN(#{deviceType},'A')
+            AND display_area IN <foreach item="item" collection="displayAreas" open="(" separator="," close=")">
+                                    #{item}
+                                </foreach>
+            AND use_yn = 'Y'
+            ORDER BY banner_seq DESC
+    </select>
+
+</mapper>

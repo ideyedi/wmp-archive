@@ -1,0 +1,15 @@
+---
+- name: Inject variables to template embedded false
+  template:
+    src: ./templates/tomcat_systemd.j2
+    dest: /lib/systemd/system/{{ project }}.service
+
+- name: Enable service
+  systemd:
+    name: "{{ project }}.service"
+    enabled: yes
+    daemon_reload: yes
+
+- service:
+    name: "{{ project }}.service"
+    state: restarted

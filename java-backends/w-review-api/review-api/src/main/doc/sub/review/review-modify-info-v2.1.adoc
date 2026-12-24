@@ -1,0 +1,45 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 구매후기 수정시 작성 정보 (v2.1)
+
+마이페이지 > 구매후기 > 단건 구매후기 > 수정하기
+
+수정하기 화면 내에서 노출해줄 정보를 내려준다.
+
+2.0 버전의 응답에서 `data.survey` 항목만 추가되었다.
+
+==== 요청
+
+include::{snippets}/review-modify-info-v2.1/curl-request.adoc[]
+include::{snippets}/review-modify-info-v2.1/http-request.adoc[]
+
+앱 전용 API 는 엔드포인트 앞에 `/app` 이 붙는다.
+
+include::{snippets}/app-review-modify-info-v2.1/curl-request.adoc[]
+include::{snippets}/app-review-modify-info-v2.1/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/review-modify-info-v2.1/http-response.adoc[]
+
+include::{snippets}/app-review-modify-info-v2.1/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/review-modify-info-v2.1/request-headers.adoc[]
+
+===== 경로
+
+include::{snippets}/review-modify-info-v2.1/path-parameters.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/review-modify-info-v2.1/response-fields.adoc[]
+
+==== 응답 규격(앱 전용)
+
+include::{snippets}/app-review-modify-info-v2.1/response-fields.adoc[]

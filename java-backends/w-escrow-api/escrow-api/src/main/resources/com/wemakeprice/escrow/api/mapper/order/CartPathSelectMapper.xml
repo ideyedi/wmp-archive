@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.CartPathSelectMapper">
+
+    <!--
+        고객의 주문상품을 조회한다.
+    -->
+    <select id="selectCartPathList" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_1200_CartPathMapper_selectCartPathList 고객의 주문상품을 조회 */
+        cps.cart_path_no                AS cart_path_no         /*장바구니통로번호*/
+        ,cps.m_id                        AS mid                  /*회원일련번호*/
+        ,cps.session_id                  AS session_id           /*장바구니UniqueKey값*/
+        ,cp.cart_no                      AS cart_no              /*장바구니번호*/
+        ,cp.cart_seq                     AS cart_seq             /*장바구니순번*/
+        ,cp.deal_no                      AS deal_no              /*딜번호*/
+        ,cp.prod_no                      AS prod_no              /*상품번호*/
+        ,cp.opt_no                       AS opt_no               /*옵션번호*/
+        ,cp.depth                        AS depth                /*옵션depth*/
+        ,IFNULL(cp.topt1_title,'')       AS topt1_title          /*텍스트옵션1타이틀*/
+        ,IFNULL(cp.topt1_val,'')         AS topt1_val            /*텍스트옵션1값*/
+        ,IFNULL(cp.topt2_title,'')       AS topt2_title          /*텍스트옵션2타이틀*/
+        ,IFNULL(cp.topt2_val,'')         AS topt2_val            /*텍스트옵션2값*/
+        ,cp.qty                          AS qty                  /*수량*/
+        ,cp.sale_price                   AS sale_price           /*상품판매가*/
+        ,cp.reg_dt                       AS reg_dt               /*등록일시*/
+        ,cp.chg_dt                       AS chg_dt               /*수정일시*/
+        ,cps.create_dt                   AS create_dt            /*생성일시*/
+        ,cp.branch_id                    AS branch_id            /*지점번호*/
+        ,cp.cart_type
+        ,cp.branch_id
+        FROM
+        cart_path_seed cps INNER JOIN cart_path cp ON cps.cart_path_no = cp.cart_path_no
+        WHERE
+        cps.m_id = #{mid}
+        AND   cps.session_id = #{sessionId}
+        AND   cps.cart_no = #{cartNo}
+        AND   cps.cart_path_no = #{cartPathNo}
+        AND   cps.order_yn = 'N'
+        -- 운영시는 60분으로 설정
+--        AND   cps.create_dt >= DATE_ADD(NOW(), INTERVAL -60 MINUTE)
+--         AND   cps.create_dt >= DATE_ADD(NOW(), INTERVAL -300 MINUTE)
+        ORDER BY cp.chg_dt desc
+
+    </select>
+
+    <!--
+        주문대상 쿠폰정보 조회
+    -->
+    <select id="selectCartCouponList" parameterType="java.util.HashMap" resultType="com.wemakeprice.escrow.common.dto.cart.CartCouponPath">
+
+        SELECT /** ID:songyjun_1202_CartPathMapper_selectCartCouponList 주문대상 쿠폰정보 조회 */
+            ccp.cart_coupon_path_no                   AS cart_coupon_path_no,
+            ccp.cart_path_no                          AS cart_path_no,
+            ccp.create_dt                             AS create_dt,
+            ccp.m_id                                  AS mid,
+            ccp.session_id                            AS session_id,
+            ccp.prod_no                               AS prod_no,
+            ccp.prod_nm                               AS prod_nm,
+            ccp.img_url                               AS img_url,
+            ccp.lcate_cd                              AS lcate_cd,
+            ccp.mcate_cd                              AS mcate_cd,
+            ccp.scate_cd                              AS scate_cd,
+            ccp.dcate_cd                              AS dcate_cd,
+            ccp.sale_price                            AS sale_price,
+            ccp.sale_price_qty                        AS sale_price_qty,
+            ccp.ship_policy_no                        AS ship_policy_no,
+            ccp.ship_fee                              AS ship_fee,
+            ccp.ship_type                             AS ship_type,
+            ccp.free_condition                        AS free_condition,
+            ccp.bundle_kind                           AS bundle_kind,
+            ccp.prepayment_yn                         AS prepayment_yn,
+            ccp.diff_yn                               AS diff_yn,
+            ccp.diff_count                            AS diff_count,
+            ccp.ship_sale_price                       AS ship_sale_price,
+            ccp.prod_type                             AS prod_type,
+            ccp.reg_dt                                AS reg_dt,
+            ccp.chg_dt                                AS chg_dt,
+            ccp.product_price                         AS total_amount
+        FROM cart_coupon_path ccp
+         WHERE
+              ccp.cart_path_no = #{cartPathNo}
+          AND ccp.m_id = #{mid}
+          AND ccp.create_dt >= DATE_ADD(NOW(), INTERVAL -60 MINUTE)
+    </select>
+
+    <select id="selectCartPath" parameterType="java.util.HashMap" resultType="com.wemakeprice.escrow.common.dto.cart.CartPath">
+        SELECT /** CartPathMapper_selectCartPath 옵션가 정보조회 */
+            cart_path_no,
+            prod_no,
+            opt_no,
+            qty,
+            sale_price,
+            opt_price
+        FROM cart_path
+        WHERE
+            cart_path_no = #{cartPathNo}
+    </select>
+
+    <select id="selectMidByCartPathNo" parameterType="long" resultType="long">
+        SELECT /** CartPathMapper_selectMidByCartPathNo */
+            m_id
+        FROM cart_path_seed
+        WHERE cart_path_no = #{cartPathNo}
+    </select>
+</mapper>

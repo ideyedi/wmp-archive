@@ -1,0 +1,197 @@
+### 장바구니 - 저장
+POST http://localhost:8080/cart/saveCart
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 11}
+wmp-user-agent-type : PC
+
+{
+  "cartNo": 11494,
+  "cartPathNo": 119930,
+  "mid": 1000002001,
+  "sessionId": "e9380943d584489b8b96b4c5c6e255ad",
+  "dealNo": 600011954,
+  "prodNo": 100183840,
+  "salePrice": 10000,
+  "selectionYn": "Y",
+  "prodDetailSaveYn": "Y",
+  "optionSaveYn": "N",
+  "cartLimitYn": "N",
+  "cartOptionSave": [
+    {
+      "cartSeq": 0,
+      "depth": 0,
+      "dispYn": "string",
+      "optNo": 4532851,
+      "qty": 1,
+      "topt1Title": "",
+      "topt1Val": "",
+      "topt2Title": "",
+      "topt2Val": ""
+    }
+  ]
+}
+
+### 장바구니 - 상품삭제
+POST http://localhost:8080/cart/deleteCartProd
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 1}
+
+{
+  "cartNo": 11494,
+  "mid": 1000002001,
+  "sessionId": "e9380943d584489b8b96b4c5c6e255ad",
+  "prodNo": 100183840,
+  "cartSeq": [
+    57692
+  ],
+  "prodNoList": [
+    100183840
+  ]
+}
+
+
+
+### 상품상세 - 장바구니 - 저장
+POST http://localhost:8080/cart/saveProdCart
+Content-Type: application/json
+user-agent: Dalvik/2.1.0 (Linux; U; Android 9; SM-G950N Build/PPR1.180610.011) wmp Android App/5.21.0
+wmp-mid: 1000002001
+wmp-user-agent-type: APP
+wmp-app-name: WStyle
+wmp-app-version: 5.21.0
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 7}
+
+{
+  "selectionYn": "N",
+  "dealYn": "N",
+  "prodCartSave": [
+    {
+      "prodNm": "[병은]테스트",
+      "prodNo": 100074878,
+      "salePrice": 1000,
+      "totalPrice": 1000,
+      "purchaseLimitYn": "N",
+      "purchaseLimitDuration": null,
+      "cartOptionSave": [
+        {
+          "optNo": 3662969,
+          "qty": 1,
+          "topt1Title": "",
+          "topt1Val": "",
+          "topt2Title": "",
+          "topt2Val": ""
+        }
+      ],
+      "localLiquorYn": "N",
+      "originPrice": 1000
+    }
+  ]
+}
+
+
+### 장바구니 - 삭제
+POST http://localhost:8080/cart/deleteCart
+Content-Type: application/json
+wmp-mid: 0
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 1}
+
+{
+  "cartSeq": [
+    55216
+  ]
+}
+
+### 장바구니 - 리스트삭제
+POST http://localhost:8080/cart/deleteCartSoldOut
+Content-Type: application/json
+wmp-mid: 0
+wmp-cart: {"cartNo":11405,"sessionId":"mid73742723","cartQty": 1}
+
+{
+  "cartNo": 11405,
+  "mid": 73742723,
+  "sessionId": "mid73742723",
+  "prodNo": 100114337,
+  "cartSeq": [
+    54848
+  ],
+  "prodNoList": [
+    100114337
+  ]
+}
+
+
+### 주문서 조회
+GET http://internal.example.com:8080/order/selectOrderSheet?cartPathNo=118483&purchaseRequest=CART
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-user-agent-type: MWEB
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 1}
+
+
+### 장바구니 조회(상품)
+GET http://internal.example.com:8080/cart/v1/products?cartType=NORMAL
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 8}
+wmp-user-agent-type : MWEB
+
+### 장바구니 조회(당일배송)
+GET http://internal.example.com:8080/cart/v1/products?cartType=MART
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 8}
+wmp-user-agent-type : MWEB
+
+### 장바구니 조회(Wstyle App)
+GET http://internal.example.com/cart/v1/products?cartType=NORMAL
+Content-Type: application/json
+wmp-mid: 39811256
+wmp-cart: {"cartNo":23426440,"sessionId":"c963e40b1d51487c9a5350ae9b46b500","cartQty": 2}
+wmp-user-agent-type : MWEB
+
+### 장바구니 수량
+GET http://internal.example.com:8080/cart/count?mid=1004144871&sessionId=49c8c14c254144dd862417666409af0b
+Content-Type: application/json
+
+###
+GET http://internal.example.com:8080/order/selectOrderSheet?selectionYn=Y&purchaseRequest=CART&dealYn=N&cartPathNo=130156&cartType=NORMAL&directChannelId=&,
+Content-Type: application/json
+wmp-user-agent-type:PC
+wmp-client-ip:172.30.1.13
+wmp-mid:1000002001
+wmp-non-user-mid:null
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad","cartQty": 8}
+
+
+###
+POST http://internal.example.com:8080/cart/v1/purchase
+Content-Type: application/json
+wmp-user-agent-type:PC
+wmp-client-ip:172.30.1.13
+wmp-non-user-mid:null
+wmp-cart: {"cartNo":901933773,"sessionId":"da9728c5cf0d4d68a345c7f37dc5e4a5","cartQty":1,"martQty":0,"wstyleQty":0}
+
+{
+  "selectionYn": "Y",
+  "dealYn": "N",
+  "prodCartSave": [
+    {
+      "prodNm": "[병은]테스트",
+      "prodNo": 100074878,
+      "salePrice": 1000,
+      "cartOptionSave": [
+        {
+          "optNo": 3662969,
+          "qty": 99999,
+          "topt1Title": "",
+          "topt1Val": "",
+          "topt2Title": "",
+          "topt2Val": ""
+        }
+      ]
+    }
+  ]
+}

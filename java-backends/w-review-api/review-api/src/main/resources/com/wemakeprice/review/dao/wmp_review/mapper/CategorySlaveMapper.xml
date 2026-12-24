@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.dao.wmp_review.mapper.CategorySlaveMapper">
+
+    <select id="selectDetailCategoryList" parameterType="java.util.List" resultType="com.wemakeprice.review.api.category.v4.dto.DetailCategory">
+        /* review-api : CategorySlaveMapper.selectDetailCategoryList */
+        SELECT tvcd.dcate_cd,
+               tc.gcate_cd,
+               tc.disp_gcate_nm
+        FROM tb_category tc
+        INNER JOIN tb_view_category_group_large tvcgl ON tc.gcate_cd = tvcgl.gcate_cd
+            AND tvcgl.use_yn = 'y'
+        INNER JOIN tb_view_category_divide tvcd ON tvcd.lcate_cd = tvcgl.lcate_cd
+            AND tvcd.use_yn = 'y'
+        WHERE tvcd.dcate_cd IN
+            <foreach collection="list" item="item" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+    </select>
+
+</mapper>

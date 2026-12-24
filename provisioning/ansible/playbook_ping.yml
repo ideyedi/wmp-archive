@@ -1,0 +1,10 @@
+---
+- hosts: "{{ project }}"
+  
+  tasks:
+  - name: Ping test
+    ping:
+
+  - debug: var=inventory_hostname
+  - debug: var=ansible_hostname
+  - debug: var=hostvars

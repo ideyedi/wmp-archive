@@ -1,0 +1,13 @@
+git_url: https://internal.example.com/scm/nbztb/tour-coupon-batch-server.git
+output: tour-coupon-batch-server
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: false
+publish_artifact: gradle_artifacts
+tagging:
+args: tomcat.war
+sonar: GradleSingle
+webhook: false
+lockname:
+deploy_opt: ", pinpoint_agent: enable"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus

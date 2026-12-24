@@ -1,0 +1,49 @@
+{{- $imagePullSecrets := .Values.imagePullSecrets }}
+{{- $repository := .Values.image.repository }}
+{{- $AppVersion := .Chart.AppVersion }}
+{{- $tag := .Values.image.tag }}
+{{- $pullPolicy := .Values.image.pullPolicy }}
+{{- $env := .Values.node.env }}
+{{- $node_config_dir := .Values.node.node_config_dir }}
+{{- $node_app_instance := .Values.node.node_app_instance }}
+{{- $resources := .Values.resources }}
+{{- $backoffLimit := .Values.backoffLimit }}
+---
+{{- range .Values.cronjob.crons }}
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: {{ .name }}
+spec:
+  schedule: {{ .schedule | quote}}
+  concurrencyPolicy: Replace
+  successfulJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          {{- with $imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 10 }}
+          {{- end }}
+          containers:
+          - name: {{ .name }}
+            image: "{{ $repository }}:{{ $tag | default $AppVersion }}"
+            imagePullPolicy: {{ $pullPolicy }}
+            env:
+              - name: NODE_ENV
+                value: {{ $env }}
+              - name: NODE_CONFIG_DIR
+                value: {{ $node_config_dir }}       
+              - name: NODE_APP_INSTANCE
+                value: {{ $node_app_instance }}  
+            args:
+            - sh
+            - -c
+            - {{ .command }}
+            resources:
+              {{- toYaml $resources | nindent 14 }}
+          restartPolicy: OnFailure
+      backoffLimit: {{ $backoffLimit }}
+---
+{{- end}}

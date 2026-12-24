@@ -1,0 +1,62 @@
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+spring:
+  profiles: local, dev, qa
+
+realtime:
+  gsShop:
+    enabled:
+      gsShop: false
+      gsRetail: false
+    stock:
+      url: http://10.0.0.68:9080
+  cjoShop:
+    enabled: false
+    stock:
+      url: http://203.0.113.128
+  hnsMall:
+    enabled: false
+    stock:
+      url: http://203.0.113.56 #dsapi.hnsmall.com
+
+---
+spring:
+  profiles: stg, perf
+
+realtime:
+  gsShop:
+    enabled:
+      gsShop: true
+      gsRetail: true
+    stock:
+      url: http://testbtob.gsshop.com
+  cjoShop:
+    enabled: true
+    stock:
+      url: http://203.0.113.128
+  hnsMall:
+    enabled: true # stg 환경은 통신불가로 제외
+    stock:
+      url: http://203.0.113.56 #dsapi.hnsmall.com
+
+---
+spring:
+  profiles: prod
+
+realtime:
+  gsShop:
+    enabled:
+      gsShop: true
+      gsRetail: true
+    stock:
+      url: http://btob.gsshop.com
+  cjoShop:
+    enabled: true
+    stock:
+      url: http://partner.cjmall.com
+  hnsMall:
+    enabled: true
+    stock:
+      url: https://api.hnsmall.com:1443

@@ -1,0 +1,35 @@
+---
+- include_vars:
+    dir: "vars"
+    depth: 1
+
+- name: deploy-collectd-default-config
+  template:
+    src: "./templates/collectd"
+    dest: "/etc/default/collectd"
+    mode: 0640
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+- name: Create collectd.conf.d directory
+  file:
+    path: /etc/collectd/collectd.conf.d
+    state: directory
+    mode: 0755
+    group: root
+    owner: root    
+
+- name: deploy-jmx-config
+  template:
+    src: "./templates/jmx.tmpl"
+    dest: "/etc/collectd/collectd.conf.d/jmx_{{ tomcat_port }}.conf"
+    mode: 0640
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+
+- name: Enable service
+  systemd:
+    name: "collectd"
+    enabled: yes
+    daemon_reload: yes

@@ -1,0 +1,88 @@
+---
+# Perl provisioning process 주입
+# F5 check 전 Target instance에 perl set-up
+- name: "Include 'Perl' provisioning role"
+  include_role:
+    name: perl
+
+- name: "Start rolling deploy process"
+  debug:
+    msg: "deploy {{ deploy_method }}"
+
+- name: "Disable instance {{ project }}"
+  file:
+    path: "/opt/{{ project }}/run/{{ lbstatus_file }}"
+    mode: 0755
+    state: touch
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+# F5에서 비활성화
+- copy:
+    dest: /opt/{{ project }}/run/{{ lbstatus_file }}
+    content: "disable"
+
+# Perl Script check process
+# F5에서 VServer pool member에서 제외하는 perl script
+- name: "Wait {{ project }} {{ service_port }} disabled"
+  command:
+    cmd: "/wmp/bin/check-slb-member-stats.pl --lb-host {{ lb_host }} --member {{ service_ip }} --port {{ service_port }} --expect down"
+  register: ret_stats
+
+- debug:
+    msg: "ret_stats : {{ ret_stats.stdout }}"
+
+# F5 API로 해당 인스턴스의 Active Session을 체크하는 과정
+- name: "Wait active sessions F5"
+  command:
+    cmd: "/wmp/bin/check-slb-connection.pl --lb-host {{ lb_host }} --member {{ service_ip }} --port {{ service_port }}"
+  register: ret_conn
+
+# connection이 0이 아닐 경우 error return 기능 추가 필요
+- name: "Active session 확인"
+  debug:
+    msg: "{{ ret_conn }}"
+
+- name: Move artifact for executing
+  copy:
+    src: /opt/deploy/{{ project }}.jar
+    dest: /opt/{{ project }}/{{ project }}.jar
+    force: yes
+    mode: 0755
+    owner: "{{ user }}"
+    group: "{{ group }}"
+    remote_src: yes
+  when: embedded_type == "appjar"
+
+### /Perl Script
+- name: "서비스 재시작"
+  systemd:
+    name: "{{ project }}.service"
+    state: restarted
+
+# 서비스 시작 후 특정 시간동안 대기
+# 어플리케이션이 기동되는 것을 기다리는 것 목적
+- debug:
+    msg: "Sleep time: {{ sleep_sec }}"
+- command: "sleep {{ sleep_sec }}"
+
+- name: "서비스 동작 확인"
+  command: "systemctl is-active {{ project }}.service"
+  register: ret_cmd
+
+- debug:
+    msg: "{{ ret_cmd }}"
+
+- name: "Enable instance {{ project }}"
+  copy:
+    dest: "/opt/{{ project }}/run/{{ lbstatus_file }}"
+    content: "enable"
+
+# F5 VServer pool에 투입하는 Perl script
+- name: "Wait {{ project }} {{ service_port }} enabled"
+  command:
+    cmd: "/wmp/bin/check-slb-member-stats.pl --lb-host {{ lb_host }} --member {{ service_ip }} --port {{ service_port }} --expect up"
+  register: ret_stats
+
+- debug:
+    msg: "{{ ret_stats }}"

@@ -1,0 +1,10 @@
+---
+- include_vars:
+    dir: "vars"
+    depth: 1
+
+- include_tasks: "{{ pinpoint_tasks }}"
+  with_items:
+    - "configure_pinpoint.yml"
+  loop_control:
+    loop_var: pinpoint_tasks

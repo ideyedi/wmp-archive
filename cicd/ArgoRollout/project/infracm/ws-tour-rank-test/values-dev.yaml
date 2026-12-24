@@ -1,0 +1,35 @@
+image:
+  tag: develop
+  pullPolicy: Always
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 2048Mi
+  requests:
+    cpu: 1000m
+    memory: 2048Mi
+
+node:
+  env: development
+  node_config_dir: /app/config
+  node_app_instance: rankdev
+
+cronjob:
+  crons:
+    "0":
+      name: update-cache-hms
+      command: "echo 'node --noincremental-marking /app/batch/update-cache.js hms'"
+      schedule: "10 * * * *"
+    "1":
+      name: update-cache-ams
+      command: "echo 'node --noincremental-marking /app/batch/update-cache.js ams'"
+      schedule: "15 * * * *"
+    "2":
+      name: update-score-hms
+      command: "echo 'node --noincremental-marking /app/batch/update-score.js hms'"
+      schedule: "20 * * * *"
+    "3":
+      name: update-score-ams
+      command: "echo 'node --noincremental-marking /app/batch/update-score.js ams'"
+      schedule: "25 * * * *"

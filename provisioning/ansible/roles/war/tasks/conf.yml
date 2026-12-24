@@ -1,0 +1,61 @@
+---
+ # add for MGW
+- name: add for MGW
+  template:
+    src: "./templates/conf/context.xml.tmpl"
+    dest: "/opt/{{ project }}/conf/context.xml"
+    mode: 0440
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+- name: add for server
+  template:
+    src: "./templates/conf/server.xml.tmpl"
+    dest: "/opt/{{ project }}/conf/server.xml"
+    mode: 0440
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+- name: add for web.xml
+  template:
+    src: "./templates/conf/web.xml.tmpl"
+    dest: "/opt/{{ project }}/conf/web.xml"
+    mode: 0440
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+# set env 
+- file:
+    path: "/opt/{{ project }}/bin/setenv.d"
+    state: directory
+    mode: 0755
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+ # to see from here
+- name: to see from here
+  template:
+    src: "./templates/conf/setenv.sh.tmpl"
+    dest: "/opt/{{ project }}/bin/setenv.sh"
+    owner: "{{ user }}"
+    group: "{{ group }}"    
+
+- name: remove-historical-file_added_java_opt
+  file:
+    path: "/opt/{{ project }}/bin/setenv.d/added_java_opts.sh"
+    state: absent    
+
+## java_opts-from-jenkins.sh config is considered as runtime opts
+## runtime opts has to be removed or re-defined as required
+- name: cleanup-runtime-java_opts
+  file:
+    path: "/opt/{{ project }}/bin/setenv.d/java_opts-from-jenkins.sh"
+    state: absent           
+
+ # if java_opts
+- name: to see from here
+  template:
+    src: "./templates/conf/java_opts-from-jenkins.sh.j2"
+    dest: "/opt/{{ project }}/bin/setenv.d/java_opts-from-jenkins.sh"
+    owner: "{{ user }}"
+    group: "{{ group }}"  

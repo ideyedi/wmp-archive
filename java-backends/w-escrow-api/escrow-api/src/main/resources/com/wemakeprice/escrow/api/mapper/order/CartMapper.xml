@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.CartMapper">
+
+    <!--
+        고객의 장바구니를 신규로 생성한다
+    -->
+    <insert id="createCartSeed" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart"
+        useGeneratedKeys="true" keyProperty="cartNo">
+        INSERT /** ID:songyjun_1150_CartMapper_createCartSeed 고객의 장바구니를 신규로 생성한다 */
+          INTO cart_seed
+          (m_id, session_id, reg_dt, chg_dt)
+        VALUES (#{mid},#{sessionId},now(),now())
+    </insert>
+
+    <!--
+    고객의 장바구니에 상품을 저장한다
+    -->
+    <insert id="saveCartProd" parameterType="com.wemakeprice.escrow.common.dto.cart.CartSave">
+
+        <if test="cartOptionSave.size != 0">
+            INSERT /** ID:songyjun_1151_CartMapper_saveCartProd 고객의 장바구니에 상품을 저장 */
+                INTO cart (
+                cart_no,
+                deal_no,
+                prod_no,
+                opt_no,
+                depth,
+                topt1_title,
+                topt2_title,
+                topt1_val,
+                topt2_val,
+                qty,
+                sale_price,
+                cart_limit_yn,
+                cart_type,
+                branch_id,
+                reg_dt,
+                chg_dt
+            ) VALUES
+            <foreach collection="cartOptionSave" item="option" separator=",">
+            (
+                #{cartNo},
+                #{dealNo},
+                #{prodNo},
+                #{option.optNo},
+                IFNULL(#{option.depth},0),
+                TRIM(IFNULL(#{option.topt1Title},'')),
+                TRIM(IFNULL(#{option.topt2Title},'')),
+                TRIM(IFNULL(#{option.topt1Val},'')),
+                TRIM(IFNULL(#{option.topt2Val},'')),
+                #{option.qty},
+                #{salePrice},
+                #{cartLimitYn},
+                #{cartType},
+                #{branchId},
+                now(),
+                now()
+            )
+
+            </foreach>
+        </if>
+
+    </insert>
+
+    <!--
+        상품상세에서 장바구니 저장을 수행한다
+    -->
+    <insert id="insertCartProdDetail" parameterType="java.util.Map"
+            useGeneratedKeys="true" keyProperty="cartOptionSave.cartSeq">
+
+            INSERT /** ID:songyjun_1152_CartMapper_insertCartProdDetail 상품상세에서 장바구니 저장 */
+                INTO cart (
+                cart_no,
+                deal_no,
+                prod_no,
+                opt_no,
+                depth,
+                topt1_title,
+                topt2_title,
+                topt1_val,
+                topt2_val,
+                qty,
+                sale_price,
+                cart_limit_yn,
+                cart_type,
+                branch_id,
+                reg_dt,
+                chg_dt
+            ) VALUES
+                (
+                #{cartSave.cartNo},
+                #{cartSave.dealNo},
+                #{cartSave.prodNo},
+                #{cartOptionSave.optNo},
+                IFNULL(#{cartOptionSave.depth},0),
+                TRIM(IFNULL(#{cartOptionSave.topt1Title},'')),
+                TRIM(IFNULL(#{cartOptionSave.topt2Title},'')),
+                TRIM(IFNULL(#{cartOptionSave.topt1Val},'')),
+                TRIM(IFNULL(#{cartOptionSave.topt2Val},'')),
+                #{cartOptionSave.qty},
+                #{cartSave.salePrice},
+                #{cartSave.cartLimitYn},
+                #{cartSave.cartType},
+                #{cartSave.branchId},
+                now(),
+                now()
+                )
+
+    </insert>
+
+    <!--
+    장바구니 상품 정보를 수정한다
+    -->
+    <update id="updateCartProd">
+
+        UPDATE /** ID:songyjun_1153_CartMapper_updateCartProd 장바구니 상품 정보를 수정 */
+              cart
+        <set>
+              chg_dt = now()
+            <if test="cartOptionSave.topt1Title != null and cartOptionSave.topt1Title != '' ">, topt1_title = TRIM(#{cartOptionSave.topt1Title})</if>
+            <if test="cartOptionSave.topt2Title != null and cartOptionSave.topt2Title != '' ">, topt2_title = TRIM(#{cartOptionSave.topt2Title})</if>
+            <if test="cartOptionSave.topt1Val != null and cartOptionSave.topt1Val != '' ">, topt1_val = TRIM(#{cartOptionSave.topt1Val})</if>
+            <if test="cartOptionSave.topt2Val != null and cartOptionSave.topt2Val != '' ">, topt2_val = TRIM(#{cartOptionSave.topt2Val})</if>
+            <if test="cartOptionSave.qty != null and cartOptionSave.qty != '' ">, qty = #{cartOptionSave.qty}</if>
+            <if test="cartSave.salePrice != null and cartSave.salePrice != '' ">, sale_price = #{cartSave.salePrice}</if>
+            <if test="cartSave.cartLimitYn != null and cartSave.cartLimitYn != '' ">, cart_limit_yn = #{cartSave.cartLimitYn}</if>
+        </set>
+        WHERE cart_seq = #{cartOptionSave.cartSeq}
+        AND   cart_no  = #{cartSave.cartNo}
+
+    </update>
+
+    <!--
+        1. 장바구니 저장시 동일한 상품에 대한 정보 삭제
+        2. 장박구니 리스트에서 선택한 상품 삭제
+    -->
+    <delete id="deleteCartProdOption" >
+
+        DELETE ca /** ID:songyjun_1154_CartMapper_deleteCartProdOption 장바구니 저장시 동일한 상품에 대한 정보 삭제 */
+        FROM  cart ca INNER JOIN cart_seed cs ON ca.cart_no = cs.cart_no
+        WHERE cs.m_id = #{mid}
+        AND ca.cart_no = #{cartNo}
+        AND ca.prod_no = #{prodNo}
+
+    </delete>
+
+    <delete id="deleteMartCartProdOption" >
+        DELETE ca /** 주문개발팀:CartMapper.deleteMartCartProdOption 장바구니 저장시 동일한 상품에 대한 정보 삭제 */
+        FROM  cart ca INNER JOIN cart_seed cs ON ca.cart_no = cs.cart_no
+        WHERE cs.m_id = #{mid}
+        AND ca.cart_no = #{cartNo}
+        AND ca.prod_no = #{prodNo}
+        AND ca.cart_type = #{cartType}
+        <if test="branchId != null and branchId != '' ">
+            AND ca.branch_id = #{branchId}
+        </if>
+    </delete>
+
+    <!--
+        선택한 장바구니 상품 정보를 삭제한다.
+    -->
+    <delete id="deleteCartSeq" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        DELETE ca /** ID:songyjun_1155_CartMapper_deleteCartSeq 선택한 장바구니 상품 정보를 삭제 */
+        FROM cart ca
+        INNER JOIN cart_seed cs ON ca.cart_no =  cs.cart_no
+        WHERE cs.m_id = #{mid}
+		AND cs.cart_no  = #{cartNo}
+		AND ca.cart_seq = #{cartSeq}
+
+    </delete>
+
+    <!--
+        선택한 장바구니 상품 정보를 삭제한다.
+        IN방식 제공
+    -->
+    <delete id="deleteMultiCartSeq" parameterType="java.util.Map">
+
+        DELETE /** ID:songyjun_1156_CartMapper_deleteMultiCartSeq 선택한 장바구니 상품 정보를 삭제 */
+        FROM cart
+        WHERE cart_no = #{cartNo}
+        AND   cart_seq IN
+        <foreach collection="deleteOptionList" item="item" index="index" separator="," open="(" close=")">
+            #{item.cartSeq}
+        </foreach>
+
+    </delete>
+
+    <!-- 선택한 장바구니 상품 리스트를 삭제한다 -->
+    <delete id="deleteCartList" parameterType="java.util.Map">
+
+        DELETE /** ID:songyjun_CartMapper_deleteCartList 선택한 장바구니 상품 리스트를 삭제 */
+            ca
+        FROM cart ca
+        INNER JOIN cart_seed cs
+        ON ca.cart_no = cs.cart_no
+        WHERE
+            cs.m_id = #{mid}
+            AND cs.cart_no = #{cartNo}
+            AND ca.cart_seq IN
+        <foreach collection="deleteCartSeqList" item="item" index="index" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+
+    </delete>
+
+    <!--
+        장바구니 제한 상품에 대하여 삭제 처리를 한다.
+    -->
+    <delete id="deleteCartLimitProd" >
+
+        DELETE /** ID:songyjun_1157_CartMapper_deleteCartLimitProd 장바구니 제한 상품에 대하여 삭제 */
+        FROM  cart
+        WHERE cart_no = #{cartNo}
+        AND   prod_no = #{prodNo}
+
+    </delete>
+
+    <!--
+        장바구니 재고수량 예외 처리 장바구니 상품 수량 정보를 수정한다.
+    -->
+    <update id="updateCartStockCount">
+        UPDATE /** ID:songyjun_1158_CartMapper_updateCartStockCount 장바구니 재고수량 예외 처리 장바구니 상품 수량 정보를 수정 */
+        cart
+        <set>
+            chg_dt = now()
+            <if test="stockCount != null and stockCount != '' ">, qty = #{stockCount}</if>
+        </set>
+        WHERE cart_seq = #{cartOptionSave.cartSeq}
+        AND   cart_no  = #{cartNo}
+
+    </update>
+
+    <!--
+        100개 초과한 상품을 삭제 처리 한다.
+    -->
+    <delete id="deleteCartProdLimitList" parameterType="java.util.HashMap">
+
+        <if test="deleteProdList.size != 0">
+            DELETE /** ID:songyjun_1159_CartMapper_deleteCartProdLimitList 100개 초과한 상품을 삭제 */
+              FROM cart
+            WHERE cart_no = #{cartNo}
+            AND   cart_limit_yn = 'N'
+            AND   cart_type = #{cartType}
+            AND   prod_no IN
+              <foreach collection="deleteProdList" item="item" index="index" separator="," open="(" close=")">
+                #{item}
+              </foreach>
+        </if>
+    </delete>
+
+    <!--
+        구매하기 이동시 대상 상품에 수량을 변경
+    -->
+    <update id="updatePurchaseProd">
+
+        UPDATE /** ID:songyjun_1160_CartMapper_updatePurchaseProd 구매하기 이동시 대상 상품에 수량을 변경 */
+        cart
+        <set>
+            <if test="cartOptionSave.qty != null and cartOptionSave.qty != '' "> qty = #{cartOptionSave.qty}</if>
+        </set>
+        WHERE cart_seq = #{cartOptionSave.cartSeq}
+        AND   cart_no  = #{cartSave.cartNo}
+
+    </update>
+
+    <!--
+        주문생성 정상 완료시 장바구니 상품 정보를 삭제한다.
+        주문 중간 경로 테이블을 이용하여 한번에 삭제 한다. cart_path 테이블과 조인하여 삭제
+    -->
+    <delete id="deleteOrderCreateCartSeq" parameterType="com.wemakeprice.escrow.common.dto.cart.CartPathSeed">
+
+      DELETE /** ID:songyjun_1161_CartMapper_deleteOrderCreateCartSeq 주문생성 완료 후 장바구니 상품 정보를 삭제 */
+            ca
+      FROM cart_path cp JOIN cart ca ON cp.cart_seq = ca.cart_seq
+      WHERE cp.cart_path_no = #{cartPathNo}
+
+    </delete>
+
+    <update id="updateCartPathSeq">
+
+        UPDATE /** ID:songyjun_1162_CartMapper_updateCartPathSeq 비회원 주문서 이동 대상 장바구니통로 정보를 회원정보로 업데이트 */
+        cart_path
+        <set>
+            chg_dt = now()
+            <if test="cartOptionSave.cartSeq != null and cartOptionSave.cartSeq != '' ">, cart_seq = #{cartOptionSave.cartSeq}</if>
+        </set>
+        WHERE cart_path_no = #{cartSave.cartPathNo}
+        AND prod_no = #{cartSave.prodNo}
+        AND opt_no = #{cartOptionSave.optNo}
+        AND topt1_val = #{cartOptionSave.topt1Val}
+        AND topt2_val = #{cartOptionSave.topt2Val}
+    </update>
+
+    <!-- 비회원 장바구니 상품을 회원 cart_no로 업데이트 -->
+    <update id="updateNoMemberCartProd">
+
+        UPDATE /** ID:songyjun_1163_CartMapper_updateNoMemberCartProd 비회원 장바구니 상품을 회원 cart_no로 업데이트 */
+        cart
+        <set>
+            chg_dt = now()
+            <if test="cartSave.cartNo != null and cartSave.cartNo != '' ">, cart_no = TRIM(#{cartSave.cartNo})</if>
+            <if test="cartOptionSave.topt1Title != null and cartOptionSave.topt1Title != '' ">, topt1_title = TRIM(#{cartOptionSave.topt1Title})</if>
+            <if test="cartOptionSave.topt2Title != null and cartOptionSave.topt2Title != '' ">, topt2_title = TRIM(#{cartOptionSave.topt2Title})</if>
+            <if test="cartOptionSave.topt1Val != null and cartOptionSave.topt1Val != '' ">, topt1_val = TRIM(#{cartOptionSave.topt1Val})</if>
+            <if test="cartOptionSave.topt2Val != null and cartOptionSave.topt2Val != '' ">, topt2_val = TRIM(#{cartOptionSave.topt2Val})</if>
+            <if test="cartOptionSave.qty != null and cartOptionSave.qty != '' ">, qty = #{cartOptionSave.qty}</if>
+            <if test="cartSave.salePrice != null and cartSave.salePrice != '' ">, sale_price = #{cartSave.salePrice}</if>
+            <if test="cartSave.cartLimitYn != null and cartSave.cartLimitYn != '' ">, cart_limit_yn = #{cartSave.cartLimitYn}</if>
+        </set>
+        WHERE cart_seq = #{cartOptionSave.cartSeq}
+
+    </update>
+
+    <!-- 비회원 회원 장바구니 merge 시 사용 비회원 장바구니 통로 정보를 회원 정보로 업데이트 함 -->
+    <update id="updateCartPathSeed">
+
+        UPDATE /** ID:songyjun_1164_CartMapper_updateCartPathSeed 주문서 이동 대상 장바구니통로 정보를 업데이트 */
+        cart_path_seed
+        <set>
+            chg_dt = now()
+            <if test="cartPathSeed.cartNo != null and cartPathSeed.cartNo != '' ">, cart_no = #{cartPathSeed.cartNo}</if>
+            <if test="cartPathSeed.mid != null and cartPathSeed.mid != '' ">, m_id = #{cartPathSeed.mid}</if>
+            <if test="cartPathSeed.sessionId != null and cartPathSeed.sessionId != '' ">, session_id = #{cartPathSeed.sessionId}</if>
+        </set>
+        WHERE cart_path_no = #{cartPathSeed.cartPathNo}
+
+    </update>
+
+    <!-- 비회원 회원 장바구니 merge 시 사용 비회원 장바구니 통로 정보를 회원 정보로 업데이트 함 -->
+    <update id="updateCartPath">
+
+        UPDATE /** ID:songyjun_1165_CartMapper_updateCartPath 주문서 이동 대상 장바구니통로 정보를 업데이트 */
+        cart_path
+        <set>
+            chg_dt = now()
+            <if test="cartNo != null and cartNo != '' ">, cart_no = #{cartNo}</if>
+        </set>
+        WHERE cart_path_no = #{cartPathNo}
+    </update>
+
+</mapper>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderPartnerStockMappingMapper">
+
+    <!--
+        파트너 ID로 MAPPING_URL을 조회한다
+    -->
+    <select id="selectOrderRealTimeMappingUrl" parameterType="java.util.List" resultType="com.wemakeprice.escrow.common.dto.realtime.PartnerStockMapping">
+        SELECT /** ID:dhyoo_0000_OrderPartnerStockMappingMapper_selectOrderRealTimeMappingUrl */
+        psm.partner_id,
+        psm.partner_mapping_url,
+        psm.fixed_stock_mapping_url,
+        psm.price_mapping_url,
+        psm.use_yn,
+        psm.price_use_yn,
+        ps.business_nm AS partner_nm
+        FROM partner_stock_mapping psm
+        LEFT JOIN wmp_public.partner_seller ps ON ps.partner_id = psm.partner_id
+        WHERE
+        (psm.use_yn = 'Y' OR psm.price_use_yn = 'Y')
+        AND psm.partner_id in
+        <foreach item="item" index="index" collection="list" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+
+    </select>
+
+</mapper>

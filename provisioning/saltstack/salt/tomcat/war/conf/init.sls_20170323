@@ -1,0 +1,22 @@
+{% set project      = salt.pillar.get('project') %}
+{% set tomcat_user  = salt.pillar.get('tomcat:user') %}
+{% set tomcat_group = salt.pillar.get('tomcat:group') %}
+
+/opt/{{ project }}/conf/server.xml:
+  file.managed:
+    - source: salt://{{ slspath }}/tmpl/server.xml.tmpl
+    - user: {{ tomcat_user }}
+    - group: {{ tomcat_group }}
+    - mode: 440
+    - template: jinja
+
+## to see from here
+/opt/{{ project }}/bin/setenv.sh:
+  file.managed:
+    - source: salt://{{ slspath }}/tmpl/setenv.sh.tmpl
+    - user: {{ tomcat_user }}
+    - group: {{ tomcat_group }}
+    - makedirs: True
+    - template: jinja
+    - require:
+      - /opt/{{ project }}/conf/server.xml

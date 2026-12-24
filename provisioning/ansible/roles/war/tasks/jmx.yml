@@ -1,0 +1,19 @@
+---
+ # copy jmx user file 
+- name: copy jmx user file 
+  template:
+    src: "./templates/jmx/jmx.user.j2"
+    dest: "/opt/{{ project }}/conf/{{ jmx.user_file }}"
+    mode: 0400
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+
+ # copy jmx pss file 
+- name: copy configure jsvc template
+  template:
+    src: "./templates/jmx/jmx.pass.j2"
+    dest: "/opt/{{ project }}/conf/{{ jmx.pass_file }}"
+    mode: 0400
+    owner: "{{ user }}"
+    group: "{{ group }}"    

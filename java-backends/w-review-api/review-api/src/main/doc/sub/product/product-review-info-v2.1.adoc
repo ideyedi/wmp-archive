@@ -1,0 +1,49 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 상품 구매후기 전체보기 API(v2.1)
+
+구(old) 버전 API 와 기본적으로 스펙이 동일하며, 서베이(survey) 요약 정보와 서베이 필터 정보가 새롭게 추가 되었다.
+v2.1 에서 추가된 항목은 아래 응답 규격에서 Version 필드가 2.1 로 마킹되어 있다.
+
+==== 요청
+
+include::{snippets}/product-review-info-v2.1/curl-request.adoc[]
+
+include::{snippets}/product-review-info-v2.1/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/product-review-info-v2.1/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/product-review-info-v2.1/request-headers.adoc[]
+
+===== 경로
+
+include::{snippets}/product-review-info-v2.1/path-parameters.adoc[]
+
+===== 쿼리
+
+include::{snippets}/product-review-info-v2.1/request-parameters.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/product-review-info-v2.1/response-fields.adoc[]
+
+위의 응답 항목에서  `data.reviewList.reviews[].surveyAnswers[]` 는 고객이 작성한 구매후기에서 서베이 질문에 응답한 정보를 포함한다.
+
+`data.surveySummaries` 는 서베이 질문 응답률과 같은 요약 정보를 포함한다.
+`highLevelSummaries` 는 더 높은 관점에서 간추린 정보를 포함하며, `lowLevelSummaries` 좀 더 세부적인 응답 정보를 포함한다.
+표시 유형 중 `RATING` 은 `lowLevelSummaries` 가 제공되지 않는다.
+
+`data.reviewListFilter` 는 구매후기 검색 필터 정보가 전달되며, 구 API 에서 사용하던 별점 필터는 내재화 하지 않았다.
+필터 유형이 `LIST` 인 경우 `data.reviewListFilter.surveyFilters[].values[]` 를 참조하여 화면에 표시해 줘야 한다.
+이 경우에는 사용자가 목록에서 특정 값을 선택해야 하는 경우라고 볼 수 있다.
+필터 유형이 `RANGE` 인 경우에는
+`data.reviewListFilter.surveyFilters[].range*` 을 참조하여 화면에 표시해 줘야 한다.
+이 경우에는 사용자가 값의 범위를 선택해야 하는 경우라고 볼 수 있다.

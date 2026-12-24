@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.api.mapper.MyPageSlaveMapper">
+
+    <select id="getLastBlindReason" parameterType="long" resultType="com.wemakeprice.review.dto.model.BlindStatusDto">
+         SELECT IF( action_cd = 103203 , ( SELECT blind_reason
+                                             FROM tb_review_blind_request
+                                            WHERE review_seq = history.review_seq
+                                            ORDER BY blind_seq desc LIMIT 1), history.reason_content ) reason_content,
+                DATE_FORMAT(history.reg_date, '%Y.%m.%d %H:%i') as reg_date
+           FROM tb_review_view_status_history history
+          WHERE history.review_seq = #{reviewSeq}
+            AND history.action_cd in ( 103100, 103200,103203 )
+            AND history.del_yn = 'n'
+          ORDER BY history.view_status_history_seq desc
+          LIMIT 1
+    </select>
+
+    <select id="selectReviewMonthCount" resultType="ReviewDashBoard" parameterType="long">
+        SELECT
+            COUNT(REVIEW.REVIEW_SEQ) AS writeCount,
+            IFNULL(SUM(REVIEW.LIKE_COUNT), 0) AS likeAcceptCount
+        FROM
+            tb_review REVIEW
+        WHERE
+            REVIEW.REVIEW_M_ID = #{mId}
+            <![CDATA[
+            AND REVIEW.REG_DATE >= ADDDATE(CURDATE(), 1 - DAYOFMONTH(CURDATE()))
+            ]]>
+            AND REVIEW.DEL_YN = 'n'
+            AND REVIEW.exposure_yn = 'y'
+    </select>
+
+</mapper>

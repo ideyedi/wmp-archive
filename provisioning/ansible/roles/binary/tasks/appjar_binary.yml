@@ -1,0 +1,34 @@
+---
+- name: Create path
+  file:
+    path: /opt/deploy
+    state: directory
+    mode: 0755
+    group: root
+    owner: root
+
+- name: Download artifact
+  get_url:
+    url: http://jenkins-build.internal.example.com/{{ profile }}/{{ project }}/latest-build
+    dest: /opt/deploy/{{ project }}.jar
+    force: yes
+
+- name: Check if the target directory exists
+  stat:
+    path: /opt/{{ project }}
+  register: project_path
+
+- name: Make execute dirs
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ user }}"
+    group: "{{ group }}"
+    mode: 0755
+    recurse: yes
+  loop:
+    - /opt/{{ project }}/run
+    - /opt/{{ project }}/logs
+    - /opt/{{ project }}/lib
+  when: project_path.stat.exists == false
+

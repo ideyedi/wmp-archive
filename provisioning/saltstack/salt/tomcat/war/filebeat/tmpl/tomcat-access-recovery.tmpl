@@ -1,0 +1,6 @@
+{%- set project = salt.pillar.get('project') -%}
+filebeat.prospectors:
+- input_type: log
+  paths:
+    - /opt/{{ project }}/logs/access_recovery.log
+  document_type: gcp_recovery_delivery

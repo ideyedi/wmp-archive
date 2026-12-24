@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.CartValidationMapper">
+
+
+    <!--
+        구매수량제한체크
+        제한설정 & 기간제한인경우 : N일동안 최대 N개 까지
+        총 구매수량 > 상품 최대 구매수량
+        claim_type : C(취소), R(반품)
+        claim_status : C2(승인), C3(완료)
+        order_prod_qty : 주문상품수량, prod_qty : 주문수량(주문상품수량-클레임상품수량)
+    -->
+    <select id="selectOrderPurchaseLimitDurationPeriod" resultType="com.wemakeprice.escrow.common.dto.cart.PurchaseLimitDuration">
+        SELECT /** ID:songyjun_0151_CartValidationMapper_selectOrderPurchaseLimitDurationPeriod 구매수량제한조회 */
+            op.prod_no	AS order_prod_no
+            , IFNULL(SUM(prod_qty),0)	AS order_prod_qty
+            , IFNULL(SUM(prod_qty),0) - SUM(IFNULL(
+            (
+                SELECT SUM(claim_prod_qty) FROM claim_prod cp
+                JOIN claim_bundle cb ON cp.claim_bundle_no = cb.claim_bundle_no
+                WHERE cb.claim_type IN ('C','R') AND cb.claim_status IN ('C2','C3') AND cp.order_no = op.order_no
+            )
+            , 0))	AS prod_qty
+        FROM order_prod op
+            JOIN purchase pur on op.purchase_no = pur.purchase_no
+            JOIN payment pay on pur.payment_no = pay.payment_no
+        WHERE pur.m_id = #{mid}
+            AND op.prod_no = #{prodNo} AND pay.payment_status IN ('F2', 'F3')
+        <![CDATA[
+            AND pur.order_dt >= DATE(ADDDATE(NOW(), INTERVAL 1-#{period} DAY))
+            AND pur.order_dt <= DATE_FORMAT(NOW(),'%Y-%m-%d %H:%i:%s')
+        ]]>
+        GROUP BY op.prod_no
+    </select>
+
+
+
+</mapper>

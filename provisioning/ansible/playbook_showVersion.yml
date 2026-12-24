@@ -1,0 +1,15 @@
+---
+- hosts: all
+
+  tasks:
+  - name: Ansible Version
+    command: ansible --version
+
+  - name: pwd
+    command: pwd
+
+  - name: ls
+    command: ls -ailt
+
+  - name: Check ansible config
+    command: cat ansible.cfg

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.CommonMngCodeMapper">
+
+
+    <!--
+        공통코드로 찾기
+    -->
+    <select id="selectMngCodeByGmcCd" parameterType="com.wemakeprice.escrow.common.dto.common.MngCode" resultType="com.wemakeprice.escrow.common.dto.common.MngCode">
+
+            SELECT /** ID:songyjun_0251_CommonMngCodeMapper_selectMngCodeByGmcCd */
+              mc.gmc_cd , mc.mc_cd , mc.mc_nm , mc.priority,mc.use_yn , mc.ref_1 , mc.ref_2  , mc.ref_3
+            FROM   wmp_public.mng_code mc
+            WHERE  gmc_cd = #{gmcCd}
+            <choose>
+                <when test="useYn != null and useYn != ''">
+                    AND use_yn = #{useYn}
+                </when>
+                <otherwise>
+                    AND use_yn = 'Y'
+                </otherwise>
+            </choose>
+            ORDER  BY priority
+    </select>
+
+
+    <!--
+        공통코드 리스트로 찾기
+    -->
+    <select id="selectMngCodeByGmcCdList" parameterType="com.wemakeprice.escrow.common.dto.common.MngCodeResponse" resultType="com.wemakeprice.escrow.common.dto.common.MngCode">
+
+    SELECT /** ID:songyjun_0252_CommonMngCodeMapper_selectMngCodeByGmcCdList */
+      mc.gmc_cd , mc.mc_cd , mc.mc_nm , mc.priority,mc.use_yn , mc.ref_1 , mc.ref_2  , mc.ref_3
+    FROM   wmp_public.mng_code mc
+    WHERE  gmc_cd in
+                    <foreach collection="gmcCdList" item="item" index="index" separator="," open="(" close=")">
+                    #{item.gmcCd}
+                    </foreach>
+    <choose>
+        <when test="useYn != null and useYn != ''">
+        AND use_yn = #{useYn}
+        </when>
+        <otherwise>
+        AND use_yn = 'Y'
+        </otherwise>
+    </choose>
+    ORDER  BY priority
+    </select>
+    <!--
+        상세코드로 찾기
+    -->
+    <select id="selectMngCodeByMcCd" parameterType="com.wemakeprice.escrow.common.dto.common.MngCode" resultType="com.wemakeprice.escrow.common.dto.common.MngCode">
+
+        SELECT /** ID:songyjun_0253_CommonMngCodeMapper_selectMngCodeByMcCd */
+          mc.gmc_cd , mc.mc_cd , mc.mc_nm , mc.priority,mc.use_yn , mc.ref_1 , mc.ref_2  , mc.ref_3
+        FROM   wmp_public.mng_code mc
+        WHERE  mc_cd = #{mcCd}
+        <choose>
+            <when test="useYn != null and useYn != ''">
+                AND use_yn = #{useYn}
+            </when>
+            <otherwise>
+                AND use_yn = 'Y'
+            </otherwise>
+        </choose>
+        ORDER  BY priority
+    </select>
+
+
+</mapper>

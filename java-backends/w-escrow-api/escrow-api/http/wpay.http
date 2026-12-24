@@ -1,0 +1,9 @@
+### 위메프페이 주문서 조회 API V2 - 기존에 분할된 API 통합버전
+GET https://internal.example.com/v3/order/tokens?svcId=testwpay
+X-User-Id: 1000002001
+X-Api-Key: IrZjEz9viwSa9Vky
+
+
+### 위메프페이 정책 조회 API V2
+GET https://internal.example.com/v3/order/policy
+X-Api-Key: IrZjEz9viwSa9Vky

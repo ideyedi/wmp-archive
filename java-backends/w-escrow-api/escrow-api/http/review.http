@@ -1,0 +1,11 @@
+### 체험단 판매유형상품 Validation
+POST http://internal.example.com/experienceGroup/order/checkValidation
+Content-Type: application/json
+
+{
+  "mId" : 123,
+  "prodNo" : 13513,
+  "optNo" : 11254135
+}
+
+###

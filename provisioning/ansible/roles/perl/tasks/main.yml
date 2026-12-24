@@ -1,0 +1,13 @@
+---
+- include_vars:
+    dir: "vars"
+
+- include_tasks: "{{ perl_tasks }}"
+  with_items:
+    - "perl.yml"
+    - "cpanm.yml"
+    - "net-ssleay.yml"
+    - "wmp-path.yml"
+    - "wmp-slb-checkmember.yml"
+  loop_control:
+    loop_var: perl_tasks

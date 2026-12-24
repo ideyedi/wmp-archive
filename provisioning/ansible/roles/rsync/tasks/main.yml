@@ -1,0 +1,23 @@
+---
+- name: Install rsync PKG
+  apt:
+    name: "{{ rsync_package }}"
+    state: latest
+    update_cache: yes
+    cache_valid_time: 3600
+
+
+- name: Create path
+  file:
+    path: /opt/{{ project }}/{{ sub_dir }} 
+    state: directory
+    mode: 0755
+    group: root
+    owner: root    
+
+
+- name: Execute rsync command
+  ansible.builtin.shell:
+    cmd: rsync -a {{ rsync_add_opts }} {{jenkins_static}}::{{ profile }}/{{ project }}/{{ sub_dir }} /opt/{{ project }}
+
+

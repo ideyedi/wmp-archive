@@ -1,0 +1,29 @@
+---
+- hosts: "{{ host_name | default('localhost') }}"
+  gather_facts: no
+
+  vars:
+    targetlist: "{{ groups[project] }}"
+
+  tasks:
+  # Inject vars to Jenkins tower plugin
+  - name: Get Inventory-info
+    debug:
+      msg: "JENKINS_EXPORT TargetList={{ targetlist }}"
+    when: host_name is undefined
+
+  # Role: [disable, tomcat, war, collectd]
+  # 위 롤은 인벤토리에 tomcat이 정의되어있을 경우만 수행
+  # host_name condition을 한번에 처리할 수 있는 방안이 있으면 한데..
+  roles:
+    - { role: java, when: "host_name is defined" }
+    - { role: disable, when: "( host_name is defined ) and ( profile == 'prod' )" }
+    - { role: tomcat, when: "( host_name is defined ) and ( tomcat is defined )" }
+    - { role: war, when: "( host_name is defined ) and ( tomcat is defined )" }
+    - { role: cert, when: "host_name is defined" }
+    - { role: nginx, when: "host_name is defined" }
+    - { role: binary, when: "host_name is defined" }
+    - { role: pinpoint, when: " ( pinpoint  is defined ) and ( pinpoint.enable ) and ( host_name is defined )" }
+    - { role: systemd, when: "host_name is defined" }
+    - { role: deploy, when: "host_name is defined" }
+    - { role: collectd, when: "( host_name is defined ) and ( profile == 'prod' ) and ( tomcat is defined )" }

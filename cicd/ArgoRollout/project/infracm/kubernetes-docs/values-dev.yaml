@@ -1,0 +1,15 @@
+image:
+  repository: internal.example.com/infracm/kubernetes-docs
+  pullPolicy: Always
+  tag: "develop"
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.class: nginx
+  hosts:
+    - host: internal.example.com
+      paths: ["/"]
+  tls:
+    - secretName: internal.example.com
+      hosts:
+        - internal.example.com

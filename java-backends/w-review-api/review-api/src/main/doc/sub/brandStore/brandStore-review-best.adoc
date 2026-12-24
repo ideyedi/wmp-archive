@@ -1,0 +1,33 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 브랜드스토어 베스트 리뷰 리스트 API
+
+==== 요청
+
+include::{snippets}/brandStore-review-best/curl-request.adoc[]
+
+include::{snippets}/brandStore-review-best/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/brandStore-review-best/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/brandStore-review-best/request-headers.adoc[]
+
+===== 경로
+
+include::{snippets}/brandStore-review-best/path-parameters.adoc[]
+
+===== 쿼리
+
+include::{snippets}/brandStore-review-best/request-parameters.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/brandStore-review-best/response-fields.adoc[]

@@ -1,0 +1,8 @@
+---
+- include_tasks: "jdk11.yml"
+  when: java_flavor == "jdk11"
+
+- include_tasks: "jdk8.yml"
+  when: java_flavor == "jdk8"
+
+

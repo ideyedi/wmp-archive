@@ -1,0 +1,9 @@
+---
+- include_vars:
+    dir: "vars"
+
+- include_tasks: "tomcat_binary.yml"
+  when: embedded_type == "tomcat"
+
+- include_tasks: "appjar_binary.yml"
+  when: embedded_type == "appjar"

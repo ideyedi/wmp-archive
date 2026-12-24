@@ -1,0 +1,13 @@
+git_url: https://internal.example.com/scm/wct/display-history-api.git
+output: displayhistory-api
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: true
+publish_artifact: gradle_artifacts
+tagging:
+args: app.jar
+sonar: GradleSingle
+webhook: true
+lockname:
+deploy_opt: ", pinpoint_agent: enable"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderMemberExtInfoSelectMapper">
+
+    <!--
+        고객의 주문상품을 조회한다.
+    -->
+    <select id="selectOrderMemberExtInfo" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.OrderMemberExtInfo">
+
+        SELECT /** ID:songyjun_OrderMemberExtInfoSelectMapper_selectOrderMemberExtInfo 회원의 주문 확장 정보를 조회 */
+            omei.m_id AS mid
+            , omei.meta_field1 AS meta_field1
+            , omei.meta_field2 AS meta_field2
+            , omei.meta_field3 AS meta_field3
+            , omei.meta_field4 AS meta_field4
+            , omei.meta_field5 AS meta_field5
+        FROM
+            order_member_ext_info omei
+        WHERE
+            omei.m_id = #{mid}
+
+    </select>
+
+</mapper>

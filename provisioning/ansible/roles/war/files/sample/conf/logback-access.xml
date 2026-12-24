@@ -1,0 +1,37 @@
+<configuration debug="true">
+  <statusListener class="ch.qos.logback.core.status.OnConsoleStatusListener" />
+
+  <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${catalina.base}/logs/access.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+      <fileNamePattern>${catalina.base}/logs/old/access.log-%d{yyyy-MM-dd}.log.gz</fileNamePattern>
+      <maxHistory>30</maxHistory>
+      <cleanHistoryOnStart>true</cleanHistoryOnStart>
+      <totalSizeCap>20MB</totalSizeCap>
+    </rollingPolicy>
+
+    <encoder>
+<!--
+  note that if there is a spaces in one item, it should be surrounded by double quotes
+
+  %a                           => remote IP Address
+  %l                           => remote logical username
+  %u                           => remote user
+  "%t{yyyy-MM-dd'T'HH:mm:ssZ}" => ISO8601
+  "%r"                         => request URL with method and protocol, like GET / HTTP/1.1
+  %s                           => status code
+  %b                           => Response's content length
+  "%i{Referer}"                => Referer in Headers
+  "%i{User-Agent}"             => User-Agent in Headers
+  "%i{Cookie}"                 => All Cookies in Headers
+  "%i{X-Forwarded-For}"        => X-Forwarded-For in Headers
+  %I                           => Thread ID
+  %v                           => servername
+  %D                           => elapsed time
+-->
+      <pattern>%a %l %u "%t{yyyy-MM-dd'T'HH:mm:ssZ}" "%r" %s %b "%i{Referer}" "%i{User-Agent}" "%i{Cookie}" "%i{X-Forwarded-For}" %I %v %D</pattern>
+    </encoder>
+  </appender>
+
+  <appender-ref ref="FILE" />
+</configuration>

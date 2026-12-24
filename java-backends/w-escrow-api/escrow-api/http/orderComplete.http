@@ -1,0 +1,15 @@
+### 주문서 완료 조회
+GET http://internal.example.com:8080/order/selectOrderComplete?shipAddrNo=61315&purchaseNo=54556
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-user-agent-type: MWEB
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad"}
+
+### 주문서 완료 조회
+GET http://internal.example.com:8080/hybrid/order/hybridOrderFinish?purchaseNo=55175
+Content-Type: application/json
+wmp-mid: 1000002001
+wmp-user-agent-type: MWEB
+wmp-cart: {"cartNo":11494,"sessionId":"e9380943d584489b8b96b4c5c6e255ad"}
+
+###

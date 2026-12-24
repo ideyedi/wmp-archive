@@ -1,0 +1,28 @@
+{%-  set project      = salt.pillar.get('project') -%}
+{%- set scp_host = salt.pillar.get('projects:' ~ project ~ ':scp_host')|default('192.168.1.253', true) -%}
+{%- set scp_port = salt.pillar.get('projects:' ~ project ~ ':scp_port')|default('2525', true) -%}
+#scpdb_agent.ini
+[KEYINFO]
+WMP_KEY1=<REDACTED>
+
+[SERVER]
+H.0.0.10
+ServerPort={{ scp_port }}
+
+[SERVER2]
+H.0.0.10
+ServerPort={{ scp_port }}
+
+[AGENT]
+AgentID=WMP_KEY
+LicenseFilePath=/penta/license.cer
+LogDir=
+#LogLevel=0.NO / 2.LEVEL2_ALERT / 4.LEVEL4_ERROR / 6.LEVEL6_NOTICE / 8.LEVEL8_DEBUG
+LogLevel=0
+SiteCertFilePath=/penta/key/damo-site_SEOUL-WMF.cer
+CertFilePath=/penta/key/damo-scp_WMF-WMP_KEY.cer
+KeyFilePath=/penta/key/damo-scp_WMF-WMP_KEY.key
+#SPIN=Psv3Y8Jbn0xicwFYGzG1
+SPIN=<REDACTED>
+#Partial Encryption CharSet=0.NO / 1.EUC-KR / 2.UTF-8
+CharSet=0

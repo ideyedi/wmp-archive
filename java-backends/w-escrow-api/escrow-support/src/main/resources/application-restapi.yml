@@ -1,0 +1,79 @@
+---
+spring:
+  profiles: local, dev, test
+
+internal:
+  member:
+    url: http://internal.example.com/
+  coupon:
+    url: http://internal.example.com/
+  discount:
+    url: http://internal.example.com
+  address:
+    url: http://internal.example.com/
+  wmember:
+    url: http://internal.example.com/
+  shipping:
+    url: http://internal.example.com/
+  v-benefit:
+    url: http://internal.example.com/
+
+---
+spring:
+  profiles: qa
+
+internal:
+  member:
+    url: http://internal.example.com/
+  coupon:
+    url: http://internal.example.com/
+  discount:
+    url: http://internal.example.com
+  address:
+    url: http://internal.example.com/
+  wmember:
+    url: http://internal.example.com/
+  shipping:
+    url: http://internal.example.com/
+  v-benefit:
+    url: http://internal.example.com/
+
+---
+spring:
+  profiles: stg, perf
+
+internal:
+  member:
+    url: http://internal.example.com/
+  coupon:
+    url: http://internal.example.com/
+  discount:
+    url: http://internal.example.com
+  address:
+    url: http://internal.example.com/
+  wmember:
+    url: http://internal.example.com/
+  shipping:
+    url: http://internal.example.com/
+  v-benefit:
+    url: http://internal.example.com/
+
+---
+spring:
+  profiles: prod
+
+internal:
+  member:
+    url: http://internal.example.com/
+  coupon:
+    url: http://internal.example.com/
+  discount:
+    url: https://internal.example.com
+  address:
+    url: http://internal.example.com/
+  wmember:
+    url: http://internal.example.com/
+  shipping:
+    url: http://internal.example.com/
+  v-benefit:
+    url: http://internal.example.com/

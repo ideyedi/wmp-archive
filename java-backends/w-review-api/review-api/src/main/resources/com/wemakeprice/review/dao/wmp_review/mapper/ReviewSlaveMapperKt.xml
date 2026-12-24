@@ -1,0 +1,1057 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.dao.wmp_review.mapper.ReviewSlaveMapperKt">
+
+    <resultMap type="com.wemakeprice.review.api.review.v4.dto.ReviewV4" id="reviewInfoResultMap">
+        <id column="review_seq" property="reviewSeq"/>
+        <result column="prod_no" property="productNo"/>
+        <result column="order_opt_no" property="orderOptNo"/>
+        <result column="prod_nm" property="productName"/>
+        <result column="opt_title" property="optionName"/>
+        <result column="dcate_cd" property="dcateCd"/>
+        <result column="review_m_id" property="mId"/>
+        <result column="order_satisfaction" property="satisfaction"/>
+        <result column="review_content" property="review10Content"/>
+        <result column="content" property="review20Content"/>
+        <result column="helpful_count" property="helpfulCount"/>
+        <result column="reply_count" property="replyCount"/>
+        <result column="reg_date" property="reviewDate"/>
+        <result column="nickname" property="nickname"/>
+        <result column="profile_image_uri" property="profileImageUri"/>
+        <result column="user_status" property="userStatus"/>
+        <result column="blind_yn" property="blindYn"/>
+        <result column="is_adult" property="isAdult"/>
+        <result column="is_expose_review" property="isExposeReview"/>
+        <result column="latest_read" property="latestRead" javaType="boolean"/>
+        <result column="priority" property="priority"/>
+    </resultMap>
+
+    <select id="selectChannelReviewList" parameterType="com.wemakeprice.review.api.review.v4.dto.ChannelReviewParam" resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectChannelReviewList */
+        SELECT tr.review_seq,
+               COALESCE(tr.prod_no, 0) as prod_no,
+               tr.order_opt_no,
+               tr.prod_nm,
+               tr.opt_title,
+               COALESCE(tvbpi.dcate_cd, 0) as dcate_cd,
+               tr.review_m_id,
+               tr.order_satisfaction,
+               tr.content,
+               tr.review_content,
+               tr.helpful_count,
+               tr.reply_count,
+               tr.reg_date,
+               tu.nickname,
+               tu.profile_image_uri,
+               tvbmi.user_status,
+               false as blind_yn,
+               false as is_adult,
+               true as is_expose_review
+        FROM tb_review tr
+            LEFT JOIN tb_view_basic_prod_info tvbpi ON tr.prod_no = tvbpi.prod_no
+                AND tvbpi.adult_limit_yn = 'n'
+                AND COALESCE(tvbpi.review_disp, 'N') != 'P'
+            INNER JOIN tb_user tu ON tr.review_m_id = tu.m_id
+            INNER JOIN tb_view_basic_member_info tvbmi on tr.review_m_id = tvbmi.m_id
+            LEFT JOIN tb_view_mng_restriction_info tvmrir ON tvmrir.cate_cd = tvbpi.dcate_cd
+                AND tvmrir.restriction_division = 'REVIEW'
+                AND tvmrir.restriction_kind = 'DCATE_CD'
+                AND tvmrir.use_yn = 'p'
+            LEFT JOIN tb_view_mng_restriction_info tvmria ON tvbpi.dcate_cd = tvmria.cate_cd
+                AND tvmria.restriction_division = 'ADULT'
+                AND tvmria.restriction_kind = 'DCATE_CD'
+                AND tvmria.use_yn = 'y'
+            LEFT JOIN tb_category_recommend_review tcrr ON tr.review_seq = tcrr.review_seq
+                AND tcrr.generation_no = #{maxGenerationNo}
+            <if test='mId > 0'>
+            LEFT JOIN tb_user_ban tub ON tr.review_m_id = tub.banned_m_id
+                AND tub.ban_m_id = #{mId}
+                AND tub.use_yn = 'y'
+            LEFT JOIN tb_review_report trr ON tr.review_seq = trr.review_seq
+                AND trr.report_m_id = #{mId}
+                AND trr.del_yn = 'n'
+            </if>
+        WHERE 1=1
+            AND tcrr.review_seq IS NULL
+            <if test='lastReviewSeq > 0'>
+                AND tr.review_seq <![CDATA[ < ]]> #{lastReviewSeq}
+            </if>
+            <choose>
+                <when test='"ALL".equals(filterChipType)'>
+                    AND (tr.prod_no = 0 OR tvbpi.prod_no IS NOT NULL)
+                </when>
+                <otherwise>
+                    AND tvbpi.prod_no IS NOT NULL
+                </otherwise>
+            </choose>
+            AND tr.del_yn = 'n'
+            AND tr.exposure_yn = 'y'
+            AND tr.blind_yn = 'n'
+            AND tvmrir.restriction_seq IS NULL
+            AND tvmria.restriction_seq IS NULL
+            <if test='mId > 0'>
+                AND tub.ban_seq IS NULL
+                AND trr.report_seq IS NULL
+            </if>
+            <if test='photoReviewOnly'>
+                AND (tr.attach_count > 0 OR tr.attach_vod_count > 0)
+            </if>
+        ORDER BY review_seq DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectChannelTopicReviewList" parameterType="com.wemakeprice.review.api.review.v4.dto.TopicReviewParam" resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectChannelTopicReviewList */
+        SELECT tr.review_seq,
+               tr.prod_no,
+               tr.order_opt_no,
+               tr.prod_nm,
+               tr.opt_title,
+               COALESCE(tvbpi.dcate_cd, 0) as dcate_cd,
+               tr.review_m_id,
+               tr.order_satisfaction,
+               tr.content,
+               tr.review_content,
+               tr.helpful_count,
+               tr.reply_count,
+               tr.reg_date,
+               tu.nickname,
+               tu.profile_image_uri,
+               tvbmi.user_status,
+               false as blind_yn,
+               false as is_adult,
+               true as is_expose_review
+        FROM tb_topic_review ttr
+            INNER JOIN tb_topic tt ON ttr.topic_seq = tt.topic_seq
+            INNER JOIN tb_review tr ON ttr.review_seq = tr.review_seq
+                AND tr.del_yn = 'n'
+                AND tr.exposure_yn = 'y'
+                AND tr.blind_yn = 'n'
+            LEFT JOIN tb_view_basic_prod_info tvbpi ON tr.prod_no = tvbpi.prod_no
+                AND tvbpi.adult_limit_yn = 'n'
+                AND COALESCE(tvbpi.review_disp, 'N') != 'P'
+            INNER JOIN tb_user tu ON tr.review_m_id = tu.m_id
+            INNER JOIN tb_view_basic_member_info tvbmi on tr.review_m_id = tvbmi.m_id
+            LEFT JOIN tb_view_mng_restriction_info tvmrir ON tvmrir.cate_cd = tvbpi.dcate_cd
+                AND tvmrir.restriction_division = 'REVIEW'
+                AND tvmrir.restriction_kind = 'DCATE_CD'
+                AND tvmrir.use_yn = 'p'
+            LEFT JOIN tb_view_mng_restriction_info tvmria ON tvbpi.dcate_cd = tvmria.cate_cd
+                AND tvmria.restriction_division = 'ADULT'
+                AND tvmria.restriction_kind = 'DCATE_CD'
+                AND tvmria.use_yn = 'y'
+            <if test='mId > 0'>
+                LEFT JOIN tb_user_ban tub ON tr.review_m_id = tub.banned_m_id
+                    AND tub.ban_m_id = #{mId}
+                    AND tub.use_yn = 'y'
+                LEFT JOIN tb_review_report trr ON tr.review_seq = trr.review_seq
+                    AND trr.report_m_id = #{mId}
+                    AND trr.del_yn = 'n'
+            </if>
+        WHERE ttr.topic_seq = #{topicSeq}
+            AND ttr.del_yn = 'n'
+            <if test='lastReviewSeq > 0'>
+                AND ttr.review_seq <![CDATA[ < ]]> #{lastReviewSeq}
+            </if>
+            AND (tr.prod_no = 0 OR tvbpi.prod_no IS NOT NULL)
+            AND tvmrir.restriction_seq IS NULL
+            AND tvmria.restriction_seq IS NULL
+            <if test='mId > 0'>
+                AND tub.ban_seq IS NULL
+                AND trr.report_seq IS NULL
+            </if>
+            <if test='photoReviewOnly'>
+                AND (tr.attach_count > 0 OR tr.attach_vod_count > 0)
+            </if>
+        ORDER BY ttr.review_seq DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectChannelCategoryReviewList" parameterType="com.wemakeprice.review.api.review.v4.dto.CategoryReviewParam" resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectChannelCategoryReviewList */
+        SELECT tr2.review_seq,
+               tr2.prod_no,
+               tr2.order_opt_no,
+               tr2.prod_nm,
+               tr2.opt_title,
+               COALESCE(temp.dcate_cd, 0) as dcate_cd,
+               tr2.review_m_id,
+               tr2.order_satisfaction,
+               tr2.content,
+               tr2.review_content,
+               tr2.helpful_count,
+               tr2.reply_count,
+               tr2.reg_date,
+               tu.nickname,
+               tu.profile_image_uri,
+               tvbmi.user_status,
+               false as blind_yn,
+               false as is_adult,
+               true as is_expose_review
+        FROM (
+            SELECT STRAIGHT_JOIN
+                   tr.review_seq,
+                   tvbpi.dcate_cd
+            FROM tb_review tr
+            INNER JOIN tb_view_basic_prod_info tvbpi ON tvbpi.prod_no = tr.prod_no
+                AND tvbpi.adult_limit_yn = 'n'
+                AND COALESCE(tvbpi.review_disp, 'N') != 'P'
+            INNER JOIN tb_view_category_divide tvcd ON tvcd.dcate_cd = tvbpi.dcate_cd
+                AND tvcd.use_yn = 'y'
+            LEFT JOIN tb_view_mng_restriction_info tvmria ON tvmria.restriction_division = 'ADULT'
+                AND tvmria.restriction_kind = 'CATE_CD'
+                AND tvmria.cate_cd = tvbpi.dcate_cd
+                AND tvmria.use_yn = 'y'
+            LEFT JOIN tb_view_mng_restriction_info tvmrir ON tvmrir.restriction_division = 'REVIEW'
+                AND tvmrir.restriction_kind = 'DCATE_CD'
+                AND tvmrir.cate_cd = tvbpi.dcate_cd
+                AND tvmrir.use_yn = 'p'
+            LEFT JOIN tb_category_recommend_review tcrr ON tr.review_seq = tcrr.review_seq
+                AND tcrr.generation_no = #{maxGenerationNo}
+                AND tcrr.gcate_cd = #{gcateCd}
+            <if test='mId > 0'>
+                LEFT JOIN tb_user_ban tub ON tr.review_m_id = tub.banned_m_id
+                    AND tub.ban_m_id = #{mId}
+                    AND tub.use_yn = 'y'
+                LEFT JOIN tb_review_report trr ON tr.review_seq = trr.review_seq
+                    AND trr.report_m_id = #{mId}
+                    AND trr.del_yn = 'n'
+            </if>
+            WHERE 1=1
+                <if test='lastReviewSeq > 0'>
+                    AND tr.review_seq <![CDATA[ < ]]> #{lastReviewSeq}
+                </if>
+                AND tr.blind_yn = 'n'
+                AND tr.del_yn = 'n'
+                AND tr.exposure_yn = 'y'
+                <if test='photoReviewOnly'>
+                    AND (tr.attach_count > 0 OR tr.attach_vod_count > 0)
+                </if>
+                AND tvmria.restriction_seq IS NULL
+                AND tvmrir.restriction_seq IS NULL
+                <if test='mId > 0'>
+                    AND tub.ban_seq IS NULL
+                    AND trr.report_seq IS NULL
+                </if>
+                AND EXISTS (
+                    SELECT 1
+                    FROM tb_view_category_group_large tvcgl
+                    INNER JOIN tb_category tc ON tc.gcate_cd = tvcgl.gcate_cd
+                    WHERE tvcgl.lcate_cd = tvcd.lcate_cd
+                        AND tc.use_yn = 'y'
+                        AND tvcgl.use_yn = 'y'
+                        AND tvcgl.gcate_cd = #{gcateCd}
+                    LIMIT 1
+                )
+                AND tcrr.review_seq IS NULL
+            ORDER BY tr.review_seq DESC
+            LIMIT #{limit}
+        ) temp
+        INNER JOIN tb_review tr2 ON tr2.review_seq = temp.review_seq
+        INNER JOIN tb_user tu ON tr2.review_m_id = tu.m_id
+        INNER JOIN tb_view_basic_member_info tvbmi on tr2.review_m_id = tvbmi.m_id
+        ORDER BY temp.review_seq DESC
+    </select>
+
+    <select id="searchByReviewSeqV4" resultMap="reviewInfoResultMap"
+            parameterType="java.math.BigInteger">
+        /* review-api : ReviewSlaveMapperKt.searchByReviewSeqV4 */
+        SELECT tr.review_seq,
+               tr.prod_no                  as prod_no,
+               tr.order_opt_no,
+               tr.prod_nm,
+               tr.opt_title,
+               COALESCE(tvbpi.dcate_cd, 0) as dcate_cd,
+               tr.review_m_id              AS mId,
+               tr.order_satisfaction,
+               tr.review_content,
+               tr.content,
+               tr.helpful_count,
+               tr.reply_count,
+               tr.reg_date                 AS reviewDate,
+               tu.profile_image_uri        AS profileImageUri,
+               tu.nickname,
+               tvbmi.user_status,
+               tr.blind_yn                 AS blindYn,
+               COALESCE(tvbpi.adult_limit_yn, 'n') = 'y' AS is_adult,
+               !(COALESCE(tvbpi.review_disp, 'N') = 'P' OR COALESCE(tvmri.use_yn, 'n') = 'p') AS is_expose_review
+        FROM tb_review tr
+                 INNER JOIN tb_user tu ON tr.review_m_id = tu.m_id
+                 INNER JOIN tb_view_basic_member_info tvbmi ON tr.review_m_id = tvbmi.m_id
+                 LEFT JOIN tb_view_basic_prod_info tvbpi ON tr.prod_no = tvbpi.prod_no
+                 LEFT JOIN tb_view_mng_restriction_info tvmri
+                           ON tvmri.restriction_division = 'REVIEW'
+                               AND tvmri.restriction_kind = 'DCATE_CD'
+                               AND tvmri.cate_cd = tvbpi.dcate_cd
+        WHERE tr.review_seq = #{reviewSeq}
+          AND tr.del_yn = 'n'
+          AND tr.exposure_yn = 'y'
+    </select>
+
+    <select id="selectRecommendReviewList" parameterType="com.wemakeprice.review.api.review.v4.dto.ChannelReviewParam" resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectRecommendReviewList */
+        SELECT tr.review_seq,
+               COALESCE(tr.prod_no, 0) as prod_no,
+               tr.order_opt_no,
+               tr.prod_nm,
+               tr.opt_title,
+               COALESCE(tvbpi.dcate_cd, 0) as dcate_cd,
+               tr.review_m_id,
+               tr.order_satisfaction,
+               tr.content,
+               tr.review_content,
+               tr.helpful_count,
+               tr.reply_count,
+               tr.reg_date,
+               tu.nickname,
+               tu.profile_image_uri,
+               tvbmi.user_status,
+               false as blind_yn,
+               false as is_adult,
+               true as is_expose_review
+        FROM (
+            SELECT DISTINCT review_seq FROM tb_category_recommend_review
+            WHERE generation_no = #{maxGenerationNo}) tcrr
+        INNER JOIN tb_review tr on tr.review_seq = tcrr.review_seq
+        LEFT JOIN tb_view_basic_prod_info tvbpi ON tr.prod_no = tvbpi.prod_no
+        AND tvbpi.adult_limit_yn = 'n'
+        AND COALESCE(tvbpi.review_disp, 'N') != 'P'
+        INNER JOIN tb_user tu ON tr.review_m_id = tu.m_id
+        INNER JOIN tb_view_basic_member_info tvbmi on tr.review_m_id = tvbmi.m_id
+        LEFT JOIN tb_view_mng_restriction_info tvmrir ON tvmrir.cate_cd = tvbpi.dcate_cd
+        AND tvmrir.restriction_division = 'REVIEW'
+        AND tvmrir.restriction_kind = 'DCATE_CD'
+        AND tvmrir.use_yn = 'p'
+        LEFT JOIN tb_view_mng_restriction_info tvmria ON tvbpi.dcate_cd = tvmria.cate_cd
+        AND tvmria.restriction_division = 'ADULT'
+        AND tvmria.restriction_kind = 'DCATE_CD'
+        AND tvmria.use_yn = 'y'
+        <if test='mId > 0'>
+            LEFT JOIN tb_user_ban tub ON tr.review_m_id = tub.banned_m_id
+            AND tub.ban_m_id = #{mId}
+            AND tub.use_yn = 'y'
+            LEFT JOIN tb_review_report trr ON tr.review_seq = trr.review_seq
+            AND trr.report_m_id = #{mId}
+            AND trr.del_yn = 'n'
+        </if>
+        WHERE 1=1
+        <choose>
+            <when test='"ALL".equals(filterChipType)'>
+                AND (tr.prod_no = 0 OR tvbpi.prod_no IS NOT NULL)
+            </when>
+            <otherwise>
+                AND tvbpi.prod_no IS NOT NULL
+            </otherwise>
+        </choose>
+        AND tr.del_yn = 'n'
+        AND tr.exposure_yn = 'y'
+        AND tr.blind_yn = 'n'
+        AND tvmrir.restriction_seq IS NULL
+        AND tvmria.restriction_seq IS NULL
+        <if test='mId > 0'>
+            AND tub.ban_seq IS NULL
+            AND trr.report_seq IS NULL
+        </if>
+        <if test='photoReviewOnly'>
+            AND (tr.attach_count > 0 OR tr.attach_vod_count > 0)
+        </if>
+        ORDER BY RAND() DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectRecommendCategoryReviewList" parameterType="com.wemakeprice.review.api.review.v4.dto.CategoryReviewParam" resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectRecommendCategoryReviewList */
+        SELECT tr.review_seq,
+        tr.prod_no,
+        tr.order_opt_no,
+        tr.prod_nm,
+        tr.opt_title,
+        COALESCE(tvbpi.dcate_cd, 0) as dcate_cd,
+        tr.review_m_id,
+        tr.order_satisfaction,
+        tr.content,
+        tr.review_content,
+        tr.helpful_count,
+        tr.reply_count,
+        tr.reg_date,
+        tu.nickname,
+        tu.profile_image_uri,
+        tvbmi.user_status,
+        false as blind_yn,
+        false as is_adult,
+        true as is_expose_review
+        FROM (
+            SELECT review_seq
+            FROM tb_category_recommend_review
+                WHERE generation_no = #{maxGenerationNo}
+                AND gcate_cd = #{gcateCd}
+            ) tcrr
+        INNER JOIN tb_review tr on tr.review_seq = tcrr.review_seq
+        LEFT JOIN tb_view_basic_prod_info tvbpi ON tr.prod_no = tvbpi.prod_no
+        AND tvbpi.adult_limit_yn = 'n'
+        AND COALESCE(tvbpi.review_disp, 'N') != 'P'
+        INNER JOIN tb_user tu ON tr.review_m_id = tu.m_id
+        INNER JOIN tb_view_basic_member_info tvbmi on tr.review_m_id = tvbmi.m_id
+        LEFT JOIN tb_view_mng_restriction_info tvmrir ON tvmrir.cate_cd = tvbpi.dcate_cd
+        AND tvmrir.restriction_division = 'REVIEW'
+        AND tvmrir.restriction_kind = 'DCATE_CD'
+        AND tvmrir.use_yn = 'p'
+        LEFT JOIN tb_view_mng_restriction_info tvmria ON tvbpi.dcate_cd = tvmria.cate_cd
+        AND tvmria.restriction_division = 'ADULT'
+        AND tvmria.restriction_kind = 'DCATE_CD'
+        AND tvmria.use_yn = 'y'
+        <if test='mId > 0'>
+            LEFT JOIN tb_user_ban tub ON tr.review_m_id = tub.banned_m_id
+            AND tub.ban_m_id = #{mId}
+            AND tub.use_yn = 'y'
+            LEFT JOIN tb_review_report trr ON tr.review_seq = trr.review_seq
+            AND trr.report_m_id = #{mId}
+            AND trr.del_yn = 'n'
+        </if>
+        WHERE 1=1
+        AND tr.del_yn = 'n'
+        AND tr.exposure_yn = 'y'
+        AND tr.blind_yn = 'n'
+        AND tvmrir.restriction_seq IS NULL
+        AND tvmria.restriction_seq IS NULL
+        <if test='mId > 0'>
+            AND tub.ban_seq IS NULL
+            AND trr.report_seq IS NULL
+        </if>
+        <if test='photoReviewOnly'>
+            AND (tr.attach_count > 0 OR tr.attach_vod_count > 0)
+        </if>
+        ORDER BY RAND() DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectReviewDetail" parameterType="Long" resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectReviewDetail */
+        SELECT tr.review_seq,
+               COALESCE(tr.prod_no, 0) as prod_no,
+               tr.order_opt_no,
+               tr.prod_nm,
+               tr.opt_title,
+               COALESCE(tvbpi.dcate_cd, 0) as dcate_cd,
+               tr.review_m_id,
+               tr.order_satisfaction,
+               tr.content,
+               tr.review_content,
+               tr.helpful_count,
+               tr.reply_count,
+               tr.reg_date,
+               tu.nickname,
+               tu.profile_image_uri,
+               tvbmi.user_status,
+               tr.blind_yn,
+               (COALESCE(tvbpi.adult_limit_yn, 'n') = 'y' OR COALESCE(tvmrir.use_yn, 'n') = 'y') as is_adult,
+               !(COALESCE(tvbpi.review_disp, 'N') = 'P' OR COALESCE(tvmrir.use_yn, 'n') = 'p') as is_expose_review
+        FROM tb_review tr
+            LEFT JOIN tb_view_basic_prod_info tvbpi ON tr.prod_no = tvbpi.prod_no
+            INNER JOIN tb_user tu ON tr.review_m_id = tu.m_id
+            INNER JOIN tb_view_basic_member_info tvbmi on tr.review_m_id = tvbmi.m_id
+            LEFT JOIN tb_view_mng_restriction_info tvmrir ON tvmrir.cate_cd = tvbpi.dcate_cd
+                AND tvmrir.restriction_division = 'REVIEW'
+                AND tvmrir.restriction_kind = 'DCATE_CD'
+            LEFT JOIN tb_view_mng_restriction_info tvmria ON tvbpi.dcate_cd = tvmria.cate_cd
+                AND tvmria.restriction_division = 'ADULT'
+                AND tvmria.restriction_kind = 'DCATE_CD'
+                AND tvmria.use_yn = 'y'
+        WHERE tr.review_seq = #{reviewSeq}
+            AND (tr.prod_no = 0 OR tvbpi.prod_no IS NOT NULL)
+            AND tr.del_yn = 'n'
+            AND tr.exposure_yn = 'y'
+            AND (tr.blind_yn = 'n' OR tr.review_m_id = #{mId})
+            AND tvmria.restriction_seq IS NULL
+    </select>
+
+    <resultMap type="com.wemakeprice.review.api.topic.v4.dto.FilterChip" id="filterChipMap">
+        <result column="cd" property="cd"/>
+        <result column="nm" property="nm"/>
+        <result column="priority" property="priority"/>
+        <result column="type" property="type"/>
+    </resultMap>
+
+    <select id="selectTopicsByChannelReviews" parameterType="Long" resultMap="filterChipMap">
+        /* review-api : ReviewSlaveMapperKt.selectTopicsByChannelReviews */
+        SELECT tt.topic_seq AS cd,
+               tt.topic_name AS nm,
+               tt.priority,
+               'TOPIC' AS type,
+               1 AS typeOrder
+        FROM tb_topic tt
+        WHERE tt.use_yn = 'y'
+            AND tt.disp_start_dt <![CDATA[ < ]]> now()
+            AND tt.disp_end_dt <![CDATA[ > ]]> now()
+            AND EXISTS (
+                SELECT 1
+                FROM tb_topic_review ttr
+                INNER JOIN tb_review tr ON ttr.review_seq = tr.review_seq
+                    AND tr.del_yn = 'n'
+                    AND tr.exposure_yn = 'y'
+                    AND tr.blind_yn = 'n'
+                LEFT JOIN tb_view_basic_prod_info tvbpi ON tr.prod_no = tvbpi.prod_no
+                    AND tvbpi.adult_limit_yn = 'n'
+                    AND COALESCE(tvbpi.review_disp, 'N') != 'P'
+                INNER JOIN tb_user tu ON tr.review_m_id = tu.m_id
+                INNER JOIN tb_view_basic_member_info tvbmi on tr.review_m_id = tvbmi.m_id
+                LEFT JOIN tb_view_mng_restriction_info tvmrir ON tvmrir.cate_cd = tvbpi.dcate_cd
+                    AND tvmrir.restriction_division = 'REVIEW'
+                    AND tvmrir.restriction_kind = 'DCATE_CD'
+                    AND tvmrir.use_yn = 'p'
+                LEFT JOIN tb_view_mng_restriction_info tvmria ON tvbpi.dcate_cd = tvmria.cate_cd
+                    AND tvmria.restriction_division = 'ADULT'
+                    AND tvmria.restriction_kind = 'DCATE_CD'
+                    AND tvmria.use_yn = 'y'
+                <if test='mId > 0'>
+                    LEFT JOIN tb_user_ban tub ON tr.review_m_id = tub.banned_m_id
+                        AND tub.ban_m_id = #{mId}
+                        AND tub.use_yn = 'y'
+                    LEFT JOIN tb_review_report trr ON tr.review_seq = trr.review_seq
+                        AND trr.report_m_id = #{mId}
+                        AND trr.del_yn = 'n'
+                </if>
+                WHERE ttr.topic_seq = tt.topic_seq
+                    AND ttr.del_yn = 'n'
+                    AND (tr.prod_no = 0 OR tvbpi.prod_no IS NOT NULL)
+                    AND tvmrir.restriction_seq IS NULL
+                    AND tvmria.restriction_seq IS NULL
+                <if test='mId > 0'>
+                    AND tub.ban_seq IS NULL
+                    AND trr.report_seq IS NULL
+                </if>
+                )
+        ORDER BY tt.priority
+    </select>
+
+    <select id="selectTopicsByUserReviews" parameterType="com.wemakeprice.review.api.topic.v4.dto.UserFilterChipParam" resultMap="filterChipMap">
+        /* review-api : ReviewSlaveMapperKt.selectTopicsByUserReviews */
+        SELECT *
+        FROM (
+            SELECT tt.topic_seq  AS cd,
+                   tt.topic_name AS nm,
+                   tt.priority,
+                   'TOPIC'       AS type,
+                   1             AS typeOrder
+            FROM   tb_topic tt
+            WHERE  EXISTS (SELECT 1
+                           FROM   tb_topic_review ttr
+                                  INNER JOIN tb_review tr
+                                          ON tr.review_seq = ttr.review_seq
+                                  LEFT JOIN tb_view_basic_prod_info tvbpi
+                                         ON tr.prod_no = tvbpi.prod_no
+            <if test='true != isMine'>
+                                  LEFT JOIN tb_view_mng_restriction_info tvmri
+                                         ON tvbpi.dcate_cd = tvmri.cate_cd
+                                            AND tvmri.restriction_division = 'ADULT'
+                                            AND tvmri.restriction_kind = 'DCATE_CD'
+                                            AND tvmri.use_yn = 'y'
+            </if>
+                           WHERE  ttr.topic_seq = tt.topic_seq
+                                  AND tr.review_m_id = #{mId}
+                                  AND tr.del_yn = 'n'
+                                  AND tr.exposure_yn = 'y'
+                                  AND ttr.del_yn = 'n'
+            <if test='true != isMine'>
+                                  AND tr.blind_yn = 'n'
+                                  AND ( tvbpi.adult_limit_yn = 'n' OR tvbpi.adult_limit_yn IS NULL )
+                                  AND tvmri.restriction_seq IS NULL
+            </if>
+                           )
+            UNION ALL
+            (
+            SELECT
+                '${wmpReviewChipCd}' AS cd,
+                '${wmpReviewChipNm}' AS nm,
+                1 priority,
+                '${wmpReviewChipType}' AS type,
+                2 AS typeOrder
+            FROM tb_review tr
+                INNER JOIN tb_view_basic_prod_info tvbpi
+                    ON tr.prod_no = tvbpi.prod_no
+            <if test='true != isMine'>
+                LEFT JOIN tb_view_mng_restriction_info tvmri
+                    ON tvbpi.dcate_cd = tvmri.cate_cd
+                    AND tvmri.restriction_division = 'ADULT'
+                    AND tvmri.restriction_kind = 'DCATE_CD'
+                    AND tvmri.use_yn = 'y'
+            </if>
+            WHERE tr.review_m_id = #{mId}
+                AND tr.del_yn = 'n'
+                AND tr.exposure_yn = 'y'
+            <if test='true != isMine'>
+                AND tr.blind_yn = 'n'
+                AND tvbpi.adult_limit_yn = 'n'
+                AND tvmri.restriction_seq IS NULL
+            </if>
+            LIMIT 1
+            )
+            UNION ALL
+            SELECT tc.gcate_cd      AS cd,
+                   tc.disp_gcate_nm AS nm,
+                   tc.priority,
+                   'CATEGORY'       AS type,
+                   3                AS typeOrder
+            FROM   tb_category tc
+            WHERE  tc.use_yn = 'y'
+                   AND EXISTS (SELECT 1
+                               FROM   tb_review tr
+                                      INNER JOIN tb_view_basic_prod_info tvbpi
+                                              ON tr.prod_no = tvbpi.prod_no
+                                      INNER JOIN tb_view_category_divide tvcd
+                                              ON tvcd.dcate_cd = tvbpi.dcate_cd
+                                                 AND tvcd.use_yn = 'y'
+                                      INNER JOIN tb_view_category_group_large tvcgl
+                                              ON tvcgl.lcate_cd = tvcd.lcate_cd
+                                                 AND tvcgl.use_yn = 'y'
+            <if test='true != isMine'>
+                                      LEFT JOIN tb_view_mng_restriction_info tvmri
+                                             ON tvbpi.dcate_cd = tvmri.cate_cd
+                                                AND tvmri.restriction_division = 'ADULT'
+                                                AND tvmri.restriction_kind = 'DCATE_CD'
+                                                AND tvmri.use_yn = 'y'
+            </if>
+                               WHERE  tc.gcate_cd = tvcgl.gcate_cd
+                                      AND tr.review_m_id = #{mId}
+                                      AND tr.del_yn = 'n'
+                                      AND tr.exposure_yn = 'y'
+            <if test='true != isMine'>
+                                      AND tr.blind_yn = 'n'
+                                      AND tvbpi.adult_limit_yn = 'n'
+                                      AND tvmri.restriction_seq IS NULL
+            </if>
+                               )
+        ) data
+        ORDER BY typeOrder, priority
+    </select>
+
+    <sql id="tbReviewExposeCondition">
+        tr.blind_yn = 'n'
+        AND tr.del_yn = 'n'
+        AND tr.exposure_yn = 'y'
+    </sql>
+
+    <select id="selectAttachedReviews" parameterType="com.wemakeprice.review.api.review.v4.dto.ChannelAttachedReviewParam"
+            resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectAttachedReviews */
+        SELECT
+            tr.review_seq,
+            tr.prod_no,
+            tr.order_opt_no,
+            tr.prod_nm,
+            tr.opt_title,
+            COALESCE(tvbpi.dcate_cd, 0) AS dcate_cd,
+            tr.review_m_id,
+            tr.order_satisfaction,
+            tr.content,
+            tr.review_content,
+            tr.helpful_count,
+            tr.reply_count,
+            tr.reg_date,
+            tu.nickname,
+            tu.profile_image_uri,
+            tvbmi.user_status
+        FROM tb_review tr
+            <if test='"TOPIC".equals(filterChipType)'>
+                INNER JOIN tb_topic_review ttr ON ttr.review_seq = tr.review_seq
+                    AND ttr.topic_seq = #{filterChipCd} AND ttr.del_yn = 'n'
+                INNER JOIN tb_topic tt ON tt.topic_seq = ttr.topic_seq
+                    AND tt.use_yn = 'y'
+            </if>
+            LEFT JOIN tb_view_basic_prod_info tvbpi ON tvbpi.prod_no = tr.prod_no
+            LEFT JOIN tb_view_mng_restriction_info restrict_adult ON restrict_adult.restriction_division = 'ADULT'
+                AND restrict_adult.restriction_kind = 'DCATE_CD'
+                AND restrict_adult.cate_cd = tvbpi.dcate_cd
+                AND restrict_adult.use_yn = 'y'
+            LEFT JOIN tb_view_mng_restriction_info restrict_review ON restrict_review.restriction_division = 'REVIEW'
+                AND restrict_review.restriction_kind = 'DCATE_CD'
+                AND restrict_review.cate_cd = tvbpi.dcate_cd
+                AND restrict_review.use_yn = 'p'
+            LEFT JOIN tb_user_ban tub ON tub.banned_m_id = tr.review_m_id
+                AND tub.ban_m_id = #{loginMId}
+                AND tub.use_yn = 'y'
+            LEFT JOIN tb_review_report trr ON trr.review_seq = tr.review_seq
+                AND trr.report_m_id = #{loginMId}
+                AND trr.del_yn = 'n'
+            INNER JOIN tb_user tu ON tu.m_id = tr.review_m_id
+            INNER JOIN tb_view_basic_member_info tvbmi ON tvbmi.m_id = tr.review_m_id
+        WHERE
+            <choose>
+                <when test='"VOD".equals(attachType)'>
+                    tr.attach_vod_count > 0
+                </when>
+                <when test='"IMG".equals(attachType)'>
+                    tr.attach_count > 0
+                </when>
+                <otherwise>
+                    (tr.attach_vod_count > 0 OR tr.attach_count > 0)
+                </otherwise>
+            </choose>
+            <if test='"WMP_REVIEW".equals(filterChipType)'>
+                AND tr.order_opt_no > 0
+            </if>
+            <if test='true == isMine'>
+                AND tr.review_m_id = #{loginMId} AND tr.reg_date > #{regDateTime}
+            </if>
+            AND <include refid="tbReviewExposeCondition"></include>
+            AND (tvbpi.adult_limit_yn IS NULL OR tvbpi.adult_limit_yn != 'y')
+            AND (tvbpi.review_disp IS NULL OR tvbpi.review_disp != 'P')
+            AND restrict_adult.restriction_seq IS NULL
+            AND restrict_review.restriction_seq IS NULL
+            AND tub.ban_seq IS NULL
+            AND trr.report_seq IS NULL
+            <if test='!recommendReviews.isEmpty()'>
+                AND tr.review_seq NOT IN
+                <foreach collection="recommendReviews" item="reviewSeq" index="index" separator="," open="(" close=")">
+                    #{reviewSeq}
+                </foreach>
+            </if>
+        ORDER BY tr.review_seq DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectRecommendAttachedReviews" parameterType="com.wemakeprice.review.api.review.v4.dto.ChannelAttachedReviewParam"
+            resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectRecommendAttachedReviews */
+        SELECT
+            tr2.review_seq,
+            tr2.prod_no,
+            tr2.order_opt_no,
+            tr2.prod_nm,
+            tr2.opt_title,
+            COALESCE(tvbpi2.dcate_cd, 0) AS dcate_cd,
+            tr2.review_m_id,
+            tr2.order_satisfaction,
+            tr2.content,
+            tr2.review_content,
+            tr2.helpful_count,
+            tr2.reply_count,
+            tr2.reg_date,
+            tu.nickname,
+            tu.profile_image_uri,
+            tvbmi.user_status
+        FROM tb_review tr2
+            INNER JOIN (
+                SELECT trr2.priority,
+                       (SELECT trr.review_seq
+                       FROM tb_recommend_review trr
+                            INNER JOIN tb_review tr ON tr.review_seq = trr.review_seq
+                            <if test='"TOPIC".equals(filterChipType)'>
+                                INNER JOIN tb_topic_review ttr ON ttr.review_seq = trr.review_seq
+                                    AND ttr.topic_seq = #{filterChipCd}
+                                    AND ttr.del_yn = 'n'
+                                INNER JOIN tb_topic tt ON tt.topic_seq = ttr.topic_seq
+                                    AND tt.use_yn = 'y'
+                            </if>
+                            <if test='"WMP_REVIEW".equals(filterChipType)'>
+                                INNER JOIN tb_review tr2 ON tr2.review_seq = trr.review_seq
+                                    AND tr2.order_opt_no > 0
+                            </if>
+                            <choose>
+                                <when test='"CATEGORY".equals(filterChipType)'>
+                                    INNER JOIN tb_view_basic_prod_info tvbpi ON tvbpi.prod_no = tr.prod_no
+                                    INNER JOIN tb_view_category_divide tvcd ON tvcd.dcate_cd = tvbpi.dcate_cd
+                                        AND tvcd.use_yn = 'y'
+                                </when>
+                                <otherwise>
+                                    LEFT JOIN tb_view_basic_prod_info tvbpi ON tvbpi.prod_no = tr.prod_no
+                                </otherwise>
+                            </choose>
+                            LEFT JOIN tb_view_mng_restriction_info restrict_adult ON restrict_adult.restriction_division = 'ADULT'
+                                AND restrict_adult.restriction_kind = 'DCATE_CD'
+                                AND restrict_adult.cate_cd = tvbpi.dcate_cd
+                                AND restrict_adult.use_yn = 'y'
+                            LEFT JOIN tb_view_mng_restriction_info restrict_review ON restrict_review.restriction_division = 'REVIEW'
+                                AND restrict_review.restriction_kind = 'DCATE_CD'
+                                AND restrict_review.cate_cd = tvbpi.dcate_cd
+                                AND restrict_review.use_yn = 'p'
+                            LEFT JOIN tb_review_report report ON report.review_seq = trr.review_seq
+                                AND report.report_m_id = #{loginMId}
+                                AND report.del_yn = 'n'
+                            LEFT JOIN tb_user_ban tub ON tub.banned_m_id = tr.review_m_id
+                                AND tub.ban_m_id = #{loginMId}
+                                AND tub.use_yn = 'y'
+                       WHERE
+                             <choose>
+                                <when test='"VOD".equals(attachType)'>
+                                    tr.attach_vod_count > 0
+                                </when>
+                                <when test='"IMG".equals(attachType)'>
+                                    tr.attach_count > 0
+                                </when>
+                                <otherwise>
+                                    (tr.attach_vod_count > 0 OR tr.attach_count > 0)
+                                </otherwise>
+                            </choose>
+                            AND trr.priority = trr2.priority
+                            AND trr.disp_start_dt <![CDATA[ <= ]]> #{currentDateTime}
+                            AND trr.disp_end_dt <![CDATA[ >= ]]> #{currentDateTime}
+                            AND trr.use_yn = 'y'
+                            AND report.report_seq IS NULL
+                            AND tub.ban_seq IS NULL
+                            AND <include refid="tbReviewExposeCondition"></include>
+                            AND (tvbpi.adult_limit_yn IS NULL OR tvbpi.adult_limit_yn != 'y')
+                            AND (tvbpi.review_disp IS NULL OR tvbpi.review_disp != 'P')
+                            AND restrict_adult.restriction_seq IS NULL
+                            AND restrict_review.restriction_seq IS NULL
+                            <if test='"CATEGORY".equals(filterChipType)'>
+                                AND EXISTS (
+                                    SELECT 1
+                                    FROM tb_view_category_group_large tvcgl
+                                    INNER JOIN tb_category tc ON tc.gcate_cd = tvcgl.gcate_cd
+                                    WHERE tvcgl.lcate_cd = tvcd.lcate_cd
+                                    AND tc.use_yn = 'y'
+                                    AND tvcgl.use_yn = 'y'
+                                    AND tvcgl.gcate_cd = #{filterChipCd}
+                                    LIMIT 1)
+                            </if>
+                       ORDER BY RAND()
+                       LIMIT 1) AS review_seq
+                FROM tb_recommend_review trr2
+                WHERE trr2.disp_start_dt <![CDATA[ <= ]]> #{currentDateTime}
+                    AND trr2.disp_end_dt <![CDATA[ >= ]]> #{currentDateTime}
+                    AND trr2.use_yn = 'y'
+                GROUP BY trr2.priority
+                LIMIT #{limit}
+                ) AS recommend ON recommend.review_seq = tr2.review_seq
+            LEFT JOIN tb_view_basic_prod_info tvbpi2 ON tvbpi2.prod_no = tr2.prod_no
+            INNER JOIN tb_user tu ON tu.m_id = tr2.review_m_id
+            INNER JOIN tb_view_basic_member_info tvbmi ON tvbmi.m_id = tr2.review_m_id
+        ORDER BY recommend.priority ASC
+    </select>
+
+    <select id="selectAttachedReviewsByGcateCd" parameterType="com.wemakeprice.review.api.review.v4.dto.ChannelAttachedReviewParam"
+            resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectAttachedReviewsByGcateCd */
+        SELECT
+            tr2.review_seq,
+            tr2.prod_no,
+            tr2.order_opt_no,
+            tr2.prod_nm,
+            tr2.opt_title,
+            COALESCE(temp.dcate_cd, 0) AS dcate_cd,
+            tr2.review_m_id,
+            tr2.order_satisfaction,
+            tr2.content,
+            tr2.review_content,
+            tr2.helpful_count,
+            tr2.reply_count,
+            tr2.reg_date,
+            tu.nickname,
+            tu.profile_image_uri,
+            tvbmi.user_status
+        FROM (
+            SELECT STRAIGHT_JOIN
+                tr.review_seq,
+                tvbpi.dcate_cd
+            FROM tb_review tr
+                INNER JOIN tb_view_basic_prod_info tvbpi ON tvbpi.prod_no = tr.prod_no
+                    AND tvbpi.adult_limit_yn = 'n'
+                    AND COALESCE(tvbpi.review_disp, 'N') != 'P'
+                INNER JOIN tb_view_category_divide tvcd ON tvcd.dcate_cd = tvbpi.dcate_cd
+                    AND tvcd.use_yn = 'y'
+                LEFT JOIN tb_view_mng_restriction_info restrict_adult ON restrict_adult.restriction_division = 'ADULT'
+                    AND restrict_adult.restriction_kind = 'DCATE_CD'
+                    AND restrict_adult.cate_cd = tvbpi.dcate_cd
+                    AND restrict_adult.use_yn = 'y'
+                LEFT JOIN tb_view_mng_restriction_info restrict_review ON restrict_review.restriction_division = 'REVIEW'
+                    AND restrict_review.restriction_kind = 'DCATE_CD'
+                    AND restrict_review.cate_cd = tvbpi.dcate_cd
+                    AND restrict_review.use_yn = 'p'
+                LEFT JOIN tb_user_ban tub ON tub.banned_m_id = tr.review_m_id
+                    AND tub.ban_m_id = #{loginMId}
+                    AND tub.use_yn = 'y'
+                LEFT JOIN tb_review_report trr ON trr.review_seq = tr.review_seq
+                    AND trr.report_m_id = #{loginMId}
+                    AND trr.del_yn = 'n'
+            WHERE
+                <choose>
+                    <when test='"VOD".equals(attachType)'>
+                        tr.attach_vod_count > 0
+                    </when>
+                    <when test='"IMG".equals(attachType)'>
+                        tr.attach_vod_count = 0 AND tr.attach_count > 0
+                    </when>
+                    <otherwise>
+                        (tr.attach_vod_count > 0 OR tr.attach_count > 0)
+                    </otherwise>
+                </choose>
+                <if test='true == isMine'>
+                    AND tr.review_m_id = #{loginMId} AND tr.reg_date > #{regDateTime}
+                </if>
+                AND tr.order_opt_no > 0
+                AND <include refid="tbReviewExposeCondition"></include>
+                AND restrict_adult.restriction_seq IS NULL
+                AND restrict_review.restriction_seq IS NULL
+                AND tub.ban_seq IS NULL
+                AND trr.report_seq IS NULL
+                AND EXISTS (
+                    SELECT 1
+                    FROM tb_view_category_group_large tvcgl
+                        INNER JOIN tb_category tc ON tc.gcate_cd = tvcgl.gcate_cd
+                    WHERE tvcgl.lcate_cd = tvcd.lcate_cd
+                        AND tc.use_yn = 'y'
+                        AND tvcgl.use_yn = 'y'
+                        AND tvcgl.gcate_cd = #{filterChipCd}
+                    LIMIT 1)
+                <if test='!recommendReviews.isEmpty()'>
+                    AND tr.review_seq NOT IN
+                    <foreach collection="recommendReviews" item="reviewSeq" index="index" separator="," open="(" close=")">
+                        #{reviewSeq}
+                    </foreach>
+                </if>
+            ORDER BY tr.review_seq DESC
+            LIMIT #{limit}
+            ) temp
+            INNER JOIN tb_review tr2 ON tr2.review_seq = temp.review_seq
+            INNER JOIN tb_user tu ON tr2.review_m_id = tu.m_id
+            INNER JOIN tb_view_basic_member_info tvbmi on tr2.review_m_id = tvbmi.m_id
+        ORDER BY temp.review_seq DESC
+    </select>
+
+    <select id="selectRecentReviewsOfFollowingsByMId" parameterType="map" resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectRecentReviewsOfFollowingsByMId */
+        SELECT
+            tr2.review_seq,
+            tr2.prod_no,
+            tr2.order_opt_no,
+            tr2.prod_nm,
+            tr2.opt_title,
+            COALESCE(tvbpi.dcate_cd, 0) AS dcate_cd,
+            tr2.review_m_id,
+            tr2.order_satisfaction,
+            tr2.content,
+            tr2.review_content,
+            tr2.helpful_count,
+            tr2.reply_count,
+            tr2.reg_date,
+            tu.nickname,
+            tu.profile_image_uri,
+            tvbmi.user_status,
+            topReview.latest_read,
+            0 AS priority
+        FROM
+            (SELECT
+                tuf.m_id_follow, tuf.latest_read,
+                (SELECT tr.review_seq
+                FROM tb_review tr
+                LEFT JOIN tb_view_basic_prod_info tvbpi ON tvbpi.prod_no = tr.prod_no
+                LEFT JOIN tb_view_mng_restriction_info restrict_adult ON restrict_adult.restriction_division = 'ADULT'
+                    AND restrict_adult.restriction_kind = 'DCATE_CD'
+                    AND restrict_adult.cate_cd = tvbpi.dcate_cd
+                    AND restrict_adult.use_yn = 'y'
+                LEFT JOIN tb_view_mng_restriction_info restrict_review ON restrict_review.restriction_division = 'REVIEW'
+                    AND restrict_review.restriction_kind = 'DCATE_CD'
+                    AND restrict_review.cate_cd = tvbpi.dcate_cd
+                    AND restrict_review.use_yn = 'p'
+                LEFT JOIN tb_review_report trr ON trr.review_seq = tr.review_seq
+                    AND trr.report_m_id = #{loginMId}
+                    AND trr.del_yn = 'n'
+                WHERE 1=1
+                    <if test='null != firstReviewSeq'>
+                        AND tr.review_seq >= #{firstReviewSeq}
+                    </if>
+                    AND tr.review_m_id = tuf.m_id_follow
+                    AND (tr.attach_vod_count > 0 OR tr.attach_count > 0)
+                    AND tr.blind_yn = 'n'
+                    AND tr.del_yn = 'n'
+                    AND tr.exposure_yn = 'y'
+                    AND (tvbpi.adult_limit_yn IS NULL OR tvbpi.adult_limit_yn != 'y')
+                    AND (tvbpi.review_disp IS NULL OR tvbpi.review_disp != 'P')
+                    AND restrict_adult.restriction_seq IS NULL
+                    AND restrict_review.restriction_seq IS NULL
+                    AND trr.report_seq IS NULL
+                ORDER BY tr.review_seq DESC
+                LIMIT 1
+                ) AS review_seq
+            FROM tb_user_follow tuf
+                LEFT JOIN tb_user_ban tub ON tuf.m_id_follow = tub.banned_m_id
+                    AND tuf.m_id = tub.ban_m_id
+                    AND tub.use_yn = 'y'
+            WHERE tuf.m_id = #{loginMId}
+                AND tub.ban_seq IS NULL
+            ) AS topReview
+            INNER JOIN tb_review tr2 ON tr2.review_seq = topReview.review_seq
+            LEFT JOIN tb_view_basic_prod_info tvbpi ON tvbpi.prod_no = tr2.prod_no
+            INNER JOIN tb_user tu ON tu.m_id = tr2.review_m_id
+            INNER JOIN tb_view_basic_member_info tvbmi ON tvbmi.m_id = tr2.review_m_id
+        ORDER BY topReview.latest_read, tr2.review_seq DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectRecentReviewsOfRecommendUser" parameterType="map" resultMap="reviewInfoResultMap">
+        /* review-api : ReviewSlaveMapperKt.selectRecentReviewsOfRecommendUser */
+        SELECT
+            tr2.review_seq,
+            tr2.prod_no,
+            tr2.order_opt_no,
+            tr2.prod_nm,
+            tr2.opt_title,
+            COALESCE(tvbpi.dcate_cd, 0) AS dcate_cd,
+            tr2.review_m_id,
+            tr2.order_satisfaction,
+            tr2.content,
+            tr2.review_content,
+            tr2.helpful_count,
+            tr2.reply_count,
+            tr2.reg_date,
+            tu.nickname,
+            tu.profile_image_uri,
+            tvbmi.user_status,
+            false AS latest_read,
+            topReview.priority
+        FROM
+            (SELECT
+                 tr.review_m_id, max(tr.review_seq) AS review_seq, recommend.priority
+             FROM tb_review tr
+                INNER JOIN (SELECT tru.m_id, tru.priority
+                            FROM tb_recommend_user tru
+                            INNER JOIN tb_user tu ON tu.m_id = tru.m_id
+                            LEFT JOIN tb_user_ban tub ON tru.m_id = tub.banned_m_id
+                                AND tub.ban_m_id = #{loginMId}
+                                AND tub.use_yn = 'y'
+                            WHERE tru.use_yn = 'y'
+                                AND tru.disp_start_dt <![CDATA[ <= ]]> #{currentDateTime}
+                                AND #{currentDateTime} <![CDATA[ <= ]]> tru.disp_end_dt
+                                <if test='exceptUsers != null and !exceptUsers.isEmpty()'>
+                                    AND tru.m_id NOT IN
+                                    <foreach collection="exceptUsers" item="exceptMId" index="index" separator="," open="(" close=")">
+                                        #{exceptMId}
+                                    </foreach>
+                                </if>
+                                AND tub.ban_seq IS NULL
+                    ) AS recommend ON recommend.m_id = tr.review_m_id
+                LEFT JOIN tb_view_basic_prod_info tvbpi ON tvbpi.prod_no = tr.prod_no
+                LEFT JOIN tb_view_mng_restriction_info restrict_adult ON restrict_adult.restriction_division = 'ADULT'
+                    AND restrict_adult.restriction_kind = 'DCATE_CD'
+                    AND restrict_adult.cate_cd = tvbpi.dcate_cd
+                    AND restrict_adult.use_yn = 'y'
+                LEFT JOIN tb_view_mng_restriction_info restrict_review ON restrict_review.restriction_division = 'REVIEW'
+                    AND restrict_review.restriction_kind = 'DCATE_CD'
+                    AND restrict_review.cate_cd = tvbpi.dcate_cd
+                    AND restrict_review.use_yn = 'p'
+                LEFT JOIN tb_review_report trr ON tr.review_seq = trr.review_seq
+                    AND trr.report_m_id = #{loginMId}
+                    AND trr.del_yn = 'n'
+             WHERE
+                 (tr.attach_vod_count > 0 OR tr.attach_count > 0)
+               AND tr.blind_yn = 'n'
+               AND tr.del_yn = 'n'
+               AND tr.exposure_yn = 'y'
+               AND (tvbpi.adult_limit_yn IS NULL OR tvbpi.adult_limit_yn != 'y')
+               AND (tvbpi.review_disp IS NULL OR tvbpi.review_disp != 'P')
+               AND restrict_adult.restriction_seq IS NULL
+               AND restrict_review.restriction_seq IS NULL
+               AND trr.report_seq IS NULL
+             GROUP BY tr.review_m_id
+            ) AS topReview
+                INNER JOIN tb_review tr2 ON tr2.review_seq = topReview.review_seq
+                LEFT JOIN tb_view_basic_prod_info tvbpi ON tvbpi.prod_no = tr2.prod_no
+                INNER JOIN tb_user tu ON tu.m_id = tr2.review_m_id
+                INNER JOIN tb_view_basic_member_info tvbmi ON tvbmi.m_id = tr2.review_m_id
+        ORDER BY topReview.priority
+    </select>
+</mapper>

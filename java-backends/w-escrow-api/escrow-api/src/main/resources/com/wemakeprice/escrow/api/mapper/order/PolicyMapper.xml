@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.PolicyMapper">
+
+    <!--
+        우선순위가 높은 결제정책 1개 조회
+    -->
+    <select id="selectPaymentPolicyApply" parameterType="com.wemakeprice.escrow.common.dto.admin.PaymentPolicyMethodResponse" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentPolicyApplyMethod">
+        SELECT /** ID:songyjun_1700_PolicyMapper_selectPaymentPolicyApply 우선순위가 높은 결제정책 1개 조회 */
+
+        pp.ppolicy_no,
+        pp.ppolicy_type,
+        pp.ppolicy_nm,
+        pp.apply_scope,
+        pp.apply_start_dt,
+        pp.apply_end_dt,
+        pp.is_point,
+        pp.is_installment ,
+        pp.is_comment,
+        pp.is_free_interest,
+        pp.pg_division_type,
+        pp.priority,
+        pp.use_yn,
+        pp.reg_id,
+        pp.reg_dt,
+        pp.chg_id,
+        pp.chg_dt
+        FROM       payment_policy pp
+        INNER JOIN payment_policy_apply pa
+        ON         pp.ppolicy_no = pa.ppolicy_no
+        WHERE
+        <![CDATA[
+            pp.apply_start_dt <= now() AND pp.apply_end_dt > now()
+          ]]>
+        AND        pp.use_yn = 'Y'
+        <if test="prodNoList.size > 0">
+            AND
+            (
+                ( pa.priority = 2 AND pa.apply_cd IN
+                <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">
+                    CONCAT(#{item}, '')
+                </foreach>
+                )
+                OR ( pa.priority = 3 AND pa.apply_cd IN
+                <foreach collection="lcateList" item="item" index="index" separator="," open="(" close=")">
+                    CONCAT(#{item}, '')
+                </foreach>
+                )
+                OR ( pa.priority = 4 AND pa.apply_cd IN
+                <foreach collection="mcateList" item="item" index="index" separator="," open="(" close=")">
+                    CONCAT(#{item}, '')
+                </foreach>
+                )
+                OR ( pa.priority = 5 AND pa.apply_cd IN
+                <foreach collection="scateList" item="item" index="index" separator="," open="(" close=")">
+                    CONCAT(#{item}, '')
+                </foreach>
+                )
+                OR ( pa.priority = 6 AND pa.apply_cd IN
+                <foreach collection="dcateList" item="item" index="index" separator="," open="(" close=")">
+                    CONCAT(#{item}, '')
+                </foreach>
+                )
+                <if test='channelId != null and channelId != ""'>
+                OR ( pa.priority = 1 AND pa.apply_cd = CONCAT(#{channelId}, '')
+                )
+                </if>
+            )
+        </if>
+        GROUP  BY pp.ppolicy_no
+        ORDER  BY MIN(pp.priority), MIN(pa.priority), pp.ppolicy_no DESC LIMIT  1
+    </select>
+
+    <!--
+        상품에 해당하는 모든 결제정책 조회
+    -->
+    <select id="selectPaymentPolicyApplyList" parameterType="com.wemakeprice.escrow.common.dto.admin.PaymentPolicyMethodResponse" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentPolicyApplyMethod">
+
+        SELECT /** ID:songyjun_1701_PolicyMapper_selectPaymentPolicyApplyList 상품에 해당하는 모든 결제정책 조회 */
+
+        pp.ppolicy_no,
+        pp.ppolicy_nm,
+        pp.apply_scope,
+        pp.apply_start_dt,
+        pp.apply_end_dt,
+        pp.is_point,
+        pp.is_installment ,
+        pp.is_comment,
+        pp.pg_division_type,
+        pp.priority,
+        pp.use_yn,
+        pp.reg_id,
+        pp.reg_dt,
+        pp.chg_id,
+        pp.chg_dt
+        FROM       payment_policy pp
+        INNER JOIN payment_policy_apply pa
+        ON         pp.ppolicy_no = pa.ppolicy_no
+        WHERE
+        <![CDATA[
+            pp.apply_start_dt <= now() AND pp.apply_end_dt > now()
+          ]]>
+        AND        pp.use_yn = 'Y'
+        <if test="prodNoList.size > 0">
+            AND
+            (
+                ( pa.priority = 2 AND pa.apply_cd IN
+                <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">
+                    CONCAT(#{item}, '')
+                </foreach>
+                )
+                OR ( pa.priority = 3 AND pa.apply_cd IN
+                <foreach collection="lcateList" item="item" index="index" separator="," open="(" close=")">
+                    CONCAT(#{item}, '')
+                </foreach>
+                )
+                OR ( pa.priority = 4 AND pa.apply_cd IN
+                <foreach collection="mcateList" item="item" index="index" separator="," open="(" close=")">
+                    CONCAT(#{item}, '')
+                </foreach>
+                )
+                OR ( pa.priority = 5 AND pa.apply_cd IN
+                <foreach collection="scateList" item="item" index="index" separator="," open="(" close=")">
+                    CONCAT(#{item}, '')
+                </foreach>
+                )
+                OR ( pa.priority = 6 AND pa.apply_cd IN
+                <foreach collection="dcateList" item="item" index="index" separator="," open="(" close=")">
+                    CONCAT(#{item}, '')
+                </foreach>
+                )
+                <if test='channelId != null and channelId != ""'>
+                OR ( pa.priority = 1 AND pa.apply_cd = CONCAT(#{channelId}, '')
+                )
+                </if>
+            )
+        </if>
+        GROUP  BY pp.ppolicy_no
+        ORDER  BY MIN(pp.priority), MIN(pa.priority), pp.ppolicy_no DESC
+    </select>
+
+    <!--
+        결제정책에 따른 결제수단 조회 **/
+    -->
+    <select id="selectPaymentPolicyApplyMethodList" parameterType="com.wemakeprice.escrow.common.dto.admin.PaymentPolicyApplyMethod" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        SELECT /** ID:songyjun_1702_PolicyMapper_selectPaymentPolicyApplyMethodList 결제정책에 따른 결제수단 조회 */
+               pm.method_cd,
+               pm.method_nm,
+               pm.parent_method_cd,
+               pm.use_yn,
+               pm.img_url,
+               pm.img_url_mobile,
+               pm.priority,
+               mc1.mc_nm as parent_method_name,
+               pm.parent_display,
+               pm.event_message,
+               pm.card_img_url_mobile
+        FROM       payment_policy_method pp
+          INNER JOIN payment_method pm  ON  pp.method_cd = pm.method_cd
+          LEFT JOIN wmp_public.mng_code AS mc1 ON mc1.gmc_cd = 'parent_method_cd' AND mc1.use_yn ='Y' AND mc1.mc_cd = pm.parent_method_cd
+          WHERE      pp.ppolicy_no = #{ppolicyNo}
+        AND        pm.use_yn = 'Y'
+        AND pm.platform in('ALL', #{platform} )
+        <if test='osType == "IOS"'>
+            AND pm.method_cd != 'WSPY'
+        </if>
+        <if test='existsWonder == "Y"'>
+            AND pm.method_cd != 'WDPY' AND pm.method_cd != 'WKAO' AND pm.method_cd != 'NPAY'
+        </if>
+        <if test='existsIos == "Y"'>
+            AND pm.parent_method_cd != 'PHONE'
+        </if>
+        <if test='exceptVBankYn != null and exceptVBankYn == "Y"'>
+            AND pm.parent_method_cd != 'VBANK'
+        </if>
+        ORDER BY   pm.priority
+    </select>
+
+    <!--
+        기본 결제수단 조회
+    -->
+    <select id="selectPaymentMethod" parameterType="com.wemakeprice.escrow.common.dto.admin.PaymentPolicyMethodResponse" resultType="com.wemakeprice.escrow.common.dto.admin.PaymentMethod">
+        SELECT /** ID:songyjun_1703_PolicyMapper_selectPaymentMethod 기본 결제수단 조회 */
+                pm.method_cd,
+                pm.method_nm,
+                pm.parent_method_cd,
+                pm.use_yn,
+                pm.img_url,
+                pm.img_url_mobile,
+                pm.priority,
+                mc1.mc_nm as parent_method_name,
+                pm.parent_display,
+                pm.event_message,
+                pm.card_img_url_mobile
+        FROM   payment_method pm
+          LEFT JOIN wmp_public.mng_code AS mc1 ON mc1.gmc_cd = 'parent_method_cd' AND mc1.use_yn ='Y' AND mc1.mc_cd = pm.parent_method_cd
+          WHERE
+            pm.use_yn='Y'
+            AND pm.platform in('ALL', #{platform} )
+            <if test='osType == "IOS"'>
+                AND pm.method_cd != 'WSPY'
+            </if>
+            <if test='existsWonder == "Y"'>
+                AND pm.method_cd != 'WDPY' AND pm.method_cd != 'WKAO' AND pm.method_cd != 'NPAY'
+            </if>
+            <if test='existsIos == "Y"'>
+                AND pm.parent_method_cd != 'PHONE'
+            </if>
+            <if test='exceptVBankYn != null and exceptVBankYn == "Y"'>
+                AND pm.parent_method_cd != 'VBANK'
+            </if>
+        order by pm.parent_method_cd ASC, pm.priority ASC, pm.chg_dt DESC
+    </select>
+
+    <!--
+        결제정책 번호에 따른 배분율 조회
+        우선 순위는 method_cd가 존재하는 정책이 우선임
+
+    -->
+    <select id="selectPaymentPgDivisionPolicy" parameterType="com.wemakeprice.escrow.common.dto.admin.PaymentPolicyMethodResponse" resultType="com.wemakeprice.escrow.common.dto.admin.MngPgDivision">
+        SELECT /** ID:songyjun_1704_PolicyMapper_selectPaymentPgDivisionPolicy 결제정책 번호에 따른 배분율 조회 */
+
+          div_nm, priority, mng_type, lgu_rate, lgu_mid, inicis_rate, inicis_mid, kcp_rate, kcp_mid, kicc_rate, kicc_mid, wonder_rate, wonder_mid, ppolicy_no
+        FROM
+        (
+            (SELECT
+              div_nm, priority, mng_type, lgu_rate, lgu_mid, inicis_rate, inicis_mid, kcp_rate, kcp_mid, kicc_rate, kicc_mid, wonder_rate, wonder_mid, ppolicy_no
+            FROM
+              mng_pg_division
+            WHERE
+                platform IN ('ALL',#{platform}) AND parent_method_cd = #{parentMethodCd}  AND (method_cd in(#{parentMethodCd} , #{methodCd}  ))
+                <![CDATA[
+                  AND apply_start_dt <= NOW()
+                  AND apply_end_dt > NOW()
+                ]]>
+                  AND use_yn = 'Y'
+                  AND (
+                        ppolicy_no = 0
+                        <if test="ppolicyNo != null ">
+                            OR  (ppolicy_no in
+                            <foreach collection="ppolicyNo" item="item" index="index" separator="," open="(" close=")">
+                                #{item}
+                            </foreach>
+                            )
+                        </if>
+                      )
+            ORDER BY priority
+            LIMIT 1
+            )
+        UNION ALL
+            (SELECT
+              div_nm, priority, mng_type, lgu_rate, lgu_mid, inicis_rate, inicis_mid, kcp_rate, kcp_mid, kicc_rate, kicc_mid, wonder_rate, wonder_mid, ppolicy_no
+            FROM
+              mng_pg_division
+            WHERE
+                platform IN ('ALL',#{platform}) AND parent_method_cd = #{parentMethodCd} AND (method_cd = #{parentMethodCd})
+                <![CDATA[
+                  AND apply_start_dt <= NOW()
+                  AND apply_end_dt > NOW()
+                ]]>
+                  AND use_yn = 'Y'
+                  AND (
+                          ppolicy_no = 0
+                        <if test="ppolicyNo != null ">
+                            OR  (ppolicy_no in
+                            <foreach collection="ppolicyNo" item="item" index="index" separator="," open="(" close=")">
+                                #{item}
+                            </foreach>
+                            )
+                        </if>
+                    )
+            ORDER BY priority
+            LIMIT 1
+            )
+        ) A
+        LIMIT 1
+
+    </select>
+
+
+
+    <!--
+        기본 결제수단 조회
+    -->
+    <select id="selectExistsIosVer" parameterType="java.lang.String" resultType="int">
+        SELECT /** ID:songyjun_1705_PolicyMapper_selectExistsIosVer IOS심사버전 여부를 확인한다 */
+        count(*)                        AS cnt
+        FROM
+            order_set_manage osm
+		WHERE set_cd ='EXISTS_IOS_VER' and set_val = #{appOsVersion} and use_yn = "Y"
+    </select>
+
+
+    <!--
+     위메프페이의 사용중인 상점 아이디를 조회
+ -->
+    <select id="selectWonderMid" parameterType="com.wemakeprice.order.api.v1.ordersheet.payment.wpay.WonderMidCondition" resultType="java.lang.String">
+        SELECT wpdv.wonder_mid  /** ID:naru_PolicyMapper_selectWonderMid  위메프페이의 사용중인 상점 아이디를 조회 */
+        FROM payment_policy policy
+        LEFT JOIN payment_policy_apply apply ON policy.ppolicy_no = apply.ppolicy_no
+        LEFT JOIN mng_pg_division pgdv ON policy.ppolicy_no = pgdv.ppolicy_no AND pgdv.use_yn = 'Y' AND pgdv.parent_method_cd = 'EASY'
+        LEFT JOIN mng_pg_division wpdv ON policy.ppolicy_no = wpdv.ppolicy_no AND wpdv.use_yn = 'Y' AND wpdv.method_cd = 'WDPY'
+        WHERE
+        <![CDATA[
+           policy.apply_start_dt <= now() AND policy.apply_end_dt > now()
+         ]]>
+        AND policy.use_yn = 'Y'
+        AND wpdv.wonder_mid IS NOT NULL
+        AND wpdv.platform in('ALL', #{platform} )
+        <if test="prodNoList.size > 0">
+            AND
+            (
+            ( apply.priority = 2 AND apply.apply_cd IN
+            <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">
+                CONCAT(#{item}, '')
+            </foreach>
+            )
+            OR ( apply.priority = 3 AND apply.apply_cd IN
+            <foreach collection="lcateList" item="item" index="index" separator="," open="(" close=")">
+                CONCAT(#{item}, '')
+            </foreach>
+            )
+            OR ( apply.priority = 4 AND apply.apply_cd IN
+            <foreach collection="mcateList" item="item" index="index" separator="," open="(" close=")">
+                CONCAT(#{item}, '')
+            </foreach>
+            )
+            OR ( apply.priority = 5 AND apply.apply_cd IN
+            <foreach collection="scateList" item="item" index="index" separator="," open="(" close=")">
+                CONCAT(#{item}, '')
+            </foreach>
+            )
+            OR ( apply.priority = 6 AND apply.apply_cd IN
+            <foreach collection="dcateList" item="item" index="index" separator="," open="(" close=")">
+                CONCAT(#{item}, '')
+            </foreach>
+            )
+            <if test='channelId != null and channelId != ""'>
+                OR ( apply.priority = 1 AND apply.apply_cd = CONCAT(#{channelId}, '')
+                )
+            </if>
+            )
+        </if>
+        GROUP  BY policy.ppolicy_no
+        ORDER  BY MIN(policy.priority), MIN(apply.priority), policy.ppolicy_no DESC
+        LIMIT 1
+    </select>
+
+</mapper>

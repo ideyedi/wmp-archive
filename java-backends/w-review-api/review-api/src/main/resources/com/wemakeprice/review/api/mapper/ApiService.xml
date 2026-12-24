@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.api.service.ApiService">
+
+    <select id="getWordBanList" resultType="stopWordModel">
+        select
+                keyword
+            from
+                tb_ban_word where flag = 99
+    </select>
+
+    <select id="getOptionList" parameterType="optionListParam" resultType="optionData">
+        SELECT
+            oi.order_no AS order_no,
+            oi.prod_no AS prod_no,
+            dio.opt_no AS opt_no,
+            dio.opt_title AS opt_title,
+            (
+                SELECT
+                    didk.main_name
+                FROM
+                    prod_info_detail_ko didk
+                WHERE
+                    didk.prod_no = oi.prod_no
+            ) AS main_name,
+            (
+                SELECT
+                    di.prod_group_id
+                FROM
+                    prod_info di
+                WHERE
+                    di.prod_no = oi.prod_no
+            ) AS prod_group_id,
+            oi.total_amount
+        FROM
+            order_info oi
+            INNER JOIN order_info_detail oid ON oi.order_no = oid.order_no
+            LEFT JOIN prod_info_option dio ON oid.opt_no = dio.opt_no
+        WhERE
+            oi.order_no = #{orderNo}
+            <if test="optNoList != null and optNoList.size() > 0">
+                AND dio.opt_no NOT IN
+                <foreach collection="optNoList" item="item" index="index" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+        ORDER BY
+            dio.opt_no
+        <if test="page != 0">
+            LIMIT #{offset}, #{limit}
+        </if>
+    </select>
+
+    <select id="getOptionListCount" parameterType="optionListParam" resultType="Integer">
+        SELECT
+            count(oi.order_no) as totalCount
+        FROM
+            order_info oi
+            INNER JOIN order_info_detail oid ON oi.order_no = oid.order_no
+            LEFT JOIN prod_info_option dio ON oid.opt_no = dio.opt_no
+        WhERE
+            oi.order_no = #{orderNo}
+            <if test="optNoList != null and optNoList.size() > 0">
+                AND dio.opt_no NOT IN
+                <foreach collection="optNoList" item="item" index="index" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+    </select>
+
+    <select id="getProdInfoList" parameterType="prodInfoListParam" resultType="prodInfoData">
+        SELECT
+            di.prod_no as prodNo,
+            di.event_flag as eventFlag,
+            didk.img_logo as imgLogo,
+            di.prod_group_id as prodGroupId
+        FROM
+            prod_info di
+        LEFT JOIN prod_info_detail_ko didk
+            on di.prod_no = didk.prod_no
+        WHERE
+            1 = 1
+            <if test="prodNoList != null and prodNoList.size() > 0">
+                and di.prod_no IN
+                <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </if>
+        <if test="prodNoList == null or prodNoList.size() == 0">
+            limit 1
+        </if>
+    </select>
+
+    <select id="getOptionData" parameterType="optionListParam" resultType="optionData">
+        SELECT
+            oi.order_no AS order_no,
+            oi.prod_nm AS main_name,
+            oi.m_id AS m_id,
+            di.prod_group_id,
+            mi.m_id as company_m_id,
+            dio.prod_no AS prod_no,
+            dio.opt_no AS opt_no,
+            dio.opt_title AS opt_title,
+            di.company_id,
+            ci.company_name
+        FROM
+            order_info oi
+                INNER JOIN
+            order_info_detail oid ON oid.order_no = oi.order_no
+                AND oid.opt_no = #{optNo}
+                INNER JOIN
+            prod_info_option dio ON dio.opt_no = oid.opt_no
+                left join
+            prod_info di on di.prod_no = dio.prod_no
+                left join
+            company_info ci on ci.company_id = di.company_id
+                left join
+            member_info mi on mi.user_id = ci.company_id
+        WhERE
+            oid.order_no = #{orderNo}
+    </select>
+
+    <select id="selectAllOrderNoListForWritable" parameterType="writableReviewParam" resultType="OnlyOrderNo">
+        SELECT DISTINCT oi.order_no AS order_no
+          FROM order_info AS oi
+            INNER JOIN prod_info AS di ON oi.prod_no = di.prod_no
+            INNER JOIN member_info AS mi ON mi.user_id = di.company_id
+            INNER JOIN order_ship_invoice_info AS osii ON osii.order_no = oi.order_no
+              AND osii.ship_status = 2
+              <![CDATA[
+              AND osii.ship_time > UNIX_TIMESTAMP(DATE_ADD(NOW(), INTERVAL - #{reviewWritableCountPeriod} DAY))
+              ]]>
+        WHERE oi.m_id = #{mId} AND mi.m_id != #{mId}
+          AND oi.order_status IN (1 , 3, 15, 16, 26)
+          AND oi.qty > 0
+          AND oi.ship_status = 2
+          AND oi.goods_yn = 1
+        UNION ALL
+        SELECT DISTINCT oi.order_no AS order_no
+          FROM order_info AS oi
+            INNER JOIN prod_info AS di ON oi.prod_no = di.prod_no
+            INNER JOIN member_info AS mi ON di.company_id = mi.user_id
+            INNER JOIN coupon_info AS ci ON ci.order_no = oi.order_no
+              <![CDATA[
+              AND ci.used_time > UNIX_TIMESTAMP(DATE_ADD(NOW(), INTERVAL - #{reviewWritableCountPeriod} DAY))
+              ]]>
+              AND ci.coupon_status = 1
+        WHERE oi.m_id = #{mId} AND mi.m_id != #{mId}
+          AND oi.order_status = 3
+          AND oi.qty > 0
+          AND oi.goods_yn = 0
+    </select>
+
+    <select id="selectOrderInfoByOrderNo" parameterType="Long" resultType="orderInfo">
+        Select
+            order_no,
+            total_amount,
+            payment_id
+        From
+            order_info
+        where
+            order_no = #{orderNo}
+    </select>
+
+    <select id="selectProdImageInfo" parameterType="Long" resultType="prodInfoDto">
+        SELECT
+            info.prod_no,
+            info_ko.img_prod_list1,
+            info_ko.img_prod_list2,
+            info_ko.img_app_onecut,
+            info.event_flag,
+            info_images.full_path as onecut
+        FROM
+            prod_info AS info
+        JOIN
+            prod_info_detail_ko AS info_ko ON info.prod_no = info_ko.prod_no
+        LEFT JOIN
+            prod_info_images info_images ON info_images.prod_no = info.prod_no AND info_images.display_type = 'onecut' AND info_images.display_no = 1
+        WHERE
+            <![CDATA[
+                info.prod_no = #{prodNo}
+                AND info.sale_start_time != 0
+                AND info.sale_start_time < UNIX_TIMESTAMP(NOW())
+            ]]>
+    </select>
+
+
+</mapper>

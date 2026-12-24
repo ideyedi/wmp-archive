@@ -1,0 +1,16 @@
+git_url: https://internal.example.com/scm/pcs/pcs-flume.git
+build:
+build_tool_Version: none
+testresultDependency: false
+tagging: none
+sonar:
+webhook: false
+
+lockname: PROFILE-pcs
+max_deploy: true
+salt_func:
+    - state.apply
+    - state.apply
+salt_args:
+    - "rsync.deploy 'pillar={ project: BATCH_PROJECT, profile: BATCH_PROFILE, app_path: /opt/wmp-pcs/flume/wpcsConf, sub_dir: . }'"
+    - "cmd.run '/opt/wmp-pcs/flume/bin/flume-ng agent -c opt/wmp-pcs/flume/conf -f opt/wmp-pcs/flume/wpcsConf/flume-wpcs.conf -name pcsAgent -Dflume.root.logger=INFO,console'"

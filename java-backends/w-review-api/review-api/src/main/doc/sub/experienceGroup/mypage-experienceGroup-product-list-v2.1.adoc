@@ -1,0 +1,30 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 마이페이지내 위메프 체험단 상품리스트 API(v2.1)
+마이페이지 > 위메프 체험단 > 상품리스트에 사용되는 API
+
+==== 요청
+
+include::{snippets}/mypage-experienceGroup-product-list-v2.1/curl-request.adoc[]
+
+include::{snippets}/mypage-experienceGroup-product-list-v2.1/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/mypage-experienceGroup-product-list-v2.1/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/mypage-experienceGroup-product-list-v2.1/request-headers.adoc[]
+
+===== 쿼리
+
+include::{snippets}/mypage-experienceGroup-product-list-v2.1/request-parameters.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/mypage-experienceGroup-product-list-v2.1/response-fields.adoc[]

@@ -1,0 +1,4 @@
+[nd-ves-elk]
+v-es01a.dev.elk.nd          ansible_host=10.107.13.60
+v-es02a.dev.elk.nd          ansible_host=10.107.13.64
+v-es03a.dev.elk.nd          ansible_host=10.107.13.55

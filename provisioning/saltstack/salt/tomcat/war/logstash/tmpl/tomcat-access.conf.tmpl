@@ -1,0 +1,20 @@
+{%- set project = salt.pillar.get('project') -%}
+input {
+    file {
+        type            => tomcat_access
+        path            => ["/opt/{{ project }}/logs/access.log"]
+        sincedb_path    => "/dev/shm/.sincedb_access"
+        start_position  => end
+    }
+}
+
+output {                                                                                                                                                                        
+    if [type] == "tomcat_access" {
+        kafka {
+            bootstrap_servers   => "192.168.2.94:9092"
+            topic_id        => "logstash-%{type}"
+            batch_size      => "1048576"
+        }
+    }
+#     stdout { codec => rubydebug }
+}

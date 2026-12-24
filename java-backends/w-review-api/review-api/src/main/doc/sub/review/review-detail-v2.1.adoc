@@ -1,0 +1,41 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 구매후기 단건 상세보기 API(v2.1)
+
+마이페이지 > 구매후기 > 단건 구매후기 상세보기
+
+2.0 버전의 응답에서 `data.surveyAnswer` 항목만 추가되었다.
+
+==== 요청
+
+include::{snippets}/review-detail-v2.1/curl-request.adoc[]
+include::{snippets}/review-detail-v2.1/http-request.adoc[]
+
+앱 전용 API 는 엔드포인트 앞에 `/app` 이 붙는다.
+
+include::{snippets}/app-review-detail-v2.1/curl-request.adoc[]
+include::{snippets}/app-review-detail-v2.1/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/review-detail-v2.1/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/review-detail-v2.1/request-headers.adoc[]
+
+===== 경로
+
+include::{snippets}/review-detail-v2.1/path-parameters.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/review-detail-v2.1/response-fields.adoc[]
+
+==== 응답 규격(앱 전용)
+
+include::{snippets}/app-review-detail-v2.1/response-fields.adoc[]

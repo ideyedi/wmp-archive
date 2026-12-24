@@ -1,0 +1,12 @@
+---
+- hosts: "{{ host_name }}"
+  gather_facts: no
+
+  roles:
+    - { role: java }
+    - { role: cert }
+    - { role: nginx }
+    - { role: binary }
+    - { role: pinpoint, when: " ( pinpoint  is defined ) and pinpoint.enable " }
+    - { role: systemd }
+    - { role: deploy }

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderProdSlaveMapper">
+    <resultMap id="orderProdMap" type="com.wemakeprice.escrow.common.dto.order.production.OrderProd" >
+        <result property="orderNo" column="order_no"/>
+        <result property="purchaseNo" column="purchase_no" />
+        <result property="bundleNo" column="bundle_no"/>
+        <result property="prodNo" column="prod_no"/>
+        <result property="prodNm" column="prod_nm"/>
+        <result property="prodQty" column="prod_qty"/>
+        <result property="prodPrice" column="prod_price"/>
+        <result property="orderPrice" column="order_price"/>
+        <result property="discountPrice" column="discount_price"/>
+        <result property="partnerId" column="partner_id"/>
+        <result property="tradeType" column="trade_type"/>
+        <result property="taxYn" column="tax_yn"/>
+        <result property="sellerProdCd" column="seller_prod_cd"/>
+        <result property="mdEmpNo" column="md_emp_no"/>
+        <result property="platform" column="platform"/>
+        <result property="affiliateCd" column="affiliate_cd"/>
+        <result property="commissionType" column="commission_type"/>
+        <result property="commissionRate" column="commission_rate"/>
+        <result property="commissionPrice" column="commission_price"/>
+        <result property="costPrice" column="cost_price"/>
+        <result property="optSelUseYn" column="opt_sel_use_yn"/>
+        <result property="optTxtUseYn" column="opt_txt_use_yn"/>
+        <result property="prodType" column="prod_type"/>
+        <result property="regDt" column="reg_dt"/>
+        <result property="chgDt" column="chg_dt"/>
+        <collection property="orderOpt" columnPrefix="op_" resultMap="orderOptMap" autoMapping="true" />
+    </resultMap>
+
+    <resultMap id="orderOptMap" type="com.wemakeprice.escrow.common.dto.order.production.OrderOpt" >
+        <result property="orderOptNo" column="order_opt_no" />
+        <result property="orderNo" column="order_no" />
+        <result property="optNo" column="opt_no" />
+        <result property="sopt1Title" column="sopt1_title" />
+        <result property="sopt1Val" column="sopt1_val" />
+        <result property="sopt2Title" column="sopt2_title" />
+        <result property="sopt2Val" column="sopt2_val" />
+        <result property="topt1Title" column="topt1_title" />
+        <result property="topt1Val" column="topt1_val" />
+        <result property="topt2Title" column="topt2_title" />
+        <result property="topt2Val" column="topt2_val" />
+        <result property="optQty" column="opt_qty" />
+        <result property="sellerOptCd" column="seller_opt_cd" />
+        <result property="stockBuyNo" column="stock_buy_no" />
+        <result property="regDt" column="reg_dt" />
+    </resultMap>
+    <!--
+       주문상품정보 조회
+    -->
+    <select id="selectOrderProdByPurchaseNo" parameterType="long" resultMap="orderProdMap">
+        SELECT /** ID:OrderProdMasterMapper_selectOrderProd 주문상품정보 조회 */
+        p.order_no,
+        p.purchase_no,
+        p.bundle_no,
+        p.prod_no,
+        p.prod_nm,
+        p.prod_qty,
+        p.prod_price,
+        p.order_price,
+        p.discount_price,
+        p.partner_id,
+        p.trade_type,
+        p.tax_yn,
+        p.seller_prod_cd,
+        p.md_emp_no,
+        p.platform,
+        p.affiliate_cd,
+        p.commission_type,
+        p.commission_rate,
+        p.commission_price,
+        p.cost_price,
+        p.opt_sel_use_yn,
+        p.opt_txt_use_yn,
+        p.prod_type,
+        p.reg_dt,
+        p.chg_dt,
+        <include refid="selectOrderOpt" />
+        FROM
+        order_prod p, order_opt op
+        WHERE p.purchase_no = #{purchaseNo}
+        AND p.order_no = op.order_no
+    </select>
+
+    <sql id="selectOrderOpt" >
+        op.order_opt_no AS op_order_opt_no,
+        op.order_no AS op_order_no,
+        op.opt_no AS op_opt_no,
+        op.sopt1_title AS op_sopt1_title,
+        op.sopt1_val AS op_sopt1_val,
+        CONCAT(IFNULL(op.sopt2_title,''), IFNULL(op.sopt2_titles,'')) AS op_sopt2_title,
+        op.sopt2_val AS op_sopt2_val,
+        op.topt1_title AS op_topt1_title,
+        op.topt1_val AS op_topt1_val,
+        op.topt2_title AS op_topt2_title,
+        op.topt2_val AS op_topt2_val,
+        op.opt_qty AS op_opt_qty,
+        op.seller_opt_cd AS op_seller_opt_cd,
+        op.stock_buy_no AS op_stock_buy_no,
+        op.reg_dt AS op_reg_dt
+    </sql>
+</mapper>

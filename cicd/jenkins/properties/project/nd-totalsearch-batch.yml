@@ -1,0 +1,18 @@
+git_url: https://internal.example.com/scm/tmsc/kr_wmp_search_indexer.git
+build: maven
+build_tool_Version: 3.3.9
+testresultDependency: false
+tagging:
+sonar: Maven
+webhook: true
+
+lockname:
+max_deploy: true
+salt_func:
+    - state.apply
+    - state.apply
+    - state.apply
+salt_args:
+    - "rsync.deploy 'pillar={ project: BATCH_PROJECT, profile: BATCH_PROFILE, app_path: /opt/search/service/dlv2.0, sub_dir: conf }'"
+    - "rsync.deploy 'pillar={ project: BATCH_PROJECT, profile: BATCH_PROFILE, app_path: /opt/search/service/dlv2.0, sub_dir: jar }'"
+    - "rsync.deploy 'pillar={ project: BATCH_PROJECT, profile: BATCH_PROFILE, app_path: /opt/search/service/dlv2.0, sub_dir: script }'"

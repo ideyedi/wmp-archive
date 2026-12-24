@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.PaymentVbankManageMapper">
+
+    <!--
+       무통장결제관리 생성
+    -->
+    <insert id="createPaymentVbankManage" parameterType="com.wemakeprice.escrow.common.dto.order.payment.PaymentVbankManage" useGeneratedKeys="true" keyProperty="mngNo">
+        INSERT /** ID:songyjun_1300_PaymentVbankManage_createPaymentVbankManage 무통장결제관리 생성 */
+          INTO payment_vbank_manage (
+            purchase_no,
+            process_type,
+            process_status,
+            result_cd,
+            result_message,
+            reg_id,
+            chg_id,
+            pg_org_tid
+            )
+        VALUES (
+            #{purchaseNo},
+            #{processType, jdbcType=VARCHAR},
+            #{processStatus, jdbcType=VARCHAR},
+            #{resultCd, jdbcType=VARCHAR},
+            #{resultMessage, jdbcType=VARCHAR},
+            #{regId, jdbcType=VARCHAR},
+            #{chgId, jdbcType=VARCHAR},
+            #{pgOrgTid, jdbcType=VARCHAR}
+        )
+    </insert>
+
+    <!--
+        무통장결제관리 수정
+    -->
+    <update id="updatePaymentVbankManage" parameterType="com.wemakeprice.escrow.common.dto.order.payment.PaymentVbankManage">
+        UPDATE /** ID:songyjun_1301_PaymentVbankManage_updatePaymentVbankManage 무통장결제관리 수정 */
+            payment_vbank_manage
+        <trim prefix="SET" prefixOverrides=",">
+            <if test="processStatus != null and processStatus !=''">
+                ,process_status =  #{processStatus}
+            </if>
+            <if test="resultCd != null and resultCd !=''">
+                ,result_cd =  #{resultCd}
+            </if>
+            <if test="resultMessage != null and resultMessage !=''">
+                ,result_message =  #{resultMessage}
+            </if>
+            <if test="chgId != null and chgId !=''">
+                ,chg_id =  #{chgId}
+            </if>
+                ,chg_dt =  now()
+        </trim>
+        WHERE
+            mng_no = #{mngNo}
+    </update>
+
+
+    <!--
+        무통장결제관리 조회
+    -->
+    <select id="selectPaymentVbankManage" parameterType="com.wemakeprice.escrow.common.dto.order.payment.PaymentVbankManage" resultType="com.wemakeprice.escrow.common.dto.order.payment.PaymentVbankManage">
+        SELECT /** ID:songyjun_1302_PaymentVbankManage_selectPaymentVbankManage 무통장결제관리 조회 */
+            mng_no,
+            purchase_no,
+            process_type,
+            process_status,
+            result_cd,
+            result_message,
+            reg_id,
+            reg_dt,
+            chg_id,
+            chg_dt
+        FROM
+            payment_vbank_manage
+        <trim prefix="WHERE" prefixOverrides="AND ">
+            <if test="mngNo != null and mngNo > 0">
+                mng_no = #{mngNo}
+            </if>
+
+            <if test="purchaseNo != null and purchaseNo !=''">
+                AND purchase_no = #{purchaseNo}
+            </if>
+            <if test="processType != null and processType !=''">
+                AND process_type = #{processType}
+            </if>
+            <if test="processStatus != null and processStatus !=''">
+                AND process_status = #{processStatus}
+            </if>
+        </trim>
+    </select>
+
+    <!--
+        무통장결제관리 삭제
+    -->
+    <delete id="deletePaymentVbankManage" parameterType="com.wemakeprice.escrow.common.dto.order.payment.PaymentVbankManage">
+        DELETE /** ID:songyjun_1303_PaymentVbankManage_deletePaymentVbankManage 무통장결제관리 삭제 */
+        FROM  payment_vbank_manage
+        WHERE
+        mng_no = #{mngNo}
+    </delete>
+</mapper>

@@ -1,0 +1,14 @@
+---
+- name: Make nginx group
+  group:
+    name: "{{ nginx.group }}"
+    gid: "{{ nginx.uid }}"
+    state: present
+
+- name: Make nginx user
+  user:
+    name: "{{ nginx.id }}"
+    state: present
+    uid: "{{ nginx.uid }}"
+    shell: /bin/bash
+    group: "{{ nginx.group }}"

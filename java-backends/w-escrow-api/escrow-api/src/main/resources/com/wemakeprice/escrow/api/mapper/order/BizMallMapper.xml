@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.BizMallMapper">
+
+    <insert id="createMassEstimateOffer" parameterType="com.wemakeprice.escrow.common.dto.admin.MassEstimateOffer" useGeneratedKeys="true" keyProperty="offerNo">
+        INSERT /** ID:songyjun_BizMallMapper_createMassEstimateOffer 대량견적신청정보 저장 */
+        INTO mass_estimate_offer (
+            m_id
+            , user_id
+            , company_nm
+            , manager_nm
+            , manager_mobile
+            , manager_email
+            , offer_info
+        )
+        VALUES (
+            #{mid}
+            , #{userId}
+            , #{companyNm}
+            , #{managerNm}
+            , #{managerMobile}
+            , #{managerEmail}
+            , #{offerInfo}
+        )
+    </insert>
+
+    <insert id="createMassEstimateOfferProd" parameterType="java.util.Map">
+        <if test="prodList.size != 0">
+            INSERT /** ID:songyjun_BizmallMapper_createMassEstimateOfferProd 대량견적신청상품정보 저장 */
+            INTO mass_estimate_offer_prod (
+                offer_no
+                , prod_no
+                , prod_nm
+                , opt_no
+                , opt1_val
+                , opt2_val
+                , topt1_title
+                , topt2_title
+                , topt1_val
+                , topt2_val
+                , partner_id
+                , partner_nm
+                , qty
+                , sale_price
+            ) VALUES
+            <foreach collection="prodList" item="prod" separator=",">
+                (
+                    #{offerNo}
+                    , #{prod.prodNo}
+                    , #{prod.prodNm}
+                    , #{prod.optNo}
+                    , TRIM(IFNULL(#{prod.opt1Val},''))
+                    , TRIM(IFNULL(#{prod.opt2Val},''))
+                    , TRIM(IFNULL(#{prod.topt1Title},''))
+                    , TRIM(IFNULL(#{prod.topt2Title},''))
+                    , TRIM(IFNULL(#{prod.topt1Val},''))
+                    , TRIM(IFNULL(#{prod.topt2Val},''))
+                    , #{prod.partnerId}
+                    , #{prod.partnerNm}
+                    , #{prod.qty}
+                    , #{prod.salePrice}
+                )
+            </foreach>
+        </if>
+    </insert>
+
+</mapper>

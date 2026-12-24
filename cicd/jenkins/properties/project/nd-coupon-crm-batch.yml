@@ -1,0 +1,14 @@
+git_url: https://internal.example.com/scm/bill/coupon-crm-batch.git
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: false
+tagging:
+sonar: GradleSingle
+webhook: true
+
+lockname: PROFILE-batch
+max_deploy: true
+salt_func:
+    - state.apply
+salt_args:
+    - "deploy.batch 'pillar={project: BATCH_PROJECT, profile: BATCH_PROFILE}'"

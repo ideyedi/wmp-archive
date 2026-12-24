@@ -1,0 +1,6 @@
+{%- set project = salt.pillar.get('project') -%}
+{%- for user_dic in salt.pillar.get('projects:' ~ project ~ ':jmx:users') %}
+    {%- for user, opts in user_dic.items() %}
+{{ user }} {{ opts.pass }}
+    {%- endfor %}
+{%- endfor %}

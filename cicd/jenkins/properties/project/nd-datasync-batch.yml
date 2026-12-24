@@ -1,0 +1,14 @@
+git_url: https://internal.example.com/scm/effi/datasync.git
+build: gradle
+build_tool_Version: none
+testresultDependency: false
+tagging:
+sonar: GradleSingle
+webhook: true
+
+lockname:
+max_deploy: true
+salt_func:
+    - state.apply
+salt_args:
+    - "deploy.jar_deploy 'pillar={project: BATCH_PROJECT, profile: BATCH_PROFILE}'"

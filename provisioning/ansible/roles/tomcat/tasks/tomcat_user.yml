@@ -1,0 +1,17 @@
+---
+- name: create_tomcat_group
+  group:
+    name: "{{ group }}"
+    gid: "{{ tomcat.id }}"
+    state: present
+
+
+- name: create_tomcat_user
+  user:
+    name:  "{{ user }}"
+    state: present
+    uid: "{{ tomcat.id }}"
+    group: "{{ group }}"
+    shell: "{{ tomcat.shell }}"
+    create_home: false
+

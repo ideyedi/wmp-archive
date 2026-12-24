@@ -1,0 +1,18 @@
+---
+- name: Set NGINX logrotate
+  template:
+    src: ./templates/nginx-ext.j2
+    dest: /etc/logrotate.d/nginx-ext
+    mode: 0644
+
+# variables condition 분기 고려
+# 일단 모두 생성하는 방법으로 진행
+- name: Make log directory
+  file:
+    path: /var/log/nginx/{{ log_dir }}
+    state: directory
+  with_items:
+   - "{{ project }}"
+   - "{{ project }}-ssl"
+  loop_control:
+    loop_var: log_dir

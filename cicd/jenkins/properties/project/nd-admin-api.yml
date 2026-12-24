@@ -1,0 +1,19 @@
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+git_url: https://internal.example.com/scm/wonder/admin-api.git
+output: admin-api
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: false
+publish_artifact: gradle_multi_artifacts
+tagging:
+args: tomcat.war
+sonar: GradleMulti
+webhook: true
+lockname:
+deploy_opt: ", pinpoint_agent: enable"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus
+#hookUrl:
+#  - https://hooks.slack.com/services/<REDACTED>

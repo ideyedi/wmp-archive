@@ -1,0 +1,12 @@
+---
+- include_vars:
+    dir: "vars"
+    depth: 1
+    
+- include_tasks: "{{ item }}"
+  loop:
+    - "tomcat_user.yml"
+    - "install_pkg.yml"
+    - "binary.yml"
+    - "install_apr.yml"
+

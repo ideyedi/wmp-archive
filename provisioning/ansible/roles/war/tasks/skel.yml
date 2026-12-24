@@ -1,0 +1,25 @@
+---
+- name: "Copy war directory"
+  file:
+    path: "/opt/{{ project }}"
+    owner: "{{ user }}"
+    group: "{{ group }}"
+    mode: 0755
+    state: directory
+
+- copy:
+    src: "files/sample/{{ skel_item }}"
+    dest: "/opt/{{ project }}"
+    mode: 0755
+    owner: "{{ user }}"
+    group: "{{ group }}"
+  with_items:
+    - "bin"
+    - "conf"
+    - "deploy"
+    - "logs"
+    - "temp"
+    - "webapps"
+    - "work"
+  loop_control:
+    loop_var: skel_item

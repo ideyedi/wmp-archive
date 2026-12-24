@@ -1,0 +1,65 @@
+---
+dev:
+    awx_active:
+        name: DevAnsible
+        application: 17
+    git_credentialsId: 00000000-0000-0000-0000-000000000000
+    salt_credentialsId: 00000000-0000-0000-0000-000000000000
+    salt_master: http://salt-master03.internal.example.com:8000
+    gradle_home: /opt/build-java/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle4.8.1/bin
+    gradle_5_home: /opt/build-java/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle5.6/bin
+    wonder_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/a015c29d700a44a78221977b00ff718e/00000000-0000-0000-0000-000000000000
+    culture_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/3fe373db6da2415b98ee96502d342c26/00000000-0000-0000-0000-000000000000
+    tour_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/a015c29d700a44a78221977b00ff718e/00000000-0000-0000-0000-000000000000
+
+qa:
+    awx_active:
+        name: QaAnsible
+        getHostIndex: 11
+        jar: 12
+        war: 28 
+    git_credentialsId: 00000000-0000-0000-0000-000000000000
+    salt_credentialsId: 00000000-0000-0000-0000-000000000000
+    salt_master: http://salt-master01.internal.example.com:8000
+    gradle_home: /opt/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle4.7/bin
+    gradle_4_home: /opt/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle4.7/bin
+    gradle_5_home: /opt/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle5.2/bin
+    wonder_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/53642fdad6ca4503bd7cd37456e17d2f/00000000-0000-0000-0000-000000000000
+    culture_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/51a8663727df4373a93869cd519fcecd/00000000-0000-0000-0000-000000000000
+    tour_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/53642fdad6ca4503bd7cd37456e17d2f/00000000-0000-0000-0000-000000000000
+
+stg:
+    git_credentialsId: 00000000-0000-0000-0000-000000000000
+    salt_credentialsId: 00000000-0000-0000-0000-000000000000
+    salt_master: http://salt-master04.internal.example.com:8000
+    gradle_home: /var/lib/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle-4.7/bin
+    gradle_4_home: /var/lib/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle-4.7/bin
+    gradle_5_home: /var/lib/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle-5.4/bin
+    wonder_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/2030295a62c84bb094946a21fc171518/00000000-0000-0000-0000-000000000000
+    culture_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/fa94e95451f948838bc7ad33ee66185b/00000000-0000-0000-0000-000000000000
+    tour_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/2030295a62c84bb094946a21fc171518/00000000-0000-0000-0000-000000000000
+
+perf:
+    git_credentialsId: 00000000-0000-0000-0000-000000000000
+    salt_credentialsId: 00000000-0000-0000-0000-000000000000
+    salt_master: http://salt-master04.internal.example.com:8000
+    gradle_home: /var/lib/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle-4.7/bin
+    gradle_4_home: /var/lib/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle-4.7/bin
+    gradle_5_home: /var/lib/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle-5.4/bin
+    wonder_MSteams: https://outlook.office.com/webhook/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/83e31c05682e45cfbd729e0d176dd9e2/00000000-0000-0000-0000-000000000000
+    culture_MSteams: https://outlook.office.com/webhook/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/da70b2b1b40d43d085fa03d9033e50d8/00000000-0000-0000-0000-000000000000
+    tour_MSteams: https://outlook.office.com/webhook/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/08cc5c6593cf4ed697e4395788278d20/00000000-0000-0000-0000-000000000000
+
+prod:
+    git_credentialsId: 00000000-0000-0000-0000-000000000000
+    salt_credentialsId: 00000000-0000-0000-0000-000000000000
+    salt_master: http://salt-master02.internal.example.com:8000
+    gradle_home: /var/lib/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle-4.7/bin
+    gradle_4_home: /var/lib/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle-4.7/bin
+    gradle_5_home: /var/lib/jenkins/tools/hudson.plugins.gradle.GradleInstallation/gradle-5.4/bin
+    wonder_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/911f1b7fa1ef46adb16525a42d135464/00000000-0000-0000-0000-000000000000
+    culture_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/d699b2d4b7f24b2097a1d64f7b71edae/00000000-0000-0000-0000-000000000000
+    tour_MSteams: https://wmp.webhook.office.com/webhookb2/00000000-0000-0000-0000-000000000000@00000000-0000-0000-0000-000000000000/JenkinsCI/911f1b7fa1ef46adb16525a42d135464/00000000-0000-0000-0000-000000000000
+
+test:
+    salt_master: http://203.0.113.58:8000

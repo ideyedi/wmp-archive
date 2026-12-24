@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.StockMapper">
+
+    <!--
+        재고수량 생성
+    -->
+    <insert id="createStockSell" parameterType="com.wemakeprice.escrow.common.dto.stock.StockSell" useGeneratedKeys="true" keyProperty="stockSellNo">
+        INSERT /** ID:songyjun_1902_StockMapper_createStockSell 재고수량 생성 */
+          INTO stock_sell (
+            prod_no,
+            opt_no,
+            sell_qty,
+            remain_qty,
+            use_yn,
+            reg_dt,
+            chg_dt)
+        VALUES (
+            #{prodNo},
+            #{optNo},
+            #{sellQty},
+            #{remainQty},
+            #{useYn},
+            #{regDt},
+            #{chgDt}
+        )
+
+    </insert>
+
+    <!--
+        구매수량 생성
+        1. 주문수량 재고 저장
+        2. 주문취소시 취소재고 저장
+    -->
+    <insert id="createStockBuy" parameterType="com.wemakeprice.escrow.common.dto.stock.StockBuy" useGeneratedKeys="true" keyProperty="stockBuyNo">
+        INSERT /** ID:songyjun_1903_StockMapper_createStockBuy 구매수량 생성 */
+          INTO stock_buy (
+            stock_sell_no,
+            buy_qty,
+            buy_status,
+            claim_bundle_no,
+            remain_chg_yn,
+            reg_dt,
+            chg_dt)
+        VALUES (
+            #{stockSellNo},
+            #{buyQty},
+            #{buyStatus},
+            #{claimBundleNo},
+            #{remainChgYn},
+            #{regDt},
+            #{chgDt}
+        )
+    </insert>
+
+    <!--
+        판매수량 조회
+    -->
+    <select id="selectStockSell" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.stock.StockSell">
+        SELECT /** ID:songyjun_1904_StockMapper_selectStockSell 판매수량 수정 */
+            ss.stock_sell_no,
+            ss.prod_no,
+            ss.opt_no,
+            ss.sell_qty,
+            ss.remain_qty,
+            ss.use_yn,
+            ss.reg_dt,
+            ss.chg_dt
+        FROM
+            stock_sell ss
+        WHERE
+            ss.prod_no = #{prodNo}
+        AND ss.opt_no	= #{optNo}
+        AND ss.use_yn	= 'Y'
+
+    </select>
+
+
+    <!--
+        옵션별 판매수량 합계를 조회
+        S0 : 가차감 (주문생성시점에 선점)
+        S3 : 구매완료 (정상주문 완료시 변경)
+    -->
+    <select id="selectStockBuy" parameterType="long" resultType="int">
+        SELECT /** ID:songyjun_1906_StockMapper_selectStockBuy 옵션별 판매수량 합계를 조회 */
+            IFNULL(sum(buy_qty),0) as sumBuyQty
+        FROM
+            stock_buy
+        WHERE
+            stock_sell_no = #{stockSellNo}
+        AND
+            buy_status in ('S0','S3')
+    </select>
+
+    <!--
+        구매수량정보 조회
+    -->
+    <select id="selectStockBuyKey" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.stock.StockBuy">
+        SELECT /** ID:songyjun_1907_StockMapper_selectStockBuyKey 구매수량정보 조회 */
+            stock_buy_no,
+            stock_sell_no,
+            buy_qty,
+            buy_status,
+            reg_dt,
+            chg_dt
+        FROM
+            stock_buy
+        WHERE
+            stock_buy_no = #{stockBuyNo}
+    </select>
+
+    <!--
+        구매수량 상태변경
+   -->
+    <update id ="updateStockBuy" parameterType="map">
+        UPDATE /** ID:songyjun_1909_StockMapper_updateStockBuy 구매수량 상태변경 */
+            stock_buy
+        SET
+            buy_status = #{status},
+            chg_dt = #{today}
+        WHERE
+            stock_buy_no = #{stockBuyNo}
+        AND
+            stock_sell_no = #{stockSellNo}
+        AND
+            buy_status = 'S0'
+    </update>
+
+    <!--
+        영업일 관리 날짜 Function
+    -->
+    <select id="selectDeleyShipDate" parameterType="map" resultType="String">
+        SELECT /** ID:songyjun_1911_StockMapper_selectDeleyShipDate 영업일 관리 날짜 Function */
+          uf_s_business_day(#{today}, #{releaseDay}, #{holidayYn}, #{deliveryYn}, #{accountYn}, #{ignorePrevYn});
+    </select>
+
+    <select id="selectBusinessDayList" parameterType="map" resultType="com.wemakeprice.escrow.common.dto.order.BusinessDay">
+        SELECT /** StockMapper_selectBusinessDayList 영업일 리스트*/
+            DATE_FORMAT(business_day, '%Y-%m-%d') AS business_day,
+            holiday_yn,
+            non_delivery_yn,
+            non_settle_yn
+        FROM
+            business_day
+        WHERE
+            use_yn = 'y'
+            AND
+        <choose>
+            <when test="releaseDay gte 0">
+                business_day BETWEEN #{today} AND DATE_ADD(#{today},INTERVAL 30 DAY)
+                ORDER BY business_day
+            </when>
+            <otherwise>
+                business_day BETWEEN DATE_SUB(#{today}, INTERVAL 30 DAY) AND #{today}
+                ORDER BY business_day DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!--
+        배송중상태 건수조회
+    -->
+    <select id="countShipStatus" parameterType="long" resultType="int">
+        SELECT /** ID:songyjun_1912_StockMapper_countShipStatus 배송중상태 건수조회 */
+            COUNT(*) AS resultCount
+        FROM
+            shipping
+        WHERE
+            m_id = #{mid}
+        AND
+            ship_status = 'D3'
+    </select>
+
+    <update id="updateStockSellByList" parameterType="map">
+        UPDATE /** ID:StockMapper_updateStockSellByList */
+            stock_sell
+        SET use_yn = 'N', chg_dt = #{chgDt}
+        WHERE prod_no = #{prodNo}
+        AND use_yn = 'Y'
+        AND opt_no IN
+        <foreach collection="stockSellList" item="stockSell" index="index" separator="," open="(" close=")">
+            #{stockSell.optNo}
+        </foreach>
+    </update>
+
+    <update id="updateStockSell" parameterType="map">
+        UPDATE /** ID:StockMapper_updateStockSell */
+            stock_sell
+        SET use_yn = 'N', chg_dt = #{chgDt}
+        WHERE prod_no = #{prodNo}
+        AND use_yn = 'Y'
+        AND opt_no = #{optNo}
+    </update>
+
+    <insert id="createStockSellByList" parameterType="map" useGeneratedKeys="true" keyProperty="stockSell.stockSellNo">
+        INSERT /** ID:StockMapper_createStockSellByList */
+        INTO stock_sell (
+        prod_no,
+        opt_no,
+        sell_qty,
+        remain_qty,
+        use_yn,
+        reg_dt,
+        chg_dt)
+        VALUES
+        <foreach collection="list" item="stockSell" separator=",">
+            (#{stockSell.prodNo},#{stockSell.optNo},#{stockSell.sellQty},#{stockSell.remainQty},#{stockSell.useYn},#{stockSell.regDt},#{stockSell.chgDt})
+        </foreach>
+    </insert>
+
+</mapper>

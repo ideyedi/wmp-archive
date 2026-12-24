@@ -1,0 +1,30 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 마이페이지 주문배송조회 리뷰 상태 리스트 API
+
+==== 요청
+
+include::{snippets}/mypage-orders-review-status/curl-request.adoc[]
+
+include::{snippets}/mypage-orders-review-status/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/mypage-orders-review-status/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/mypage-orders-review-status/request-headers.adoc[]
+
+
+===== 쿼리
+
+include::{snippets}/mypage-orders-review-status/request-parameters.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/mypage-orders-review-status/response-fields.adoc[]

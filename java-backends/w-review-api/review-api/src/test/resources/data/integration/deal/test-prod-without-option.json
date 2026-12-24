@@ -1,0 +1,227 @@
+{
+  "data": {
+    "prodNo": 100203845,
+    "prodStatus": "A",
+    "saleStatus": "A",
+    "prodNm": "K5",
+    "prodType": "N",
+    "mallType": "NOR",
+    "dcateCd": 4003474,
+    "partnerId": "ferrari",
+    "transType": "C",
+    "adultLimitYn": "N",
+    "localLiquorYn": "N",
+    "dispYn": "Y",
+    "detailType": "IMG",
+    "brandNo": 0,
+    "makerNo": 0,
+    "optSelUseYn": "N",
+    "optTxtUseYn": "N",
+    "prodEtcDto": {
+      "parallelImportYn": "N",
+      "mdEmpNo": "2011011703",
+      "amdEmpNo": "",
+      "designerEmpNo": "",
+      "photographerEmpNo": "",
+      "sellerProdCd": "",
+      "epYn": "N",
+      "contentsMakingType": "P",
+      "dispOnlyDealYn": "N",
+      "isbn13": null,
+      "isbn10": null,
+      "reviewDisp": "N"
+    },
+    "prodSaleDto": {
+      "salePeriod": "P",
+      "saleStartDt": "2020-04-22 00:00",
+      "saleEndDt": "2020-07-31 00:00",
+      "originPrice": 200000,
+      "salePrice": 0,
+      "taxYn": "N",
+      "affiPurchaseLimitYn": "N",
+      "basketLimitYn": "N",
+      "purchaseMinCount": 1,
+      "purchaseLimitYn": "N",
+      "purchaseLimitDuration": null,
+      "purchaseLimitDay": 0,
+      "purchaseLimitCount": 0,
+      "refPriceType": "ONL",
+      "stockCount": 9997,
+      "commissionType": "FR",
+      "commissionRate": 2,
+      "commissionPrice": 0,
+      "changeStockCount": "N"
+    },
+    "prodShipDto": {
+      "shipPolicyNo": 71861,
+      "releaseDay": 1,
+      "releaseTime": 1,
+      "holidayExceptYn": "Y",
+      "claimShipFee": 0,
+      "releaseZipcode": "06164",
+      "releaseAddr1": "서울특별시 강남구 삼성동 159",
+      "releaseAddr2": "코엑스인터콘티넨탈서울",
+      "releaseRoadAddr1": "서울특별시 강남구 봉은사로 524 (삼성동)",
+      "releaseRoadAddr2": "코엑스인터콘티넨탈서울",
+      "returnZipcode": "06164",
+      "returnAddr1": "서울특별시 강남구 삼성동 159",
+      "returnAddr2": "코엑스인터콘티넨탈서울",
+      "returnRoadAddr1": "서울특별시 강남구 봉은사로 524 (삼성동)",
+      "returnRoadAddr2": "코엑스인터콘티넨탈서울"
+    },
+    "prodDescDto": {
+      "prodDesc": null
+    },
+    "prodKeywordDto": {
+      "keywordEp": "",
+      "keywordWmp": ""
+    },
+    "prodOptTitleDto": null,
+    "prodOptTextDto": null,
+    "prodImgDtoList": [
+      {
+        "imgNo": 804214,
+        "imgType": "DTL",
+        "imgNm": "스크린샷 2020-04-22 오후 4.08.09.png",
+        "imgUrl": "https://internal.example.com/wmp-product/5/384/100203845/pd_rvhfjujeec53.png",
+        "imgWidth": 758,
+        "imgHeight": 674,
+        "useYn": "Y",
+        "mainYn": "N"
+      },
+      {
+        "imgNo": 804213,
+        "imgType": "LST",
+        "imgNm": "스크린샷 2020-04-22 오후 4.08.09.png",
+        "imgUrl": "https://internal.example.com/wmp-product/5/384/100203845/100203845_wide.jpg",
+        "imgWidth": 580,
+        "imgHeight": 320,
+        "useYn": "Y",
+        "mainYn": "N"
+      },
+      {
+        "imgNo": 804212,
+        "imgType": "MN",
+        "imgNm": "스크린샷 2020-04-22 오후 4.08.09.png",
+        "imgUrl": "https://internal.example.com/wmp-product/5/384/100203845/pm_j8euulaprded.png",
+        "imgWidth": 460,
+        "imgHeight": 460,
+        "useYn": "Y",
+        "mainYn": "Y"
+      }
+    ],
+    "prodOptionValueDtoList": [
+      {
+        "optNo": 4590648,
+        "opt1Val": null,
+        "opt2Val": null,
+        "opt3Val": null,
+        "opt4Val": null,
+        "opt5Val": null,
+        "priority": 1,
+        "saleStatus": "A",
+        "dispYn": "Y",
+        "stockCount": 10000,
+        "sellerOptCd": null,
+        "dummyYn": "Y",
+        "useYn": "Y",
+        "optNoList": null
+      }
+    ],
+    "prodLabelDtoList": [],
+    "prodFeesDtoList": null,
+    "prodFileDtoList": [],
+    "prodNoticeGroupDtoList": [
+      {
+        "prodGnoticeNo": 631290,
+        "gnoticeNo": 1,
+        "useYn": "Y",
+        "prodNoticeDtos": [
+          {
+            "noticeNo": 1,
+            "prodDesc": "상품상세 설명 참고"
+          },
+          {
+            "noticeNo": 2,
+            "prodDesc": "상품상세 설명 참고"
+          },
+          {
+            "noticeNo": 3,
+            "prodDesc": "상품상세 설명 참고"
+          },
+          {
+            "noticeNo": 4,
+            "prodDesc": "상품상세 설명 참고"
+          },
+          {
+            "noticeNo": 5,
+            "prodDesc": "상품상세 설명 참고"
+          },
+          {
+            "noticeNo": 6,
+            "prodDesc": "상품상세 설명 참고"
+          },
+          {
+            "noticeNo": 7,
+            "prodDesc": "상품상세 설명 참고"
+          },
+          {
+            "noticeNo": 8,
+            "prodDesc": "상품상세 설명 참고"
+          },
+          {
+            "noticeNo": 9,
+            "prodDesc": "위메프 고객센터 1588-4763"
+          }
+        ]
+      }
+    ],
+    "prodCertDtoList": [
+      {
+        "prodCertSeq": 685650,
+        "isCert": "N",
+        "certGroup": "KD",
+        "certType": null,
+        "certNo": null,
+        "useYn": "Y"
+      },
+      {
+        "prodCertSeq": 685651,
+        "isCert": "N",
+        "certGroup": "LF",
+        "certType": null,
+        "certNo": null,
+        "useYn": "Y"
+      },
+      {
+        "prodCertSeq": 685652,
+        "isCert": "N",
+        "certGroup": "ER",
+        "certType": null,
+        "certNo": null,
+        "useYn": "Y"
+      },
+      {
+        "prodCertSeq": 685653,
+        "isCert": "N",
+        "certGroup": "RP",
+        "certType": null,
+        "certNo": null,
+        "useYn": "Y"
+      },
+      {
+        "prodCertSeq": 685654,
+        "isCert": "N",
+        "certGroup": "LC",
+        "certType": null,
+        "certNo": null,
+        "useYn": "Y"
+      }
+    ],
+    "removeProdImgNoList": null,
+    "removeProdOptionNoList": null,
+    "removeProdFileNoList": null,
+    "removeProdGnoticeNoList": null,
+    "userId": null
+  }
+}

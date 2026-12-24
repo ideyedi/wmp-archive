@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.PaymentAdvantageSlaveMapper">
+
+    <select id="selectSlavePaymentAdvantage" parameterType="java.lang.String"
+            resultType="com.wemakeprice.escrow.common.dto.payment.PaymentAdvantage">
+        SELECT /** ID:songyjun_PaymentAdvantageSlaveMapper_selectSlavePaymentAdvantage 결제수단 혜택문구 조회 */
+            pam.platform,
+            pam.parent_method_cd,
+            pam.method_cd,
+            pam.method_nm,
+            pam.message1,
+            pam.message2,
+            pam.message3,
+            pm.img_url_mobile
+        FROM payment_advantage_manage pam
+        INNER JOIN payment_method pm ON pam.method_cd = pm.method_cd
+        WHERE
+        <![CDATA[
+            pam.apply_start_dt <= NOW() AND pam.apply_end_dt > NOW()
+            ]]>
+        AND pam.use_yn = 'Y'
+        <if test="platform != null and platform !=''">
+            AND pam.platform = #{platform}
+        </if>
+        ORDER BY pam.parent_method_cd ASC, pm.priority ASC
+    </select>
+
+    <select id="selectSlavePaymentAdvantageDetailInfo" parameterType="java.lang.String" resultType="java.lang.String">
+        SELECT /** PaymentAdvantageSlaveMapper_selectSlavePaymentAdvantageToProdDetail 결제수단 혜택문구 조회 */
+        prod_detail_display_info
+        FROM payment_advantage_manage
+        WHERE
+        <![CDATA[
+            apply_start_dt <= NOW() AND apply_end_dt > NOW()
+            ]]>
+        AND use_yn = 'Y'
+        AND is_prod_detail_display = true
+        <if test="platform != null and platform !=''">
+            AND platform = #{platform}
+        </if>
+        ORDER BY reg_dt desc
+        LIMIT 5
+    </select>
+
+</mapper>

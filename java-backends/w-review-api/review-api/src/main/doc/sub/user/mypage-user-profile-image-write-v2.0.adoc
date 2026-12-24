@@ -1,0 +1,30 @@
+ifndef::snippets[]
+:snippets: ../../../../../../build/generated-snippets
+endif::[]
+
+=== 유저 - 프로필 이미지 업로드 API
+마이페이지 > 구매후기 > 프로필 이미지 등록/수정에 사용되는 API
+
+==== 요청
+
+include::{snippets}/mypage-user-profile-image-write-v2.0/curl-request.adoc[]
+
+include::{snippets}/mypage-user-profile-image-write-v2.0/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/mypage-user-profile-image-write-v2.0/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/mypage-user-profile-image-write-v2.0/request-headers.adoc[]
+
+===== 본문
+
+include::{snippets}/mypage-user-profile-image-write-v2.0/request-parts.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/mypage-user-profile-image-write-v2.0/response-fields.adoc[]

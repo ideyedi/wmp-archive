@@ -1,0 +1,27 @@
+---
+- include_vars:
+    dir: vars
+
+- name: Install rsync PKG
+  apt:
+    name: rsync
+    state: present    
+#   cache_valid_time: 36000
+
+- name: Configurate path
+  file:
+    path: "{{ dest_path }}"
+    state: directory
+    mode: 0755
+    group: root
+    owner: root
+
+- name: Execute rsync command
+  ansible.builtin.shell:
+    cmd: "rsync {{ rsync_add_opts }} {{ jenkins_static }}::{{ src_path }}  {{ dest_path }}"
+
+- name: Service Controller
+  ansible.builtin.systemd:
+    name: "{{ service_name }}"
+    state: "{{ state }}"
+  when: "service_name is defined"      

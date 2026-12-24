@@ -1,0 +1,16 @@
+{{- if .Values.bigip.enabled -}}
+apiVersion: crd.internal.example.com/v1
+kind: Bigip
+metadata:
+  name: {{ include "ws-tour-api-test.fullname" . }}
+  labels:
+    {{- include "ws-tour-api-test.labels" . | nindent 4 }}
+spec:
+  environment: {{ .Values.bigip.environment }}
+  hostname: {{ .Values.bigip.hostname }}
+  address: {{ .Values.bigip.address }}
+  nodeNamePattern:
+    {{- range .Values.bigip.nodeNamePattern }}
+    - {{ . | quote }}
+    {{- end }}
+{{- end }}

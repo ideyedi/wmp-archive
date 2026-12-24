@@ -1,0 +1,77 @@
+{
+    "variables": {
+        "client_id": "{{env `client_id`}}",
+        "client_secret": "{{env `client_secret`}}",
+        "subscription_id": "{{env `subscription_id`}}",
+        "tenant_id": "{{env `tenant_id`}}",
+        "object_id": "{{env `object_id`}}",
+        "resource_group": "dev-infratest",
+        "storage_account": "devinfrateststorage",
+        "image_publisher": "Canonical",
+        "image_offer": "UbuntuServer",
+        "image_sku": "16.04-LTS",
+        "location": "koreacentral",
+	"package_path": "./artifacts",
+        "package_name": "##PROJECT_NAME##",
+        "capture_name_prefix": "wmp",
+        "skip_clean": "false",
+        "managed_image_name": "##PROJECT_NAME##-image-{{ timestamp }}",
+        "build_resource_group_name": "dev-infratest-packerbuild"
+    },
+    "builders": [{
+        "type": "azure-arm",
+        "managed_image_resource_group_name": "{{user `resource_group`}}",
+        "managed_image_name": "{{user `managed_image_name`}}",
+        "build_resource_group_name": "dev-infratest-packerbuild",
+        "os_type": "Linux",
+        "image_publisher": "{{user `image_publisher`}}",
+        "image_offer": "{{user `image_offer`}}",
+        "image_sku": "{{user `image_sku`}}",
+        "vm_size": "Standard_D2s_v3"
+    }],
+    "provisioners": [{
+            "type": "shell",
+            "execute_command": "chmod +x {{ .Path }}; {{ .Vars }} sudo -E sh '{{ .Path }}'",
+            "inline": [
+                "rm -rf /deployTemp",
+                "mkdir /deployTemp",
+                "chmod 777 /deployTemp"
+            ]
+        },
+	{
+		"type": "file",
+		"source": "{{ user `package_path`}}",
+		"destination": "/deployTemp/installations"
+	},
+	{
+		"type": "shell",                                             
+		"execute_command": "chmod +x {{ .Path }}; {{ .Vars }} sudo -E sh '{{ .Path }}'",
+		"inline": [
+			"apt-get update; apt-get install -y apt-utils autoconf gcc build-essential libapr1-dev libssl-dev",
+			"apt-get install -y tzdata",
+			"chmod -R 777 /deployTemp/.", 
+			"addgroup tomcat --gid 200",
+			"useradd tomcat -u 200 -g 200 -s /bin/false",
+			"/deployTemp/installations/java-install.sh",
+			"/deployTemp/installations/tomcat-install.sh"
+
+		],
+		"skip_clean": "{{ user `skip_clean`}}"
+	},
+        {
+            "type": "shell",
+            "execute_command": "chmod +x {{ .Path }}; {{ .Vars }} sudo -E sh '{{ .Path }}'",
+            "inline": [
+                "/usr/sbin/waagent -force -deprovision+user && export HISTSIZE=0 && sync"
+            ],
+            "skip_clean": "{{user `skip_clean`}}"
+        }
+    ],
+
+    "post-processors": [{
+        "type": "manifest",
+        "output": "manifest.json",
+        "strip_path": true
+    }]
+}
+

@@ -1,0 +1,3 @@
+[nd-cmdb-api]
+api02a.dev.cmdb.nd    ansible_host=10.107.13.103
+api03a.dev.cmdb.nd    ansible_host=10.107.13.115

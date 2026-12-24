@@ -1,0 +1,14 @@
+#### 마트상품 조회
+POST http://internal.example.com/order/prod/optionAll
+Content-Type: application/json
+
+{
+  "dataBaseType": "MASTER",
+  "prods": [
+    {
+      "branchId": "9001",
+      "prodNo": 700003206
+    }
+  ],
+  "userType": "MEMBER"
+}

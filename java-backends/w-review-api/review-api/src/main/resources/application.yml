@@ -1,0 +1,1084 @@
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+server:
+  port: 8080
+  compression: # embedded tomcat 기동 시에 사용되는 설정. tomcat server 에서 실행할 경우는 server.xml 에 설정.
+    min-response-size: 1
+    enabled: true
+
+spring:
+  application:
+    name: review-api
+  profiles:
+    active: local # default profile
+  servlet:
+    multipart:
+      maxFileSize: 20Mb
+      maxRequestSize: 25Mb
+  security:
+    user:
+      name: wmp
+      password: "<REDACTED>"
+
+  # jooq 를 사용하고 있을 경우에는 충돌이 발생할 수 있습니다.
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.jooq.JooqAutoConfiguration
+
+  # zipkin, sleuth 설정 시작.
+  sleuth:
+    rxjava.schedulers.hook.enabled: false
+    enabled: true
+    sampler:
+      percentage: 1.0
+
+  zipkin:
+    enabled: false
+  # zipkin, sleuth 설정 끝.
+
+# logging config
+logging:
+  config: classpath:logback-spring.xml
+  file: ${spring.application.name}  # logback-spring.xml 에서 .log 붙여준다.
+
+resource.api.point:
+
+  # 일반 구매후기 등록 시의 부여 포인트. ====> 수정 시 PointApiTypeCode 수정 필요.
+  review-regist-point: 50
+
+
+green:
+  resource-routes:
+    # local test
+    local:
+      url: http://127.0.0.1:8080
+
+
+# actuator 설정
+management:
+  endpoints:
+    web:
+      base-path: /servicemanager  # actuator root uri (수정하지 말것.)
+
+json:
+  dateFormat: yyyy.MM.dd
+  timeFormat: HH:mm:ss
+
+# 서베이 요약 정보 노출 최소 응답 수
+survey.summary.impression.minimum.answer: 10
+
+---
+spring:
+  profiles: local
+
+  redis:
+    password: 1234
+    cluster:
+      nodes: 127.0.0.1:30001,127.0.0.1:30002,127.0.0.1:30003
+      max-redirects: 3
+    timeout: 5000
+    lettuce:
+      shutdown-timeout: 1000
+
+  datasource:
+    hibernate:
+      show_sql: true
+      use_sql_comments: true
+    wmp-review:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://127.0.0.1:53060/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 3
+        max-total: 5
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://127.0.0.1:53070/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 3
+        max-total: 5
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+    wmp-public:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://127.0.0.1:53060/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 3
+        max-total: 5
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://127.0.0.1:53070/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 3
+        max-total: 5
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+    wsin:
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://127.0.0.1:53070/wsin_local?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 3
+        max-total: 5
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+
+  mongodb:
+    uri: mongodb://localhost:27017/?serverSelectionTimeoutMS=5000
+
+  elasticsearch:
+    cluster:
+      nodes: 127.0.0.1:9200
+
+review:
+  api:
+    # front url for mobile app
+    appUrl: https://internal.example.com/api/review
+    # front url for pc and mweb
+    mwebUrl: http://internal.example.com
+    # SNS share feature use setting
+    useSnsShare: true
+    # danal cdn domain : review2.0
+    imageCdnDomain: https://internal.example.com
+    # danal vod cdn domain : review3.0
+    vodCdnDomain: https://internal.example.com
+
+# resourceRoute configure
+green:
+  resource-routes:
+    escrow:
+      url: http://internal.example.com
+    prod:
+      url: http://internal.example.com
+    user:
+      url: http://internal.example.com
+    front:
+      url: http://internal.example.com
+    upload-aws:
+      url: http://wmpReview-Dev-ELB-55381410.ap-northeast-2.elb.amazonaws.com
+    point:
+      url: http://admin.gagamel.com
+    ship:
+      url: http://internal.example.com
+    deal:
+      url: http://internal.example.com
+    front-partner:
+      url: http://internal.example.com
+    wondertalk:
+      url: https://internal.example.com
+  resource-config:
+    read-timeout: 60000
+    connect-timeout: 5000
+
+# 체험단 관련 설정
+experience-group.prod.dcate-code: 4013284
+
+# wkms 키관리 시스템
+wkms:
+  url: http://internal.example.com
+  review:
+    key: local-review-api
+    token: "<REDACTED>"
+  common:
+    key: wmp_common_cryptokey
+    token: "<REDACTED>"
+
+---
+spring:
+  profiles: dev
+
+  redis:
+    password: "<REDACTED>"
+    cluster:
+      nodes: 10.0.0.168:6379,10.0.0.167:6379,10.0.0.128:6379
+      max-redirects: 3
+    timeout: 5000
+    lettuce:
+      shutdown-timeout: 1000
+
+  datasource:
+    hibernate:
+      show_sql: true
+      use_sql_comments: true
+    wmp-review:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+
+    wmp-public:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+    wsin:
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wsin_dev?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+
+  mongodb:
+    uri: mongodb://10.0.0.61:28017/?serverSelectionTimeoutMS=5000
+
+  elasticsearch:
+    cluster:
+      nodes: 10.0.0.108:9200,10.0.0.107:9200,10.0.0.127:9200
+
+review:
+  api:
+    # front url for mobile app
+    appUrl: https://internal.example.com/api/review
+    # front url for pc and mweb
+    mwebUrl: http://internal.example.com
+    # SNS share feature use setting
+    useSnsShare: true
+    # danal cdn domain : review2.0
+    imageCdnDomain: https://internal.example.com
+    # danal vod cdn domain : review3.0
+    vodCdnDomain: https://internal.example.com
+
+# resourceRoute configure
+green:
+  resource-routes:
+    escrow:
+      url: http://internal.example.com
+    prod:
+      url: http://internal.example.com
+    user:
+      url: http://internal.example.com
+    front:
+      url: http://internal.example.com
+    upload-aws:
+      url: http://wmpReview-Dev-ELB-55381410.ap-northeast-2.elb.amazonaws.com
+    point:
+      url: http://test.internal.example.com
+    ship:
+      url: http://internal.example.com
+    deal:
+      url: http://internal.example.com
+    front-partner:
+      url: http://internal.example.com
+    wondertalk:
+      url: https://internal.example.com
+  resource-config:
+    read-timeout: 60000
+    connect-timeout: 5000
+
+# 체험단 관련 설정
+experience-group.prod.dcate-code: 4013284
+
+# wkms 키관리 시스템
+wkms:
+  url: http://internal.example.com
+  review:
+    key: dev-review-api
+    token: "<REDACTED>"
+  common:
+    key: wmp_common_cryptokey
+    token: "<REDACTED>"
+
+---
+spring:
+  profiles: qa
+
+  redis:
+    password: "<REDACTED>"
+    cluster:
+      nodes: 10.0.0.166:6379,10.0.0.168:6379,10.0.0.165:6379
+      max-redirects: 3
+    timeout: 5000
+    lettuce:
+      shutdown-timeout: 1000
+
+  datasource:
+    hibernate:
+      show_sql: true
+      use_sql_comments: true
+    wmp-review:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+
+    wmp-public:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+
+    wsin:
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wsin_tst?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+
+  mongodb:
+    uri: mongodb://10.0.0.61:28017/?serverSelectionTimeoutMS=5000
+
+  elasticsearch:
+    cluster:
+      nodes: 10.0.0.124:9200,10.0.0.86:9200,10.0.0.48:9200
+
+review:
+  api:
+    # front url for mobile app
+    appUrl: https://internal.example.com/api/review
+    # front url for pc and mweb
+    mwebUrl: https://internal.example.com
+    # SNS share feature use setting
+    useSnsShare: true
+    # danal cdn domain : review2.0
+    imageCdnDomain: https://internal.example.com
+    # danal vod cdn domain : review3.0
+    vodCdnDomain: https://internal.example.com
+
+# resourceRoute configure
+green:
+  resource-routes:
+    escrow:
+      url: http://internal.example.com
+    prod:
+      url: http://internal.example.com
+    user:
+      url: http://internal.example.com
+    front:
+      url: http://internal.example.com
+    upload-aws:
+      url: http://wmpReview-Dev-ELB-55381410.ap-northeast-2.elb.amazonaws.com
+    point:
+      url: http://test.internal.example.com
+    ship:
+      url: http://internal.example.com
+    deal:
+      url: http://internal.example.com
+    front-partner:
+      url: http://internal.example.com
+    wondertalk:
+      url: https://internal.example.com
+  resource-config:
+    read-timeout: 60000
+    connect-timeout: 5000
+
+# 체험단 관련 설정
+experience-group.prod.dcate-code: 4005898
+
+# 서베이 요약 정보 노출 최소 응답 수
+survey.summary.impression.minimum.answer: 2
+
+# wkms 키관리 시스템
+wkms:
+  url: http://internal.example.com
+  review:
+    key: qa-review-api
+    token: "<REDACTED>"
+  common:
+    key: wmp_common_cryptokey
+    token: "<REDACTED>"
+
+---
+spring:
+  profiles: stg
+
+  redis:
+    password: "<REDACTED>"
+    cluster:
+      nodes: 172.16.0.140:6379,172.16.0.142:6379,172.16.0.141:6379
+      max-redirects: 3
+    timeout: 5000
+    lettuce:
+      shutdown-timeout: 1000
+
+  datasource:
+    hibernate:
+      show_sql: false
+      use_sql_comments: true
+    wmp-review:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+
+    wmp-public:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+
+    wsin:
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://nd-integrated.internal.example.com:3307/wsin_pre?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 5
+        max-total: 10
+        max-idle: 5
+        min-idle: 5
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 3
+
+  mongodb:
+    uri: mongodb://10.0.0.61:28017/?serverSelectionTimeoutMS=5000
+
+  elasticsearch:
+    cluster:
+      nodes: 172.16.0.169:9200,172.16.0.177:9200,172.16.0.181:9200
+
+review:
+  api:
+    # front url for mobile app
+    appUrl: https://internal.example.com/api/review
+    # front url for pc and mweb
+    mwebUrl: http://internal.example.com
+    # SNS share feature use setting
+    useSnsShare: true
+    # danal cdn domain : review2.0
+    imageCdnDomain: https://internal.example.com
+    # danal vod cdn domain : review3.0
+    vodCdnDomain: https://internal.example.com
+
+# resourceRoute configure
+green:
+  resource-routes:
+    escrow:
+      url: http://internal.example.com
+    prod:
+      url: http://internal.example.com
+    user:
+      url: http://internal.example.com
+    front:
+      url: http://internal.example.com
+    upload-aws:
+      url: http://wmpReview-Dev-ELB-55381410.ap-northeast-2.elb.amazonaws.com
+    point:
+      url: http://test.internal.example.com
+    ship:
+      url: http://internal.example.com
+    deal:
+      url: http://internal.example.com
+    front-partner:
+      url: http://internal.example.com
+    wondertalk:
+      url: https://internal.example.com
+  resource-config:
+    read-timeout: 60000
+    connect-timeout: 5000
+
+# 체험단 관련 설정
+experience-group.prod.dcate-code: 4106047
+
+# 서베이 요약 정보 노출 최소 응답 수
+survey.summary.impression.minimum.answer: 2
+
+# wkms 키관리 시스템
+wkms:
+  url: http://internal.example.com
+  review:
+    key: stg-review-api
+    token: "<REDACTED>"
+  common:
+    key: wmp_common_cryptokey
+    token: "<REDACTED>"
+
+---
+spring:
+  profiles: perf
+
+  redis:
+    password: "<REDACTED>"
+    cluster:
+      nodes: 172.16.0.140:6379,172.16.0.142:6379,172.16.0.141:6379
+      max-redirects: 3
+    timeout: 1000
+    lettuce:
+      shutdown-timeout: 1000
+
+  datasource:
+    hibernate:
+      show_sql: false
+      use_sql_comments: true
+    wmp-review:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://172.16.0.45:27000/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 10
+        max-total: 20
+        max-idle: 10
+        min-idle: 10
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 5
+
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://172.16.0.45:27000/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 10
+        max-total: 80
+        max-idle: 80
+        min-idle: 10
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 5000
+        num-tests-per-eviction-run: 8
+
+    wmp-public:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://172.16.0.45:27000/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 10
+        max-total: 20
+        max-idle: 10
+        min-idle: 10
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 5
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://172.16.0.45:27000/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 10
+        max-total: 40
+        max-idle: 10
+        min-idle: 10
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 8
+
+  mongodb:
+    uri: mongodb://10.0.0.61:28017/?serverSelectionTimeoutMS=5000
+
+review:
+  api:
+    # front url for mobile app
+    appUrl: https://internal.example.com/api/review
+    # front url for pc and mweb
+    mwebUrl: http://internal.example.com
+    # SNS share feature use setting
+    useSnsShare: true
+    # danal cdn domain : review2.0
+    imageCdnDomain: https://internal.example.com
+    # danal vod cdn domain : review3.0
+    vodCdnDomain: https://internal.example.com
+
+# resourceRoute configure
+green:
+  resource-routes:
+    escrow:
+      url: http://internal.example.com
+    prod:
+      url: http://internal.example.com
+    user:
+      url: http://internal.example.com
+    front:
+      url: http://internal.example.com
+    upload-aws:
+      url: http://wmpReview-Dev-ELB-55381410.ap-northeast-2.elb.amazonaws.com
+    point:
+      url: http://test.internal.example.com
+    ship:
+      url: http://internal.example.com
+    deal:
+      url: http://internal.example.com
+    wondertalk:
+      url: https://internal.example.com
+  resource-config:
+    read-timeout: 60000
+    connect-timeout: 5000
+
+# 체험단 관련 설정
+experience-group.prod.dcate-code: 4106047
+
+# 서베이 요약 정보 노출 최소 응답 수
+survey.summary.impression.minimum.answer: 2
+
+# wkms 키관리 시스템
+wkms:
+  url: http://internal.example.com
+  review:
+    key: perf-review-api
+    token: "<REDACTED>"
+  common:
+    key: wmp_common_cryptokey
+    token: "<REDACTED>"
+
+---
+spring:
+  profiles: prod
+
+  redis:
+    password: "<REDACTED>"
+    cluster:
+      nodes: 172.16.0.142:6379,172.16.0.143:6379,172.16.0.144:6379,172.16.0.145:6379,172.16.0.146:6379,172.16.0.147:6379,172.16.0.148:6379,172.16.0.149:6379,172.16.0.150:6379
+      max-redirects: 3
+    timeout: 5000
+    lettuce:
+      shutdown-timeout: 1000
+
+  datasource:
+    hibernate:
+      show_sql: false
+      use_sql_comments: true
+    wmp-review:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://192.168.0.39:27000/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 10
+        max-total: 20
+        max-idle: 10
+        min-idle: 10
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 5
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://192.168.0.97:28000/wmp_review?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8mb4_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        connectionInitSqls:
+          - SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 10
+        max-total: 80
+        max-idle: 80
+        min-idle: 10
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 5000
+        num-tests-per-eviction-run: 8
+
+    wmp-public:
+      master:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://192.168.0.39:27000/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 10
+        max-total: 20
+        max-idle: 10
+        min-idle: 10
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 5
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://192.168.0.97:28000/wmp_public?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 10
+        max-total: 40
+        max-idle: 10
+        min-idle: 10
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 8
+
+    wsin:
+      slave:
+        driver-class-name: com.mysql.jdbc.Driver
+        url: jdbc:mysql://192.168.0.130:28000/wsin?useUnicode=true&characterEncoding=utf-8&connectionCollation=utf8_bin&characterSetResults=utf8&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=3000&socketTimeout=30000
+        validation-query: select 1
+        test-on-borrow: true
+        test-while-idle: true
+        validation-query-timeout: 3
+        default-auto-commit: true
+        pool-prepared-statements: true
+        initial-size: 10
+        max-total: 40
+        max-idle: 10
+        min-idle: 10
+        max-wait-millis: 3000
+        min-evictable-idle-time-millis: 55000
+        time-between-eviction-runs-millis: 10000
+        num-tests-per-eviction-run: 8
+
+  mongodb:
+    uri: mongodb://10.0.0.61:28017,10.0.0.62:28017,10.0.0.97:28017/?serverSelectionTimeoutMS=5000
+
+  elasticsearch:
+    cluster:
+      nodes: 172.16.0.117:9200,172.16.0.188:9200,172.16.0.181:9200
+
+review:
+  api:
+    # Route URI for Native App
+    appUrl: https://internal.example.com/api/review
+    # Route URI for Mobile WebApp
+    mwebUrl: https://internal.example.com
+    # SNS share feature use setting
+    useSnsShare: true
+    # danal cdn domain : review2.0, 01 ~ 03 round robin
+    imageCdnDomain: https://internal.example.com,https://internal.example.com,https://internal.example.com
+    # danal vod cdn domain : review3.0
+    vodCdnDomain: https://internal.example.com
+
+# resourceRoute configure
+green:
+  resource-routes:
+    escrow:
+      url: http://internal.example.com
+    prod:
+      url: http://internal.example.com
+    user:
+      url: http://internal.example.com
+    front:
+      url: http://internal.example.com
+    upload-aws:
+      url: http://wmpReview-Prod-ELB-1362377111.ap-northeast-2.elb.amazonaws.com
+    point:
+      url: http://test.internal.example.com
+    ship:
+      url: http://internal.example.com
+    deal:
+      url: http://internal.example.com
+    front-partner:
+      url: http://internal.example.com
+    wondertalk:
+      url: https://internal.example.com
+  resource-config:
+    read-timeout: 60000
+    connect-timeout: 5000
+
+# 체험단 관련 설정
+experience-group.prod.dcate-code: 4107255
+
+# wkms 키관리 시스템
+wkms:
+  url: https://internal.example.com:443
+  review:
+    key: prod-review-api
+    token: "<REDACTED>"
+  common:
+    key: wmp_common_cryptokey
+    token: "<REDACTED>"

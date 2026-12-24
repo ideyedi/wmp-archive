@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.api.mapper.ReviewSlaveMapper">
+
+    <sql id="reviewSnsInfoField">
+        review.review_seq
+        , review.order_no
+        , CASE review.prod_no
+            WHEN 0 THEN NULL
+            ELSE review.prod_no
+          END AS prod_no
+        , review.prod_nm
+        , review.opt_no
+        , review.order_opt_no
+        , review.opt_title
+        , review.review_m_id
+        , review.review_user_id
+        , review.review_user_name
+        , review.blind_yn
+        , review.order_satisfaction * 2 AS total_satisfaction
+        , review.order_satisfaction
+        , review.ship_satisfaction
+        , review.helpful_count
+        , review.like_count
+        , review.del_yn
+        , review.exposure_yn
+        , IF( review.review_m_id = #{mId}, true, false) as is_mine
+        , DATE_FORMAT(review.reg_date, '%Y.%m.%d %H:%i') AS reg_date
+        , DATE_FORMAT(review.modify_date, '%Y.%m.%d %H:%i:%s') AS modify_date
+        , IF(review.content IS NULL OR review.content = '', review.review_content, review.content) AS review_content
+        , review.company_id
+        , review.company_name
+        , review.score
+        , (
+            SELECT GROUP_CONCAT(tt.topic_name ORDER BY tt.topic_name SEPARATOR ',')  AS topicNames
+            FROM tb_topic_review ttr
+            INNER JOIN tb_topic tt ON tt.topic_seq = ttr.topic_seq
+            WHERE ttr.del_yn = 'n'
+              AND ttr.review_seq = review.review_seq
+            GROUP BY ttr.review_seq
+        ) AS topicNames
+        , (
+            SELECT GROUP_CONCAT(CONCAT(tc.gcate_cd, '-', tc.disp_gcate_nm) ORDER BY tc.gcate_cd SEPARATOR ',') as gcateCds
+            FROM tb_category tc
+            INNER JOIN tb_view_category_group_large tvcgl ON tc.gcate_cd = tvcgl.gcate_cd AND tvcgl.use_yn ='y'
+            INNER JOIN tb_view_category_divide tvcd ON tvcd.lcate_cd = tvcgl.lcate_cd AND tvcd.use_yn ='y'
+            INNER JOIN tb_view_basic_prod_info tvbpi ON tvbpi.dcate_cd = tvcd.dcate_cd
+            WHERE tvbpi.prod_no = review.prod_no
+              AND tc.use_yn ='y'
+            GROUP BY tvbpi.prod_no
+        ) AS gcateCds
+        , file.attach_seq
+        , file.attach_type
+        , file.attach_url
+        , file.attach_url AS image_url
+        , file.attach_width
+        , file.attach_height
+        , file.attach_size
+        , DATE_FORMAT(file.modify_date, '%Y.%m.%d %H:%i:%s') AS attach_modify_date
+        , file.thumb_pc_size
+        , file.thumb_pc_url
+        , file.thumb_pc_width
+        , file.thumb_pc_height
+        , file.thumb_mobile_url
+        , file.thumb_mobile_size
+        , file.thumb_mobile_width
+        , file.thumb_mobile_height
+    </sql>
+
+    <resultMap type="reviewInfoDto" id="reviewInfoResultMap">
+        <id column="review_seq" property="reviewSeq"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="prod_no" property="prodNo"/>
+        <result column="prod_nm" property="prodNm"/>
+        <result column="opt_no" property="optNo"/>
+        <result column="order_opt_no" property="orderOptNo"/>
+        <result column="opt_title" property="optTitle"/>
+        <result column="review_m_id" property="reviewMId"/>
+        <result column="review_user_id" property="reviewUserId"/>
+        <result column="review_user_name" property="reviewUserName"/>
+        <result column="review_content" property="reviewContent"/>
+        <result column="helpful_count" property="helpfulCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="total_satisfaction" property="totalSatisfaction"/>
+        <result column="order_satisfaction" property="orderSatisfaction"/>
+        <result column="ship_satisfaction" property="shipSatisfaction"/>
+        <result column="company_id" property="companyId"/>
+        <result column="company_name" property="companyName"/>
+        <result column="reg_date" property="regDate"/>
+        <result column="modify_date" property="modifyDate"/>
+        <result column="like_seq" property="likeSeq"/>
+        <result column="del_Yn" property="delYn"/>
+        <result column="exposure_yn" property="exposureYn"/>
+        <result column="blind_Yn" property="blindYn"/>
+        <result column="score" property="score"/>
+        <result column="topicNames" property="topicNames"/>
+        <result column="gcateCds" property="gcateCds"/>
+        <result column="is_mine" property="isMine" javaType="java.lang.Boolean"/>
+        <collection property="reviewFileInfoDtoList" ofType="reviewFileInfoDto">
+            <id column="attach_seq" property="attachSeq"/>
+            <result column="attach_url" property="attachUrl"/>
+            <result column="image_url" property="imageUrl"/>
+            <result column="attach_type" property="attachType"/>
+            <result column="attach_size" property="attachSize"/>
+            <result column="attach_width" property="attachWidth"/>
+            <result column="attach_height" property="attachHeight"/>
+            <result column="attach_modify_date" property="attachModifyDate"/>
+            <result column="thumb_pc_url" property="pcThumbImageUrl"/>
+            <result column="thumb_pc_size" property="pcThumbImageSize"/>
+            <result column="thumb_pc_width" property="pcThumbImageWidth"/>
+            <result column="thumb_pc_height" property="pcThumbImageHeight"/>
+            <result column="thumb_mobile_url" property="mobileThumbImageUrl"/>
+            <result column="thumb_mobile_size" property="mobileThumbImageSize"/>
+            <result column="thumb_mobile_width" property="mobileThumbImageWidth"/>
+            <result column="thumb_mobile_height" property="mobileThumbImageHeight"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectReviewInfo" parameterType="reviewSnsInfoParamV4" resultMap="reviewInfoResultMap">
+        SELECT
+        <include refid="reviewSnsInfoField"/>
+        FROM tb_review as review
+        LEFT JOIN tb_review_attachfile as file ON file.review_seq = review.review_seq
+                  AND file.del_yn = 'n'
+                <if test="isImageTypeOnly == true">
+                  AND file.attach_type = 'IMG'
+                </if>
+        WHERE
+          review.review_seq = #{reviewSeq}
+        ORDER BY file.sort_no
+    </select>
+
+    <select id="selectOneReview" parameterType="Long" resultType="reviewInfoDto">
+        select
+            `review_seq`,
+            `order_no`,
+            `prod_no`,
+            `prod_nm`,
+            `opt_no`,
+            `opt_title`,
+            IF(`content` IS NULL OR `content` = '', `review_content`, `content`) AS `review_content`,
+            `review_m_id`,
+            `review_user_id`,
+            `review_user_name`,
+            `company_id`,
+            `company_name`,
+            `blind_yn`,
+            `exposure_yn`,
+            `report_count`,
+            `like_count`,
+            `total_satisfaction`,
+            `order_satisfaction`,
+            `ship_satisfaction`,
+            `user_agent_cd`,
+            `attach_count`,
+            `del_yn`,
+            DATE_FORMAT(reg_date, '%Y.%m.%d %H:%i') AS reg_date,
+            DATE_FORMAT(reg_date, '%Y.%m.%d %H:%i') AS modify_date
+        from
+          tb_review
+        where
+          review_seq = #{reviewSeq}
+    </select>
+
+</mapper>

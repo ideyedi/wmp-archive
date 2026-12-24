@@ -1,0 +1,6 @@
+ssl                       on;
+ssl_certificate           /opt/ssl/{{ nginx.ssl }}_crt.pem;
+ssl_certificate_key       /opt/ssl/{{ nginx.ssl }}_key.pem;
+ssl_protocols             TLSv1 TLSv1.1 TLSv1.2;
+ssl_ciphers               ALL:!ADH:!EXPORT56:+HIGH:+MEDIUM:-SSLv2:+SSLv3:+TLSv1:+EXP:+eNULL:!DHE:!DH:!AECDH:!AECDHE:!EXPORT:!RC4:!DES-CBC-SHA;
+ssl_prefer_server_ciphers on;

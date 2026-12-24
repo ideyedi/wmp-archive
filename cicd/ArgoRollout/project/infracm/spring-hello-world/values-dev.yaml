@@ -1,0 +1,67 @@
+image:
+  tag: develop
+  pullPolicy: Always
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.class: nginx                  # 일반적인 경우에는 이걸 사용
+    # kubernetes.io/ingress.class: nginx-edge-nodeport    # hybrid 라면 이걸 사용
+  hosts:
+    - host: internal.example.com
+      paths: ["/"]
+    - host: internal.example.com
+      paths: ["/"]      
+  tls:
+    - secretName: internal.example.com
+      hosts:
+        - internal.example.com
+    - secretName: internal.example.com
+      hosts:
+        - internal.example.com
+resources:
+  limits:
+    cpu: 1000m
+    memory: 2048Mi
+  requests:
+    cpu: 1000m
+    memory: 2048Mi
+
+spring:
+  profiles:
+    active: dev
+  env:
+    CATALINA_OPTS: "-Dspring.profiles.active=dev"
+
+healthcheck:
+  enabled: false
+  path: /servicemanager/health
+  initialDelaySeconds: 100
+  timeoutSeconds: 3
+  failureThreshold: 5
+
+# 톰켓을 사용할 경우 true 사용하지 않을경우 false
+tomcat:
+  enable: true
+
+pinpoint:
+  enabled: true
+
+## http://internal.example.com/browse/SYS-7515
+## 위 이슈가 해결되면 필요없음
+## dev 환경의 KAFKA_APPENDER 를 사용하면 DNS ACL 에 의해 IDC 외부망 에서는 응답이 없음
+hostAliases:
+- ip: 10.0.0.7
+  hostnames:
+    - nd-log-mq.internal.example.com
+
+# 멀티 클러스터에 hybrid 로 구성하려면 enabled
+# f5 BIG-IP 에 VirtualServer, Pool 을 생성
+bigip:
+  enabled: false
+  environment: development
+  hostname: 'internal.example.com'
+  address: '10.107.30.xx' # vip
+  nodeNamePattern:
+    - 'dev.example.internal'
+    - 'gke'
+    - 'aks'

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.dao.wmp_review.mapper.ReviewSlaveFollowRecommendMapper">
+    <select id="selectReviewFollowRecommendInfoList" parameterType="com.wemakeprice.review.api.admin.follow.v4.dto.ReviewFollowRecommendParam" resultType="com.wemakeprice.review.api.admin.follow.v4.dto.ReviewFollowRecommendDto">
+        /** review-api.ReviewSlaveFollowRecommendMapper.selectReviewFollowRecommendInfoList **/
+        SELECT
+          tru.recommend_seq as recommendSeq,
+          tru.priority ,
+          tru.m_id AS mId,
+          DATE_FORMAT(
+          tru.disp_start_dt, '%Y-%m-%d %H:%i'
+          ) AS dispStartDt,
+          DATE_FORMAT(
+          tru.disp_end_dt, '%Y-%m-%d %H:%i'
+          ) AS dispEndDt,
+          tru.use_yn AS useYn,
+          (
+              SELECT
+                COUNT(1)
+              FROM
+                wmp_review.tb_review tr
+              WHERE
+                tr.review_m_id  = tru.m_id
+          ) AS feedCount,
+          tu.nickname AS nickname,
+          tru.reg_emp_nm AS regEmpNm,
+          tru.chg_emp_nm AS chgEmpNm,
+          DATE_FORMAT(tru .reg_dt, '%Y-%m-%d %H:%i') AS regDt,
+          DATE_FORMAT(tru .chg_dt, '%Y-%m-%d %H:%i') AS chgDt
+        FROM wmp_review.tb_recommend_user tru
+        LEFT OUTER JOIN  wmp_review.tb_user tu ON tu.m_id = tru.m_id
+        WHERE
+          tru.disp_end_dt <![CDATA[ >= ]]> CONCAT(#{dispStartDt}, ' 00:00')
+          AND tru.disp_start_dt <![CDATA[ <= ]]> CONCAT(#{dispEndDt}, ' 23:59')
+        <if test = '"MID".equals(searchType) and mId != 0'>
+          AND tru.m_id = #{mId}
+        </if>
+        <if test = '"NICKNAME".equals(searchType)'>
+          AND tu.nickname LIKE concat(#{nickname}, '%')
+        </if>
+        <if test = 'useYn != null and !"".equals(useYn)'>
+          AND tru.use_yn = #{useYn}
+        </if>
+        ORDER BY tru.recommend_seq ASC, tru.priority ASC
+    </select>
+</mapper>

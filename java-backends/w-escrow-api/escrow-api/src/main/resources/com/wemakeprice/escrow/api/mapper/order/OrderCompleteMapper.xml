@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderCompleteMapper">
+
+
+    <!--
+        주문완료 배송정보 조회
+    -->
+    <select id="selectOrderCompleteShipInfo" resultType="com.wemakeprice.escrow.common.dto.order.complete.OrderCompleteShipInfo">
+
+        SELECT /** ID:songyjun_0401_OrderCompleteMapper_selectOrderCompleteShipInfo 주문완료배송정보조회 */
+                sa.receiver_nm          AS receiver_nm
+                , sa.phone                AS phone
+                , sa.addr1                AS addr1
+                , sa.addr2                AS addr2
+                , sa.zipcode              AS zipcode
+                , sa.road_addr1           AS road_addr1
+                , sa.road_addr2           AS road_addr2
+                , sa.message              AS message
+                , sa.door_access          AS door_access
+                , sa.door_access_extra    AS door_access_extra
+        FROM shipping_address sa
+          ,  shipping sp
+        WHERE sa.ship_addr_no = #{shipAddrNo}
+        AND sp.ship_addr_no = sa.ship_addr_no
+        AND sp.m_id = #{mid}
+        LIMIT 1
+
+    </select>
+
+
+    <!--
+        주문완료 결제정보 조회
+    -->
+    <select id="selectOrderCompletePaymentInfo" resultType="com.wemakeprice.escrow.common.dto.order.complete.OrderCompletePaymentInfo">
+
+        SELECT /** OrderCompleteMapper_selectOrderCompletePaymentInfo 주문완료결제정보조회 */
+            p.parent_method_cd         AS parent_method_cd
+            , p.method_cd                AS method_cd
+            , (SELECT method_nm FROM payment_method
+               WHERE method_cd = (CASE WHEN p.method_cd = 'WDPY' AND p.easy_method_detail_cd != ''
+                                       THEN p.easy_method_detail_cd ELSE p.method_cd END)) AS method_nm
+            , p.easy_method_cd as easy_method_cd
+            , p.easy_method_detail_cd as easy_method_detail_cd
+            , p.easy_method_pg_cd as easy_method_pg_cd
+            , p.card_quota                AS card_quota
+            , p.card_interest_yn          AS card_interest_yn
+            , p.vbank_no                  AS vbank_no
+            , DATE_FORMAT(p.vbank_expire_dt, '%Y.%m.%d %H:%i')           AS vbank_expire_dt
+            , ps.pg_amount                AS pg_amount
+            , ps.point_amount             AS point_amount
+            , pur.nonmember_order_yn      AS nonmember_order_yn
+            , pur.cart_path_no            AS cart_path_no
+        FROM
+             payment_seed ps
+            INNER JOIN payment p ON ps.payment_no = p.payment_no
+            INNER JOIN purchase pur ON ps.payment_no = pur.payment_no
+        WHERE pur.purchase_no = #{purchaseNo}
+        AND pur.m_id = #{mid}
+
+    </select>
+
+    <!--
+        주문완료 구매정보 조회
+    -->
+    <select id="selectOrderCompletePurchaseInfo" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.Purchase">
+        SELECT /** ID:songyjun_0403_OrderCompleteMapper_selectOrderCompletePurchaseInfo 구매정보조회 */
+            purchase_no,
+            payment_no,
+            tot_prod_price,
+            tot_ship_price,
+            tot_prod_discount,
+            tot_ship_discount,
+            cart_discount_price,
+            tot_payment_price,
+            pg_payment_price,
+            point_payment_price,
+            m_id,
+            nonmember_order_yn,
+            buyer_nm,
+            sender_nm,
+            buyer_phone,
+            chg_dt,
+            DATE_FORMAT(order_dt,'%Y-%m-%d %H:%i:%s')  AS order_dt
+        FROM
+          purchase
+        WHERE purchase_no = #{purchaseNo}
+    </select>
+
+    <!--
+    주문완료 마트정보 조회
+    -->
+    <select id="selectOrderCompletePurchaseMartInfo" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.PurchaseMart">
+        SELECT /** ID:songyjun_0403_OrderCompleteMapper_selectOrderCompletePurchaseMartInfo 마트정보조회 */
+            purchase_no,
+            mart_type,
+            branch_id,
+            branch_name,
+            delivery_start_dt,
+            delivery_end_dt,
+            delivery_id,
+            agree_alter_prod
+        FROM
+          tb_purchase_mart
+        WHERE purchase_no = #{purchaseNo}
+    </select>
+
+    <!--
+        주문완료 주문상품 조회
+    -->
+    <select id="selectOrderCompleteProdInfo" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.OrderProd">
+        SELECT /** ID:songyjun_0404_OrderCompleteMapper_selectOrderCompleteProdInfo 주문상품정보 조회 */
+            order_no,
+            purchase_no,
+            bundle_no,
+            deal_no,
+            prod_no,
+            prod_nm,
+            prod_qty,
+            prod_price,
+            order_price,
+            discount_price,
+            partner_id,
+            trade_type,
+            tax_yn,
+            seller_prod_cd,
+            md_emp_no,
+            platform,
+            affiliate_cd,
+            commission_type,
+            commission_rate,
+            commission_price,
+            cost_price,
+            opt_sel_use_yn,
+            opt_txt_use_yn,
+            lcate_cd,
+            mcate_cd,
+            scate_cd,
+            dcate_cd,
+            prod_type,
+            mall_type,
+            reg_dt,
+            chg_dt
+        FROM
+          order_prod
+        WHERE purchase_no = #{purchaseNo}
+    </select>
+
+    <select id="selectOrderCompleteOrderOpt" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.OrderOpt">
+        SELECT /** ID:songyjun_0405_OrderCompleteMapper_selectOrderCompleteOrderOpt */
+            order_opt_no,
+            order_no,
+            opt_no,
+            sopt1_title,
+            sopt1_val,
+            CONCAT(IFNULL(sopt2_title,''), IFNULL(sopt2_titles,'')) AS sopt2_title,
+            sopt2_val,
+            topt1_title,
+            topt1_val,
+            topt2_title,
+            topt2_val,
+            opt_qty,
+            seller_opt_cd,
+            stock_buy_no,
+            reg_dt,
+            opt_price AS link_price_opt_price
+        FROM
+          order_opt
+        WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="selectOrderCompleteBundle" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.Bundle">
+        SELECT /** ID:songyjun_0407_OrderCompleteMapper_selectOrderCompleteBundle 구매번들조회 */
+            bundle_no,
+            purchase_no,
+            discount_price,
+            original_ship_price,
+            ship_price,
+            ship_policy_no,
+            bundle_kind,
+            ship_method,
+            prepayment_yn,
+            ship_type,
+            ship_fee,
+            free_condition,
+            diff_yn,
+            diff_count,
+            claim_ship_fee,
+            chg_dt
+        FROM
+          bundle
+        WHERE purchase_no = #{purcahseNo}
+    </select>
+
+    <!--
+        제휴마케팅 연동 여부 정보 update
+    -->
+    <update id="updateOrderProdExtLink" parameterType="java.util.List">
+        update /** OrderProdExt updateOrderProdExtLink 제휴마케팅 연동정보 업데이트 */
+            order_prod_ext
+        set
+            affiliate_link_yn = 'Y'
+        where
+            order_no IN
+        <foreach collection="orderNoList" item="item" index="index" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </update>
+
+    <!--
+        주문완료 선물하기 정보 조회
+     -->
+    <resultMap id="giftMap" type="com.wemakeprice.escrow.common.dto.prod.Gift">
+        <result property="giftNo" column="gift_no" />
+        <result property="purchaseNo" column="purchase_no" />
+        <result property="shareKey" column="share_key" />
+        <result property="giftStatus" column="gift_status" />
+        <result property="giftChannelType" column="gift_channel_type" />
+        <result property="cardMessage" column="card_message" />
+        <result property="cardTemplate" column="card_template" />
+        <result property="receiverNm" column="receiver_nm" typeHandler="NameCryptoTypeHandler"/>
+        <result property="receiveLimitDt" column="receive_limit_dt" />
+    </resultMap>
+
+    <select id="selectOrderCompleteGiftInfo" parameterType="long" resultMap="giftMap">
+        SELECT /** OrderCompleteMapper_selectOrderCompleteGiftInfo 선물하기 정보 조회 */
+            gift_no,
+            purchase_no,
+            share_key,
+            gift_status,
+            gift_channel_type,
+            card_message,
+            card_template,
+            receiver_nm,
+            receive_limit_dt
+        FROM
+            tb_gift
+        WHERE purchase_no = #{purchaseNo}
+    </select>
+</mapper>

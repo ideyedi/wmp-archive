@@ -1,0 +1,33 @@
+ifndef::snippets[]
+:snippets: ../../../../../../build/generated-snippets
+endif::[]
+
+=== 서베이 - 질문 중복확인 API(v2.1)
+해당 API는 다음의 기능에서 사용된다.
+
+- W어드민 "고객관리 > 상품 질문 등록/수정" 질문명 중복확인
+- W어드민 "고객관리 > 고객 질문 등록/수정" 관리 질문명 중복확인
+
+==== 요청
+
+include::{snippets}/admin-survey-question-existManagedName-v2.1/curl-request.adoc[]
+
+include::{snippets}/admin-survey-question-existManagedName-v2.1/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/admin-survey-question-existManagedName-v2.1/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/admin-survey-question-existManagedName-v2.1/request-headers.adoc[]
+
+===== 쿼리
+
+include::{snippets}/admin-survey-question-existManagedName-v2.1/request-parameters.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/admin-survey-question-existManagedName-v2.1/response-fields.adoc[]

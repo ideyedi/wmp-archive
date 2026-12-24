@@ -1,0 +1,4 @@
+tomcat_port: "{{conf.Service.Connector.port}}"
+full_hostname: "{{ inventory_hostname }}.internal.example.org"
+jmx_user: "wmp_jmx"
+jmx_pass: "wmp_jmx123!@#"

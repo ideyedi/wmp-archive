@@ -1,0 +1,55 @@
+git_url: https://internal.example.com/scm/bill/attendance-batch.git
+build: gradleWrapper
+# null : 컴파일 진행하지 않음
+# gradle
+# gradle5
+# gradlePoint
+# gradleWrapper
+# gradleWrapper_noTest
+# maven
+# npm
+
+output: output
+# gralde 멀티 프로젝트인 경우에 사용
+
+build_tool_Version: none
+# build: maven 인 경우 maven version 지정
+
+testresultDependency: false
+# true: test 실패시 빌드 실패처리
+# false: test 결과 참조하지 않음
+
+tagging:
+# null : git tag 진행
+# none : git tag 진행하지 않음
+# FRONT_VER, ESCROW_VER ... 지정된 파라미터 값으로 addShortText 에 버전 기입
+
+sonar: GradleSingle
+# 빌드시 jacoco에 사용
+# GradleSingle
+# Maven
+# GradleMulti
+
+webhook: true
+# true: webhook 설정 추가
+# false : webhook 설정 않함
+
+lockname: PROFILE-batch
+# null : lock 설정 하지 않음
+# PROFILE-batch : 분산배치 용 lock
+# PROFILE-static : static 용 lock
+# PROFILE-{name} : 동시 배포 되면 안되는 것은 각 프로젝트에 name 을 맞춰주면 됨
+# PROFILE-label : front, wgw 등 동시에 최대 2개만 배포 하도록 lock_label 사용
+
+max_deploy: true
+# true : 동시배포
+# false : 순차배포
+
+salt_func:
+    - state.apply
+    - state.apply
+salt_args:
+    - "deploy.batch 'pillar={project: BATCH_PROJECT, profile: BATCH_PROFILE}'"
+    - "rsync.deploy 'pillar={project: BATCH_PROJECT, profile: BATCH_PROFILE, app_path: /opt/jar, sub_dir: jar }'"
+
+# salt_func, salt_args 가 쌍으로 한대씩 멀티 salt 진행

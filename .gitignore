@@ -1,0 +1,57 @@
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.tfvars
+*.tfstate
+*.tfstate.*
+ci_infracm
+id_rsa*
+id_ed25519*
+
+# Binaries / Archives
+*.jar
+*.war
+*.ear
+*.rpm
+*.deb
+*.tar
+*.gz
+*.tgz
+*.bz2
+*.xz
+*.zip
+*.7z
+*.rar
+*.mp4
+*.sqlite
+*.sqlite3
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Java / Gradle
+build/
+.gradle/
+HELP.md
+*.log

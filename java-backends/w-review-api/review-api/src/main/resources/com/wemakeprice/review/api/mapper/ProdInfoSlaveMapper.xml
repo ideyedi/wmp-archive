@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.api.mapper.ProdInfoSlaveMapper">
+
+    <select id="getReviewProdInfo" parameterType="Long" resultType="reviewProdInfo">
+        SELECT
+            prod_no,
+            total_point,
+            total_review_count,
+            photo_count,
+            del_yn,
+            DATE_FORMAT(reg_date, '%Y-%m-%d %H:%i:%s') AS reg_date,
+            DATE_FORMAT(modify_date, '%Y-%m-%d %H:%i:%s') AS modify_date
+        FROM tb_review_prod_info
+        WHERE prod_no = #{prodNo}
+        LIMIT 1
+    </select>
+
+    <!-- 딜에 포함하는 구매후기 관련 건수 정보 조회: 상품 전체 Sum -->
+    <select id="getReviewDealInfo" parameterType="Long" resultType="reviewProdInfo">
+        SELECT
+            deal_map.deal_no AS dealNo,
+            SUM(total_review_count) AS totalReviewCount,
+            SUM(photo_count) AS photoCount,
+            SUM(total_point) AS totalPoint
+        FROM tb_review_prod_info AS prod
+          INNER JOIN wmp_public.deal_prod deal_map
+            ON prod.prod_no = deal_map.prod_no
+          INNER JOIN wmp_public.prod pprod
+            ON pprod.prod_no = deal_map.prod_no
+        WHERE deal_map.deal_no = #{dealNo}
+          AND deal_map.use_yn = 'Y'
+          AND pprod.sale_end_dt > now()
+          AND pprod.disp_yn = 'Y'
+        GROUP BY
+          deal_map.deal_no
+    </select>
+
+    <select id="getProdReviewListTotalCnt" resultType="Integer" parameterType="prodInfoParam">
+        SELECT
+        COUNT(`review`.`review_seq`) AS cnt
+        FROM tb_review review
+        LEFT OUTER JOIN tb_review_attachfile attachfile
+        ON review.review_seq = attachfile.review_seq AND attachfile.del_yn = 'n'
+        LEFT OUTER JOIN tb_review_report report
+        ON review.review_seq = report.review_seq AND report.report_m_id = #{mId} AND report.del_yn = 'n'
+        WHERE review.del_yn = 'n'
+        AND review.blind_yn = 'n'
+        AND review.exposure_yn = 'y'
+        <choose>
+            <when test='prodNo != null'>
+                AND review.prod_no = #{prodNo}
+            </when>
+            <when test='prodNoList != null and prodNoList.size > 0'>
+                AND review.prod_no IN
+                <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </when>
+        </choose>
+
+        <if test='offset != null and offset != 0'>
+            <choose>
+                <when test='sortCd == "1"'>
+                    AND review.total_satisfaction &lt;= (SELECT total_satisfaction FROM tb_review WHERE review_seq =
+                    #{offset})
+                    AND review.review_seq NOT IN (
+                    SELECT
+                    review_seq
+                    FROM tb_review
+                    WHERE del_yn = 'n'
+                    AND blind_yn = 'n'
+                    AND review_seq &gt;= #{offset}
+                    AND exposure_yn = 'y'
+                    AND total_satisfaction = (SELECT total_satisfaction FROM tb_review WHERE review_seq = #{offset})
+                    <choose>
+                        <when test='prodNo != null'>
+                            AND prod_no = #{prodNo}
+                        </when>
+                        <when test='prodNoList != null and prodNoList.size > 0'>
+                            AND prod_no IN
+                            <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">
+                                #{item}
+                            </foreach>
+                        </when>
+                    </choose>
+                    )
+                </when>
+                <when test='sortCd == "2"'>
+                    <![CDATA[
+                        AND review.review_seq < #{offset}
+                        ]]>
+                </when>
+                <when test='sortCd == "3"'>
+                    AND IFNULL(review.score, 0) &lt;= IFNULL((SELECT score FROM tb_review WHERE review_seq = #{offset}),
+                    0)
+                    AND review.review_seq NOT IN(
+                    SELECT
+                    review_.review_seq
+                    FROM tb_review review_
+                    WHERE del_yn = 'n'
+                    AND blind_yn = 'n'
+                    AND exposure_yn = 'y'
+                    AND review_.review_seq &gt;= #{offset}
+                    AND IFNULL(review_.score, 0) = IFNULL((SELECT score FROM tb_review WHERE review_seq = #{offset}), 0)
+                    <choose>
+                        <when test='prodNo != null'>
+                            AND prod_no = #{prodNo}
+                        </when>
+                        <when test='prodNoList != null and prodNoList.size > 0'>
+                            AND prod_no IN
+                            <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">
+                                #{item}
+                            </foreach>
+                        </when>
+                    </choose>
+                    )
+                </when>
+            </choose>
+        </if>
+
+        <if test='outputType == "2"'>
+            <![CDATA[
+                AND review.attach_count > 0
+                ]]>
+        </if>
+    </select>
+
+    <select id="getDealReviewListTotalCnt" resultType="Integer" parameterType="prodInfoParam">
+        SELECT
+        COUNT(`review`.`review_seq`) AS cnt
+        FROM tb_review review
+        INNER JOIN wmp_public.deal_prod pmap
+        ON review.prod_no = pmap.prod_no AND pmap.deal_no = #{dealNo}
+        INNER JOIN wmp_public.prod pprod
+        ON review.prod_no = pprod.prod_no AND pmap.use_yn = 'Y' AND pprod.sale_end_dt > NOW()
+        LEFT OUTER JOIN tb_review_attachfile attachfile
+        ON review.review_seq = attachfile.review_seq AND attachfile.del_yn = 'n'
+        LEFT OUTER JOIN tb_review_report report
+        ON review.review_seq = report.review_seq AND report.report_m_id = #{mId} AND report.del_yn = 'n'
+        WHERE review.del_yn = 'n'
+        AND review.blind_yn = 'n'
+        AND review.exposure_yn = 'y'
+        <if test='outputType == "2"'>
+            <![CDATA[
+                AND review.attach_count > 0
+                ]]>
+        </if>
+    </select>
+
+    <select id="getProdReviewList" resultType="com.wemakeprice.review.dto.model.ProdInfoReviewTabInfo"
+            parameterType="prodInfoParam">
+        SELECT
+        `review`.`review_seq`,
+        `review`.`order_satisfaction`,
+        DATE_FORMAT(`review`.`reg_date`, '%Y.%m.%d %H:%i') AS `reg_date`,
+        `review`.`like_count` AS `reviewLikeCount`,
+        `review`.`prod_no` AS `orderInfo.prodNo`,
+        `review`.`prod_nm` AS `orderInfo.prodNm`,
+        `review`.`opt_no` AS `orderInfo.optNo`,
+        `review`.`opt_title` AS `orderInfo.optTitle`,
+        `review`.`order_no` AS `orderInfo.orderNo`,
+        `review`.`review_user_id` AS `userId`,
+        IF(`review`.`content` IS NULL OR `review`.`content` = '', `review`.`review_content`, `review`.`content`) AS
+        `content`,
+        `review`.`total_satisfaction` AS `totalSatisfaction`,
+        `attachfile`.`attach_seq` AS `image.attachSeq`,
+        `attachfile`.`attach_url` AS `image.url`,
+        `attachfile`.`attach_width` AS `image.width`,
+        `attachfile`.`attach_height` AS `image.height`,
+        `attachfile`.`attach_seq` AS `thumbImage.attachSeq`,
+        `attachfile`.`thumb_pc_url` AS `thumbImage.url`,
+        `attachfile`.`thumb_pc_width` AS `thumbImage.width`,
+        `attachfile`.`thumb_pc_height` AS `thumbImage.height`,
+        `attachfile`.`attach_seq` AS `mobileThumbImage.attachSeq`,
+        `attachfile`.`thumb_mobile_url` AS `mobileThumbImage.url`,
+        `attachfile`.`thumb_mobile_width` AS `mobileThumbImage.width`,
+        `attachfile`.`thumb_mobile_height` AS `mobileThumbImage.height`,
+        IF(`review`.`review_m_id` = #{mId} , true, false) AS `isMine`,
+        IF(`report`.`report_seq` , true, false) AS `isReported`,
+        IF(`review`.`experience_group_yn` = 'Y', true, false) AS `isExperienceGroup`,
+        IF(ranking.ranking IS NULL OR ranking.ranking > 1000, NULL,
+        CONCAT('top',
+        (CASE
+        WHEN ranking.ranking >= 1 AND 10 >= ranking.ranking
+        THEN ranking.ranking
+        WHEN 50 >= ranking.ranking
+        THEN 50
+        WHEN 100 >= ranking.ranking
+        THEN 100
+        WHEN 500 >= ranking.ranking
+        THEN 500
+        WHEN 1000 >= ranking.ranking
+        THEN 1000
+        END)
+        )
+        ) AS `rankingBadge`
+        FROM tb_review review
+        LEFT OUTER JOIN tb_review_attachfile attachfile
+        ON review.review_seq = attachfile.review_seq AND attachfile.del_yn = 'n'
+        LEFT OUTER JOIN tb_review_report report
+        ON review.review_seq = report.review_seq AND report.report_m_id = #{mId} AND report.del_yn = 'n'
+        LEFT OUTER JOIN tb_user_ranking_daily ranking
+        ON review.review_m_id = ranking.m_id
+        AND ranking.ranking_date = #{rankingDate}
+        WHERE review.del_yn = 'n'
+        AND review.blind_yn = 'n'
+        AND review.exposure_yn = 'y'
+        <choose>
+            <when test='prodNo != null'>
+                AND review.prod_no = #{prodNo}
+            </when>
+            <when test='prodNoList != null and prodNoList.size > 0'>
+                AND review.prod_no IN
+                <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">
+                    #{item}
+                </foreach>
+            </when>
+        </choose>
+
+        <if test='offset != null and offset != 0'>
+            <choose>
+                <when test='sortCd == "1"'>
+                    AND review.total_satisfaction &lt;= (SELECT total_satisfaction FROM tb_review WHERE review_seq =
+                    #{offset})
+                    AND review.review_seq NOT IN(
+                    SELECT
+                    review_seq
+                    FROM tb_review
+                    WHERE del_yn = 'n'
+                    AND blind_yn = 'n'
+                    AND exposure_yn = 'y'
+                    AND review_seq &gt;= #{offset}
+                    AND total_satisfaction = (SELECT total_satisfaction FROM tb_review WHERE review_seq = #{offset})
+                    <choose>
+                        <when test='prodNo != null'>
+                            AND prod_no = #{prodNo}
+                        </when>
+                        <when test='prodNoList != null and prodNoList.size > 0'>
+                            AND prod_no IN
+                            <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">
+                                #{item}
+                            </foreach>
+                        </when>
+                    </choose>
+                    )
+                </when>
+                <when test='sortCd == "2"'>
+                    <![CDATA[
+                        AND review.review_seq < #{offset}
+                        ]]>
+                </when>
+                <when test='sortCd == "3"'>
+                    AND IFNULL(review.score, 0) &lt;= IFNULL((SELECT score FROM tb_review WHERE review_seq = #{offset}),
+                    0)
+                    AND review.review_seq NOT IN(
+                    SELECT
+                    review_.review_seq
+                    FROM tb_review review_
+                    WHERE del_yn = 'n'
+                    AND blind_yn = 'n'
+                    AND exposure_yn = 'y'
+                    AND review_.review_seq &gt;= #{offset}
+                    AND IFNULL(review_.score, 0) = IFNULL((SELECT score FROM tb_review WHERE review_seq = #{offset}), 0)
+                    <choose>
+                        <when test='prodNo != null'>
+                            AND prod_no = #{prodNo}
+                        </when>
+                        <when test='prodNoList != null and prodNoList.size > 0'>
+                            AND prod_no IN
+                            <foreach collection="prodNoList" item="item" index="index" separator="," open="(" close=")">
+                                #{item}
+                            </foreach>
+                        </when>
+                    </choose>
+                    )
+                </when>
+            </choose>
+        </if>
+
+        <if test='outputType == "2"'>
+            <![CDATA[
+                AND review.attach_count > 0
+                ]]>
+        </if>
+
+        ORDER BY
+        <choose>
+            <when test='sortCd == "1"'>
+                review.total_satisfaction DESC,
+            </when>
+            <when test='sortCd == "3"'>
+                review.score DESC,
+            </when>
+        </choose>
+        review.review_seq DESC
+        LIMIT
+        <if test='limitStart != null'>
+            #{limitStart},
+        </if>
+        #{limit}
+    </select>
+
+    <select id="getDealReviewList" resultType="com.wemakeprice.review.dto.model.ProdInfoReviewTabInfo"
+            parameterType="prodInfoParam">
+        SELECT
+        `review`.`review_seq`,
+        `review`.`order_satisfaction`,
+        DATE_FORMAT(`review`.`reg_date`, '%Y.%m.%d %H:%i') AS `reg_date`,
+        `review`.`like_count` AS `reviewLikeCount`,
+        `review`.`prod_no` AS `orderInfo.prodNo`,
+        `review`.`prod_nm` AS `orderInfo.prodNm`,
+        `review`.`opt_no` AS `orderInfo.optNo`,
+        `review`.`opt_title` AS `orderInfo.optTitle`,
+        `review`.`order_no` AS `orderInfo.orderNo`,
+        `review`.`review_user_id` AS `userId`,
+        IF(`review`.`content` IS NULL OR `review`.`content` = '', `review`.`review_content`, `review`.`content`) AS
+        `content`,
+        `review`.`total_satisfaction` AS `totalSatisfaction`,
+        `attachfile`.`attach_seq` AS `image.attachSeq`,
+        `attachfile`.`attach_url` AS `image.url`,
+        `attachfile`.`attach_width` AS `image.width`,
+        `attachfile`.`attach_height` AS `image.height`,
+        `attachfile`.`attach_seq` AS `thumbImage.attachSeq`,
+        `attachfile`.`thumb_pc_url` AS `thumbImage.url`,
+        `attachfile`.`thumb_pc_width` AS `thumbImage.width`,
+        `attachfile`.`thumb_pc_height` AS `thumbImage.height`,
+        `attachfile`.`attach_seq` AS `mobileThumbImage.attachSeq`,
+        `attachfile`.`thumb_mobile_url` AS `mobileThumbImage.url`,
+        `attachfile`.`thumb_mobile_width` AS `mobileThumbImage.width`,
+        `attachfile`.`thumb_mobile_height` AS `mobileThumbImage.height`,
+        IF(`review`.`review_m_id` = #{mId} , true, false) AS `isMine`,
+        IF(`report`.`report_seq` , true, false) AS `isReported`,
+        IF(`review`.`experience_group_yn` = 'y', true, false) AS `isExperienceGroup`,
+        IF(ranking.ranking IS NULL OR ranking.ranking > 1000, NULL,
+        CONCAT('top',
+        (CASE
+        WHEN ranking.ranking >= 1 AND 10 >= ranking.ranking
+        THEN ranking.ranking
+        WHEN 50 >= ranking.ranking
+        THEN 50
+        WHEN 100 >= ranking.ranking
+        THEN 100
+        WHEN 500 >= ranking.ranking
+        THEN 500
+        WHEN 1000 >= ranking.ranking
+        THEN 1000
+        END)
+        )
+        ) AS `rankingBadge`
+        FROM tb_review review
+        INNER JOIN wmp_public.deal_prod pmap
+        ON review.prod_no = pmap.prod_no AND pmap.deal_no = #{dealNo}
+        INNER JOIN wmp_public.prod pprod
+        ON review.prod_no = pprod.prod_no AND pmap.use_yn = 'Y' AND pprod.sale_end_dt > NOW()
+        LEFT OUTER JOIN tb_review_attachfile attachfile
+        ON review.review_seq = attachfile.review_seq AND attachfile.del_yn = 'n'
+        LEFT OUTER JOIN tb_review_report report
+        ON review.review_seq = report.review_seq AND report.report_m_id = #{mId} AND report.del_yn = 'n'
+        LEFT OUTER JOIN tb_user_ranking_daily ranking
+        ON review.review_m_id = ranking.m_id
+        AND ranking.ranking_date = #{rankingDate}
+        WHERE review.del_yn = 'n'
+        AND review.blind_yn = 'n'
+        AND review.exposure_yn = 'y'
+        <if test='outputType == "2"'>
+            <![CDATA[
+                AND review.attach_count > 0
+                ]]>
+        </if>
+        ORDER BY
+        <if test='sortCd == "1"'>
+            review.total_satisfaction DESC,
+        </if>
+        <if test='sortCd == "3"'>
+            review.score DESC,
+        </if>
+        review.review_seq DESC
+        LIMIT
+        <if test='limitStart != null'>
+            #{limitStart},
+        </if>
+        #{limit}
+    </select>
+
+    <select id="getProdReviewPhotoTotalCount" parameterType="Long" resultType="Integer">
+        select
+            count(`review`.`review_seq`) as cnt
+        from tb_review review
+        where review.prod_no = #{prodNo}
+          and review.del_yn = 'n'
+          and review.blind_yn = 'n'
+          and review.exposure_yn = 'y'
+          <![CDATA[
+          and review.attach_count > 0
+
+        ]]>
+    </select>
+
+    <!-- 승계 상품에 대한 레거시 구매후기 작성 건수 조회 -->
+    <select id="getInheritedProdReviewCount" parameterType="Long"
+            resultType="com.wemakeprice.review.dto.model.InheritedLegacyReviewCount">
+        SELECT total_review_count
+        FROM tb_review_prod_info_inherit
+        WHERE prod_no = #{prodNo}
+    </select>
+
+    <!-- 배송2.0 딜 내에 포함된 승계 상품에 대한 레거시 구매후기 작성 건수 조회 -->
+    <select id="getInheritedDealReviewCount" parameterType="Long" resultType="Integer">
+        SELECT SUM(inherit.total_review_count) AS totalCount
+        FROM tb_review_prod_info_inherit inherit
+            JOIN wmp_public.deal_prod dealProd ON inherit.prod_no = dealProd.prod_no AND dealProd.use_yn = 'Y' AND dealProd.deal_no = #{dealNo}
+    </select>
+
+    <select id="getViewBasicProdInfo" parameterType="BigInteger" resultType="viewBasicProdInfo">
+        <![CDATA[
+        SELECT
+            prod_no,
+            prod_nm,
+            adult_limit_yn,
+            review_disp,
+            deal_id,
+            option_id
+        FROM
+            tb_view_basic_prod_info prodInfo
+        WHERE
+            prod_no = #{prodNo}
+        ]]>
+    </select>
+
+    <select id="getViewBasicProdInfoList" parameterType="java.util.List" resultType="viewBasicProdInfo">
+        <![CDATA[
+        SELECT
+            prod_no,
+            prod_nm,
+            adult_limit_yn,
+            review_disp,
+            deal_id,
+            option_id
+        FROM
+            tb_view_basic_prod_info prodInfo
+        WHERE
+            prod_no IN ( ]]>
+                <foreach collection="list" item="item" separator=",">
+                    #{item}
+                </foreach>
+            )
+    </select>
+</mapper>

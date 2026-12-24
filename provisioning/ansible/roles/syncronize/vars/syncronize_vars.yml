@@ -1,0 +1,3 @@
+---
+rsync_add_opts: "-a --chown={{ user }}:{{ user }} --delete"
+jenkins_static: "jenkins-static.{{ profile }}.internal.example.com"

@@ -1,0 +1,13 @@
+git_url: https://internal.example.com/scm/wonder/waffiliate-web.git
+output: waffiliate-web
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: false
+publish_artifact: gradle_artifacts
+tagging:
+args: tomcat.war
+sonar: GradleSingle
+webhook: true
+lockname:
+deploy_opt: ", pinpoint_agent: enable"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus

@@ -1,0 +1,22 @@
+{%- set project     = salt.pillar.get('project') -%}
+{%- set tomcat_home = salt.pillar.get('tomcat:home') -%}
+{%- set java_home   = salt.pillar.get('java:home') -%}
+[Unit]
+Description=Apache Tomcat Web Application Container({{ project }})
+After=network.target
+
+[Service]
+Type=forking
+PIDFile=/opt/{{ project }}/run/{{ project }}.pid
+
+Environment=LD_LIBRARY_PATH=/usr/local/apr/lib
+Environment=CATALINA_HOME={{ tomcat_home }}
+Environment=CATALINA_BASE=/opt/{{ project }}
+Environment=JAVA_HOME={{ java_home }}
+LimitNOFILE=1048576
+
+ExecStart={{ tomcat_home }}/bin/daemon.sh start
+ExecStop={{ tomcat_home }}/bin/daemon.sh  stop
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,27 @@
+apply from: "${rootDir}/gradle/upload.gradle"
+apply plugin: "org.springframework.boot"
+
+group = 'com.wemakeprice.escrow'
+
+version = "2.0.58.RELEASE"
+
+bootRepackage {
+    enabled = false
+}
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath("org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}")
+    }
+}
+
+dependencies {
+    // https://mvnrepository.com/artifact/com.squareup.retrofit2/retrofit
+    compile group: 'com.squareup.retrofit2', name: 'retrofit', version: '2.4.0'
+
+    // https://mvnrepository.com/artifact/com.squareup.retrofit2/converter-gson
+    compile group: 'com.squareup.retrofit2', name: 'converter-gson', version: '2.4.0'
+}

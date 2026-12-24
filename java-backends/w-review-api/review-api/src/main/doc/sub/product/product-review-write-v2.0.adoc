@@ -1,0 +1,38 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== [.line-through]#상품 구매후기 작성(old version, deprecated)#
+
+추후 제거될 API 다.
+
+==== 요청
+
+include::{snippets}/product-review-write-v2.0/curl-request.adoc[]
+
+include::{snippets}/product-review-write-v2.0/http-request.adoc[]
+
+앱 전용 API 는 엔드포인트 앞에 `/app` 이 붙는다.
+
+==== 응답
+
+include::{snippets}/product-review-write-v2.0/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/product-review-write-v2.0/request-headers.adoc[]
+
+===== 경로
+
+include::{snippets}/product-review-write-v2.0/path-parameters.adoc[]
+
+===== 본문
+
+include::{snippets}/product-review-write-v2.0/request-fields.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/product-review-write-v2.0/response-fields.adoc[]
+

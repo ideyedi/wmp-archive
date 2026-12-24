@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderSelectSlaveMapper">
+    <!--
+        무이자할부개월수 조회
+    -->
+    <select id="selectCardFreeInterest" resultType="com.wemakeprice.escrow.common.dto.admin.CardFreeInterest">
+
+        SELECT /** OrderSelectSlaveMapper_selectCardFreeInterest 무이자할부개월수 조회 */
+        	cfi.method_nm			AS method_nm
+        ,	cfi.wmp_interset		AS wmp_interset
+        <choose>
+            <when test="cardUserAgentType == 'MWEB' or cardUserAgentType == 'APP'">
+                ,   pm.img_url_mobile				AS img_url
+            </when>
+            <otherwise>
+                ,   pm.img_url				        AS img_url
+            </otherwise>
+        </choose>
+        FROM card_free_interest cfi
+        INNER JOIN payment_method pm ON cfi.method_cd = pm.method_cd AND pm.parent_method_cd = 'CARD'
+        <where>
+            reg_date = #{regDate}
+        </where>
+
+    </select>
+
+    <!--
+        특정 카드사 무이자할부개월수 조회
+    -->
+    <select id="selectAppointCardFreeInterest" resultType="com.wemakeprice.escrow.common.dto.admin.CardFreeInterest">
+
+        SELECT /** OrderSelectSlaveMapper_selectAppointCardFreeInterest 특정 카드사 무이자할부개월수 조회 */
+        	 cfi.wmp_interset		AS wmp_interset
+        FROM card_free_interest cfi
+        INNER JOIN payment_method pm ON cfi.method_cd = pm.method_cd AND pm.parent_method_cd = 'CARD'
+        <where>
+            reg_date = #{regDate}
+            AND cfi.method_cd = #{methodCd}
+        </where>
+
+    </select>
+
+    <select id="selectSlaveMemberCashReceipt" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.payment.MemberCashReceipt" >
+        SELECT /** ID:songyjun_OrderSelectSlaveMapper_selectSlaveMemberCashReceipt 현금영수증 정보 조회 */
+            mcr.m_id                          AS mid
+            , mcr.cash_receipt_usage            AS cash_receipt_usage
+            , mcr.cash_receipt_type             AS cash_receipt_type
+            , mcr.cash_receipt_no               AS cash_receipt_no
+        FROM
+            member_cash_receipt mcr
+        WHERE
+            mcr.m_id = #{mid}
+    </select>
+
+    <select id="selectSlaveRecentlyMemberMethod" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.payment.RecentlyMemberMethod" >
+        SELECT /** ID:songyjun_OrderSelectSlaveMapper_selectSlaveRecentlyMemberMethod 최근결제수단 조회 */
+            rmm.m_id                        AS mid,
+            rmm.parent_method_cd            AS parent_method_cd,
+            rmm.method_cd                   AS method_cd
+        FROM
+            recently_member_method rmm
+        WHERE
+            rmm.m_id = #{mid}
+    </select>
+
+    <!--
+        신용카드 무이자할부개월수 조회
+    -->
+    <select id="selectAllCardFreeInterest" resultType="com.wemakeprice.escrow.common.dto.admin.CardFreeInterest">
+        SELECT /** OrderSelectSlaveMapper_selectAllCardFreeInterest 신용카드 무이자할부개월수 조회 */
+            cfi.method_cd           AS method_cd
+            ,cfi.wmp_interset		AS wmp_interset
+        FROM card_free_interest cfi
+        INNER JOIN payment_method pm ON cfi.method_cd = pm.method_cd AND pm.parent_method_cd = 'CARD'
+        WHERE reg_date = #{regDate}
+    </select>
+
+</mapper>

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.api.mapper.MyPageMapper">
+
+    <insert id="setReviewHistory" parameterType="com.wemakeprice.review.dto.model.ReviewStatusHistory">
+        INSERT INTO `tb_review_view_status_history` (
+        `review_seq`,
+        `view_status_cd`,
+        `action_cd`,
+        `reason_content`,
+        `emp_no`,
+        `emp_nm`,
+        `emp_email`,
+        `view_status_update_date`,
+        `del_yn`,
+        `reg_date`,
+        `modify_date`
+        ) VALUES (
+        #{review.reviewSeq}
+        , #{viewStatusCd}
+        , #{actionCd}
+        , #{reasonContent}
+        , #{empNo}
+        <if test='empNm == null'>
+            , ""
+        </if>
+        <if test='empNm != null'>
+            , #{empNm}
+        </if>
+        <if test='empEmail == null'>
+            , ""
+        </if>
+        <if test='empEmail != null'>
+            , #{empEmail}
+        </if>
+        , NOW()
+        , 'n'
+        , NOW()
+        , NOW()
+        );
+
+    </insert>
+
+    <select id="getImage" resultType="Image" parameterType="Long">
+        select
+          attach_seq
+          ,attach_url as url
+          ,attach_width as width
+          ,attach_height as height
+        from
+          tb_review_attachfile attachfile
+        where attach_seq = #{attachSeq}
+          and del_yn = 'n'
+          limit 1;
+    </select>
+
+    <resultMap type="review" id="reviewInfo">
+        <id column="review_seq" property="reviewSeq"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="prod_no" property="prodNo"/>
+        <result column="prod_nm" property="prodNm"/>
+        <result column="opt_no" property="optNo"/>
+        <result column="order_opt_no" property="orderOptNo"/>
+        <result column="opt_title" property="optTitle"/>
+        <result column="review_m_id" property="reviewMId"/>
+        <result column="review_user_id" property="reviewUserId"/>
+        <result column="blind_yn" property="blindYn"/>
+        <result column="exposure_yn" property="exposureYn"/>
+        <result column="report_count" property="reportCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="total_satisfaction" property="totalSatisfaction"/>
+        <result column="order_satisfaction" property="orderSatisfaction"/>
+        <result column="ship_satisfaction" property="shipSatisfaction"/>
+        <result column="user_agent_cd" property="userAgentCd"/>
+        <result column="attach_count" property="attachCount"/>
+        <result column="del_yn" property="delYn"/>
+        <result column="reg_date" property="regDate"/>
+        <result column="modify_date" property="modifyDate"/>
+        <result column="review_channel" property="reviewChannel"/>
+        <collection property="reviewAttachFileList" ofType="reviewAttachFile">
+            <id column="attach_seq" property="attachSeq"/>
+            <result column="attach_url" property="attachUrl"/>
+            <result column="attach_size" property="attachSize"/>
+            <result column="attach_width" property="attachWidth"/>
+            <result column="attach_height" property="attachHeight"/>
+            <result column="thumb_pc_url" property="thumbPcUrl"/>
+            <result column="thumb_pc_size" property="thumbPcSize"/>
+            <result column="thumb_mobile_url" property="thumbMobileUrl"/>
+            <result column="thumb_mobile_size" property="thumbMobileSize"/>
+            <result column="attach_del_yn" property="delYn"/>
+            <result column="attach_reg_date" property="regDate"/>
+            <result column="attach_modify_date" property="modifyDate"/>
+        </collection>
+    </resultMap>
+
+    <select id="getReviewInfo" parameterType="review" resultMap="reviewInfo">
+        select
+        `review`.`review_seq`,
+        `review`.`order_no`,
+        `review`.`prod_no`,
+        `review`.`prod_nm`,
+        `review`.`opt_no`,
+        `review`.`order_opt_no`,
+        `review`.`opt_title`,
+        `review`.`review_m_id`,
+        `review`.`review_user_id`,
+        `review`.`blind_yn`,
+        `review`.`exposure_yn`,
+        `review`.`report_count`,
+        `review`.`like_count`,
+        `review`.`order_satisfaction`,
+        `review`.`ship_satisfaction`,
+        `review`.`user_agent_cd`,
+        `review`.`attach_count`,
+        `review`.`del_yn`,
+        DATE_FORMAT(`review`.`reg_date`, '%Y-%m-%d %H:%i:%s') AS `reg_date`,
+        DATE_FORMAT(`review`.`modify_date`, '%Y-%m-%d %H:%i:%s') AS `modify_date`,
+        `review`.`review_channel`,
+        `attach`.`attach_seq`,
+        `attach`.`attach_url`,
+        `attach`.`attach_size`,
+        `attach`.`attach_width`,
+        `attach`.`attach_height`,
+        `attach`.`thumb_pc_url`,
+        `attach`.`thumb_pc_size`,
+        `attach`.`thumb_mobile_url`,
+        `attach`.`thumb_mobile_size`,
+        `attach`.`del_yn` as attach_del_yn,
+        DATE_FORMAT(`attach`.`reg_date`, '%Y-%m-%d %H:%i:%s') AS attach_reg_date,
+        DATE_FORMAT(`attach`.`modify_date`, '%Y-%m-%d %H:%i:%s') AS attach_modify_date
+        from
+        tb_review as review
+        left join tb_review_attachfile as attach on review.review_seq = attach.review_seq and attach.del_yn = 'n'
+        where
+        1=1
+        <if test='reviewSeq != null and reviewSeq != 0'>
+            and review.review_seq = #{reviewSeq}
+        </if>
+        <if test='orderNo != null and orderNo != 0'>
+            and review.order_no = #{orderNo}
+        </if>
+        order by attach.sort_no
+        limit 1
+    </select>
+
+</mapper>

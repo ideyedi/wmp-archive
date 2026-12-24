@@ -1,0 +1,483 @@
+# [ARCHIVE] 공개 아카이브용으로 정제된 설정 파일입니다.
+# - <REDACTED_*> 값은 운영 시 환경변수/Secret Manager로 주입하세요.
+# - 도메인/IP/UUID는 예시 값(example.com, 203.0.113.x, 00000000-...)으로 치환됨
+
+spring:
+  profiles: local
+  datasource:
+    escrowMaster:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s. idleTimeout is close to or more than maxLifetime, disabling it.
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMaster-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterSub:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterSub-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterMq: # MQ DB Connection
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterMq-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowSlave:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowSlave-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+
+wkms:
+  config:
+    domain: http://10.0.0.176
+    token: "<REDACTED>"
+
+---
+spring:
+  profiles: dev
+  datasource:
+    escrowMaster:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMaster-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterSub:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterSub-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterMq:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterMq-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowSlave:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowSlave-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+
+wkms:
+  config:
+    domain: http://10.0.0.176
+    token: "<REDACTED>"
+
+---
+spring:
+  profiles: qa
+  datasource:
+    escrowMaster:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMaster-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterSub:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterSub-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterMq:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterMq-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowSlave:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowSlave-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+
+wkms:
+  config:
+    domain: http://10.0.0.178
+    token: "<REDACTED>"
+
+---
+spring:
+  profiles: stg
+  datasource:
+    escrowMaster:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 100
+      minimum-idle: 14
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMaster-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterSub:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 20
+      minimum-idle: 8
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterSub-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterMq:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 30
+      minimum-idle: 8
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterMq-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowSlave:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://nd-integrated.internal.example.com:3307/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 100
+      minimum-idle: 10
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowSlave-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+
+wkms:
+  config:
+    domain: http://172.16.0.121
+    token: "<REDACTED>"
+
+---
+spring:
+  profiles: prod
+  #db
+  datasource:
+    escrowMaster:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://192.168.0.10:27000/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 100
+      minimum-idle: 14
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMaster-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterSub:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://192.168.0.10:27000/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 20
+      minimum-idle: 8
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterSub-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterMq:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://192.168.0.10:27000/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 30
+      minimum-idle: 8
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterMq-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowSlave:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://192.168.0.67:28000/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 100
+      minimum-idle: 10
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowSlave-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+
+wkms:
+  config:
+    domain: https://internal.example.com:443
+    token: "<REDACTED>"
+
+---
+spring:
+  profiles: perf
+
+  #db
+  datasource:
+    escrowMaster:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://172.16.0.127:3306/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_PERF_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 100
+      minimum-idle: 14
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMaster-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterSub:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://172.16.0.127:3306/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_PERF_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 100
+      minimum-idle: 8
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterSub-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowMasterMq:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://172.16.0.127:3306/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_PERF_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 100
+      minimum-idle: 8
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowMasterMq-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+        useLocalSessionState: true
+
+    escrowSlave:
+      driver-class-name: com.mysql.jdbc.Driver
+      jdbc-url: jdbc:mysql://172.16.0.127:3306/wmp_escrow?connectionCollation=utf8mb4_bin&characterSetResults=utf8&autoReconnect=true&serverTimezone=Asia/Seoul&useSSL=false&zeroDateTimeBehavior=convertToNull&connectTimeout=5000&socketTimeout=60000
+      username: (WKMS)ESCROW_API_PERF_ESCROW_DB_ID
+      password: "<REDACTED>"
+      maximum-pool-size: 100
+      minimum-idle: 10
+      connection-timeout: 5000 # ms
+      validation-timeout: 5000 # ms
+      max-lifetime: 55000 # ms, mysql wait_timeout is 60s
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: escrowSlave-db-pool
+      data-source-properties:
+        cachePrepStmts: true  # dbcp2의 pool-prepared-statements: true와 동일한 설정
+        prepStmtCacheSize: 50 # 기존 설정은 무제한이었으나 connection당 생성되므로 너무 크게 섫정하면 OOM이 발생할 수 있다.
+        prepStmtCacheSqlLimit: 2048 # sql 문장의 크기제한
+
+wkms:
+  config:
+    domain: http://10.0.0.176
+    token: "<REDACTED>"
+

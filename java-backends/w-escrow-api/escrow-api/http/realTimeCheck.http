@@ -1,0 +1,92 @@
+### 롯데쇼핑
+POST https://dev.openapi.ellotte.com/wm/ols/chkGoodsStockQtyWmp
+Content-Type: application/json
+
+{
+  "partnerId": "llotteapi01",
+  "productInfo": [
+    {
+      "productNo" : "101475176",
+      "sellerProCode" : "1000781718",
+      "sellerProdCode" : "1000781718",
+      "buyQty":"1",
+      "optionInfo": [{
+        "selectOptionTitle1":"여자파자마 색상",
+        "optionValue1": "네이비",
+        "selectOptionTitle2":"남자파자마 색상",
+        "optionValue2":"베이지",
+        "selectOptionTitle3":null,
+        "optionValue3":null,
+        "selectOptionTitle4":null,
+        "optionValue4":null,
+        "selectOptionTitle5":null,
+        "optionValue5":null,
+        "buyQty":"1",
+        "sellerOptionCode":"1004638380"
+      }]
+    }
+  ]
+}
+
+### LF몰 실시간 재고체크
+POST http://ecapi.lfmall.co.kr/api/wstyle/product/getMountCheck
+Content-Type: application/json
+
+{
+  "partnerId": "wf000lfmall",
+  "productInfo": [
+    {
+      "productNo" : "1243964638",
+      "sellerProCode" : "WSCO9A115G3",
+      "sellerProdCode" : "WSCO9A115G3",
+      "buyQty":"1",
+      "optionInfo": [{
+        "selectOptionTitle1":"사이즈",
+        "optionValue1": "090",
+        "selectOptionTitle2":null,
+        "optionValue2":null,
+        "selectOptionTitle3":null,
+        "optionValue3":null,
+        "selectOptionTitle4":null,
+        "optionValue4":null,
+        "selectOptionTitle5":null,
+        "optionValue5":null,
+        "buyQty":"1",
+        "sellerOptionCode":"090"
+      }]
+    }
+  ]
+}
+
+### GSShop 실시간 재고 체크
+// http://btob.gsshop.com/api/order/gsOrdPsblChk/{제휴사코드}.gs 운영
+POST http://10.52.221.68:8080/api/order/gsOrdPsblChk/1036.gs
+Content-Type: application/json
+
+{
+  "product" : [
+    {
+      "prdNo" : "101407704",
+      "stockNo" : "6639342",
+      "ordQty" : "1",
+      "prdNm" : "꾸즈 / 뉴트로 와이드밴드 데님 3종",
+      "stockNm" : "",
+      "selPrc" : "79000",
+      "sellerPrdCd" : "50299005",
+      "sellerStockCd" : "50299005001"
+    },
+    {
+      "prdNo" : "101406932",
+      "stockNo" : "",
+      "ordQty" : "1",
+      "prdNm" : "이지드롭 / 욕실 변기클리너",
+      "stockNm" : "",
+      "selPrc" : "49800",
+      "sellerPrdCd" : "36905752",
+      "sellerStockCd" : ""
+    }
+  ]
+}
+
+
+###

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.CartPathMapper">
+
+    <!--
+        주문서 이동 대상 장바구니 정보를 저장한다.
+    -->
+    <insert id="createCartPathSeed" parameterType="com.wemakeprice.escrow.common.dto.cart.CartPathSeed"
+        useGeneratedKeys="true" keyProperty="cartPathNo">
+        INSERT /** ID:songyjun_1250_CartPathMapper_createCartPathSeed 주문서 이동 대상 장바구니 정보를 저장 */
+          INTO cart_path_seed
+          (cart_no, m_id, session_id, create_dt, order_yn, reg_dt, chg_dt)
+        VALUES (#{cartNo},#{mid},#{sessionId},now(),'N',now(),now())
+    </insert>
+
+    <!--
+        딜(상품)상세에서 구매하기 클릭시
+        구매대상 상품정보를 cartPath에 저장한다.
+    -->
+    <insert id="insertCartPathProd" parameterType="java.util.HashMap">
+         INSERT /** ID:songyjun_1252_CartPathMapper_insertCartPathProd 딜(상품)상세에서 구매대상 상품정보 저장 */
+          INTO cart_path
+        (
+            cart_seq,                       cart_path_no,
+            cart_no,                        deal_no,
+            prod_no,
+            opt_no,                         depth,
+            topt1_title,                    topt1_val,
+            topt2_title,                    topt2_val,
+            qty,                            sale_price,
+            cart_limit_yn,
+            cart_type,
+            branch_id,
+            reg_dt,
+            chg_dt
+        )
+        VALUES
+        (
+            #{cartOptionSave.cartSeq},          #{cartSave.cartPathNo},
+            #{cartSave.cartNo},                 #{cartSave.dealNo},
+            #{cartSave.prodNo},
+            #{cartOptionSave.optNo},            IFNULL(#{cartOptionSave.depth},0),
+            TRIM(IFNULL(#{cartOptionSave.topt1Title},'')),  TRIM(IFNULL(#{cartOptionSave.topt1Val},'')),
+            TRIM(IFNULL(#{cartOptionSave.topt2Title},'')),  TRIM(IFNULL(#{cartOptionSave.topt2Val},'')),
+            #{cartOptionSave.qty},              #{cartSave.salePrice},
+            #{cartSave.cartLimitYn},
+            #{cartSave.cartType},
+            #{cartSave.branchId},
+            now(),
+            now()
+        )
+    </insert>
+
+    <!--
+        장바구니에서 구매하기 클릭시
+        구매대상 상품정보를 cartPath에 저장한다.
+    -->
+    <insert id="insertCartPathCart" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart">
+        INSERT /** ID:songyjun_CartPathMapper_insertCartPathCart 장바구니에서 구매대상 상품정보 저장 */
+        INTO cart_path
+        (
+        cart_seq,                       cart_path_no,
+        cart_no,                        deal_no,
+        prod_no,
+        opt_no,                         depth,
+        topt1_title,                    topt1_val,
+        topt2_title,                    topt2_val,
+        qty,                            sale_price,
+        cart_limit_yn,
+        cart_type,
+        branch_id,
+        reg_dt,
+        chg_dt
+        )
+        VALUES
+        (
+        #{cartSeq},                     #{cartPathNo},
+        #{cartNo},                      #{dealNo},
+        #{prodNo},
+        #{optNo},                       #{depth},
+        #{topt1Title},                  #{topt1Val},
+        #{topt2Title},                  #{topt2Val},
+        #{qty},                         #{salePrice},
+        #{cartLimitYn},
+        #{cartType},
+        #{branchId},
+        now(),
+        now()
+        )
+    </insert>
+
+    <!--
+        주문서 쿠폰대상 상품정보를 저장
+    -->
+    <insert id="insertCartCouponPath" parameterType="java.util.HashMap" >
+
+        <if test="cartCouponList.size != 0">
+            INSERT /** ID:songyjun_1253_CartPathMapper_insertCartCouponPath 주문서 쿠폰대상 상품정보를 저장 */
+              INTO cart_coupon_path
+                (
+                    cart_path_no,
+                    create_dt,
+                    m_id,
+                    session_id,
+                    prod_no,
+                    prod_nm,
+                    img_url,
+                    lcate_cd,
+                    mcate_cd,
+                    scate_cd,
+                    dcate_cd,
+                    sale_price,
+                    sale_price_qty,
+                    ship_policy_no,
+                    ship_fee,
+                    ship_type,
+                    free_condition,
+                    bundle_kind,
+                    prepayment_yn,
+                    diff_yn,
+                    diff_count,
+                    ship_sale_price,
+                    prod_type,
+                    reg_dt,
+                    chg_dt,
+                    product_price
+              ) VALUES
+            <foreach collection="cartCouponList" item="ccp" separator=",">
+                (
+                    #{ccp.cartPathNo},
+                    now(),
+                    #{ccp.mid},
+                    #{ccp.sessionId},
+                    #{ccp.prodNo},
+                    #{ccp.prodNm},
+                    #{ccp.imgUrl},
+                    #{ccp.lcateCd},
+                    #{ccp.mcateCd},
+                    #{ccp.scateCd},
+                    #{ccp.dcateCd},
+                    #{ccp.salePrice},
+                    #{ccp.salePriceQty},
+                    #{ccp.shipPolicyNo},
+                    #{ccp.shipFee},
+                    #{ccp.shipType},
+                    #{ccp.freeCondition},
+                    #{ccp.bundleKind},
+                    #{ccp.prepaymentYn},
+                    #{ccp.diffYn},
+                    #{ccp.diffCount},
+                    #{ccp.shipSalePrice},
+                    #{ccp.prodType},
+                    now(),
+                    now(),
+                    #{ccp.totalAmount}
+                )
+            </foreach>
+        </if>
+    </insert>
+
+    <!--
+        주문서 쿠폰대상 상품정보를 삭제 한다.
+     -->
+    <delete id="deleteCartCouponPath" parameterType="java.util.HashMap">
+
+        DELETE /** CartPathMapper_deleteCartCouponPath 주문서 쿠폰대상 상품정보 삭제 */
+        FROM  cart_coupon_path
+        WHERE
+            cart_path_no = #{cartPathNo}
+        AND m_id = #{mid}
+        AND session_id = #{sessionId}
+
+    </delete>
+
+    <!--
+       주문정상 완료시 장바구니 -> 주문서 이동 대상 테이블에 주문여부를 Y로 변경한다.
+       Y로 변경시 주문서 진입시 대상조회가 안됨.
+       주문성공 / 실패사유도 저장함.
+   -->
+    <update id="updateCartPathSeedOrderYn" parameterType="java.util.HashMap">
+
+        UPDATE /** ID:songyjun_1255_CartPathMapper_updateCartPathSeedOrderYn 주문서 이동 대상 테이블에 주문여부를 Y로 변경 */
+            cart_path_seed
+        SET order_yn = 'Y'
+          , comment = #{comment}
+        WHERE cart_path_no = #{cartPathNo}
+
+    </update>
+
+    <update id="updateCartPathOptPrice" parameterType="java.util.HashMap">
+        UPDATE /** CartPathMapper_updateCartPathOptPrice 옵션가 업데이트 */
+        cart_path
+        SET
+        opt_price = CASE
+        <foreach collection="cartPaths" item="item" index="key">
+            WHEN prod_no = #{item.prodNo} AND opt_no = #{item.optNo} THEN #{item.optPrice}
+        </foreach>
+        END
+        WHERE cart_path_no = #{cartPathNo}
+    </update>
+
+</mapper>

@@ -1,0 +1,7 @@
+---
+
+# delete tomcat manager
+- name: delete_tomcat_manager
+  file:
+    path: "/opt/{{ project }}/webapps/manager"
+    state: absent

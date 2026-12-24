@@ -1,0 +1,25 @@
+---
+- name: "CPAN mirror server: {{ wmp.mirror.cpan }} & Install perl library :)"
+  command: "cpanm -q {{ lib }}"
+  with_items: "{{ libs }}"
+  loop_control:
+    loop_var: lib
+  environment:
+    PERL_CPANM_OPT: "-M{{ wmp.mirror.cpan }}"
+
+- name: Copy perl script to target dir
+  copy:
+    src: files/lib
+    dest: /wmp/bin/
+    mode: 0755
+
+- copy:
+    src: files/{{ perlScript }}
+    dest: /wmp/bin/{{ perlScript }}
+    mode: 0755
+  with_items:
+    - "check-slb-member-stats.pl"
+    - "check-slb-connection.pl"
+    - "perl-test.pl"
+  loop_control:
+    loop_var: perlScript

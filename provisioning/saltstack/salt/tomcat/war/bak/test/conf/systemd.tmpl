@@ -1,0 +1,21 @@
+{%- set project = salt.pillar.get('project') -%}
+{%- set wmp_appdir = salt.pillar.get('wmp:appdir') -%}
+{%- set tomcat_home = salt.pillar.get('tomcat:home') -%}
+{%- set java_home = salt.pillar.get('java:home') -%}
+[Unit]
+Description=Apache Tomcat Web Application Container({{ project }})
+After=network.target
+
+[Service]
+Type=forking
+PIDFile={{ wmp_appdir }}/{{ project }}/temp/{{ project }}.pid
+
+Environment=CATALINA_HOME={{ tomcat_home }}
+Environment=CATALINA_BASE={{ wmp_appdir }}/{{ project }}
+Environment=JAVA_HOME={{ java_home }}
+
+ExecStart={{ tomcat_home }}/bin/daemon.sh start
+ExecStop={{ tomcat_home }}/bin/daemon.sh  stop
+
+[Install]
+WantedBy=multi-user.target

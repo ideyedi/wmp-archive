@@ -1,0 +1,6 @@
+---
+- name: Disable instance
+  lineinfile:
+    path: /opt/{{ project }}/run/lbStatusCheck.txt
+    regexp: 'enable'
+    line: 'disable'

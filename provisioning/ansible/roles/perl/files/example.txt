@@ -1,0 +1,2 @@
+./check-slb-connection.pl --lb-host lb01.internal.example.org --member 110.45.223.240 --port 443
+./check-slb-member-stats.pl --lb-host lb01.internal.example.org --member 110.45.223.240 --port 443

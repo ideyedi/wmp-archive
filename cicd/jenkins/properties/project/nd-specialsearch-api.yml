@@ -1,0 +1,13 @@
+git_url: https://internal.example.com/scm/wonder/specialshopdeal-api.git
+output: nd-specialsearch-api
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: false
+publish_artifact: gradle_artifacts
+tagging:
+args: tomcat.war
+sonar: GradleSingle
+webhook: true
+lockname:
+deploy_opt: ", pinpoint_agent: enable, pp_config_overwrite: disabled"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus

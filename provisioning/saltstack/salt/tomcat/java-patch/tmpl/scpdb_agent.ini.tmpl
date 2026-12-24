@@ -1,0 +1,28 @@
+{%- set project      = salt.pillar.get('project') -%}
+#scpdb_agent.ini
+[KEYINFO]
+WMP_KEY1=<REDACTED>
+#WMP_KEY2=WMP_KEY2,/penta/key/WMP_KEY2.kscp
+#WMP_KEY3=WMP_KEY3,/penta/key/WMP_KEY3.kscp
+#WMP_KEY4=WMP_KEY4,/penta/key/WMP_KEY4.kscp
+[SERVER]
+H.0.0.10
+ServerPort=2525
+[SERVER2]
+H.0.0.10
+ServerPort=2525
+[AGENT]
+AgentID=WMP_KEY
+LicenseFilePath=/opt/{{ project }}/scp/license.cer
+LogDir=
+#LogLevel=0.NO / 2.LEVEL2_ALERT / 4.LEVEL4_ERROR / 6.LEVEL6_NOTICE / 8.LEVEL8_DEBUG
+LogLevel=0
+SiteCertFilePath=/opt/{{ project }}/scp/key/damo-site_SEOUL-WMF.cer
+CertFilePath=/opt/{{ project }}/scp/key/damo-scp_WMF-WMP_KEY.cer
+KeyFilePath=/opt/{{ project }}/scp/key/damo-scp_WMF-WMP_KEY.key
+#SPIN=Psv3Y8Jbn0xicwFYGzG1
+SPIN=<REDACTED>
+#Partial Encryption CharSet=0.NO / 1.EUC-KR / 2.UTF-8
+CharSet=0
+
+#scpdb_agent.ini

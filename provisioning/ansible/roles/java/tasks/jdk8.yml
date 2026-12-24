@@ -1,0 +1,47 @@
+---
+- name: remove env file
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "/etc/profile.d/jdk.sh"
+    - "/etc/profile.d/jdk.csh"
+
+- name: enviroment file jdk
+  copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+  loop:
+    - { src: '../files/1.8/jdk.csh', dest: '/etc/profile.d/jdk.csh' }
+    - { src: '../files/1.8/jdk.sh', dest: '/etc/profile.d/jdk.sh' }
+
+- name: Check java8 directory
+  stat: path=/usr/lib/jvm/java-8-oracle
+  register: dir_java
+
+# Unzip the file and deliver it to the target server
+- name: extract jdk
+  unarchive:
+    src: ../files/1.8/java-8-oracle.tar.gz
+    dest: /usr/local/src/
+    remote_src: no
+  when: dir_java.stat.exists == false
+
+# Make dir
+- name: make dir
+  file:
+    path: /usr/lib/jvm
+    state: directory
+  when: dir_java.stat.exists == false
+
+# move dir
+- name: Move java directory
+  command: mv /usr/local/src/java-8-oracle /usr/lib/jvm/
+  when: dir_java.stat.exists == false
+
+# symbolic link
+- name: Create symlink jdk
+  file:
+    src: /usr/lib/jvm/java-8-oracle/bin/java
+    dest: /usr/bin/java
+    state: link

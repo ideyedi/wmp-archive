@@ -1,0 +1,13 @@
+git_url: https://internal.example.com/scm/bill/coupon-applyprice-update.git
+output: benefit-calculator
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: true
+publish_artifact: gradle_artifacts
+tagging:
+args: app.jar
+sonar: GradleSingle
+webhook: false
+lockname: 
+deploy_opt: ", pinpoint_agent: enable"
+deploycheck: validationMD5,checkLbstatus

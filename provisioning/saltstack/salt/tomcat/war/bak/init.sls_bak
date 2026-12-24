@@ -1,0 +1,118 @@
+include:
+  - tomcat
+
+## state pillar arguments
+{% set project = salt.pillar.get('project') %}
+{% set profile = salt.pillar.get('profile') %}
+{% if profile == '' %}
+    {% set profile = 'prod' %}
+{% endif %}
+
+## static pillar data
+{% set jmx_user = salt.pillar.get('projects:' ~ project ~ ':jmx:user') %}
+{% set jmx_pass = salt.pillar.get('projects:' ~ project ~ ':jmx:pass') %}
+{% set wmp_approot = salt.pillar.get('wmp:approot') %}
+{% set tomcat_home = salt.pillar.get('tomcat:home') %}
+{% set tomcat_ver = salt.pillar.get('tomcat:ver') %}
+{% set tomcat_user = salt.pillar.get('tomcat:user') %}
+{% set tomcat_group = salt.pillar.get('tomcat:group') %}
+{% set tomcat_binary_dir = wmp_appdir ~ '/' ~ tomcat_ver %}
+
+
+{{ wmp_appdir }}/{{ project }}:
+  file.recurse:
+    - source: salt://{{ slspath }}/instance
+    - user: {{ tomcat_user }}
+    - group: {{ tomcat_group }}
+    - file_mode: 640
+    - include_empty: True
+    - makedirs: True
+
+{{ wmp_appdir }}/{{ project }}/conf/server.xml:
+  file.managed:
+    - source: salt://{{ slspath }}/conf/server.xml.tmpl
+    - user: {{ tomcat_user }}
+    - group: {{ tomcat_group }}
+    - mode: 440
+    - template: jinja
+    - require:
+      - {{ wmp_appdir }}/{{ project }}
+
+{{ wmp_appdir }}/{{ project }}/conf/jmx.pass:
+  file.managed:
+    - user: {{ tomcat_user }}
+    - group: {{ tomcat_group }}
+    - mode: 400
+    - template: jinja
+    - require:
+      - {{ wmp_appdir }}/{{ project }}
+
+{{ wmp_appdir }}/{{ project }}/conf/jmx.user:
+  file.managed:
+    - user: {{ tomcat_user }}
+    - group: {{ tomcat_group }}
+    - mode: 440
+    - template: jinja
+    - require:
+      - {{ wmp_appdir }}/{{ project }}
+
+
+## to see from here
+{{ wmp_appdir }}/{{ project }}/bin/setenv.sh:
+  file.managed:
+    - source: salt://{{ slspath }}/conf/setenv.sh.tmpl
+    - user: {{ tomcat_user }}
+    - group: {{ tomcat_group }}
+    - makedirs: True
+    - template: jinja
+    - require:
+      - {{ wmp_appdir }}/{{ project }}
+      - {{ wmp_appdir }}/{{ project }}/conf/jmxremote.password
+      - {{ wmp_appdir }}/{{ project }}/conf/jmxremote.access
+
+{{ wmp_appdir }}/{{ project }}/webapps/manager:
+  file.recurse:
+    - source: salt://tomcat/src/{{ tomcat_ver }}/webapps/manager
+    - user: {{ tomcat_user }}
+    - group: {{ tomcat_group }}
+    - include_empty: True
+    - makedirs: True
+    - clean: True
+    - exclude_pat: META-INF/server.xml
+    - require:
+      - {{ wmp_appdir }}/{{ project }}
+
+{{ wmp_appdir }}/{{ project }}/webapps/manager/META-INF/context.xml:
+  file.managed:
+    - source: salt://{{ slspath }}/conf/manager-context.xml
+    - user: {{ tomcat_user }}
+    - group: {{ tomcat_group }}
+    - makedirs: True
+    - require:
+      - {{ wmp_appdir }}/{{ project }}/webapps/manager
+
+{{ wmp_appdir }}/{{ project }}/webapps/ROOT.war:
+  file.managed:
+    - source: salt://build/{{ profile }}/{{ project }}/latest-build
+    - user: {{ tomcat_user }}
+    - group: {{ tomcat_group }} 
+
+/lib/systemd/system/{{ project }}.service:
+  file.managed:
+    - source: salt://{{ slspath }}/conf/systemd.tmpl
+    - template: jinja
+
+reload_systemd_{{ project }}:
+  cmd.run:
+    - name: systemctl daemon-reload
+    - onchanges:
+      - /lib/systemd/system/{{ project }}.service
+
+enable_systemd_{{ project }}:
+  cmd.run:
+    - name: systemctl enable {{ project }}
+    - unless:
+      - systemctl is-enabled {{ project }}
+
+{{ project }}:
+  service.running

@@ -1,0 +1,13 @@
+sleep_sec: "{{ systemd.sleep | default(60) }}"
+# default rolling 설정, --extra-vars로 동일한 변수가 선언되면 extra-vars의 priority가 더 높음
+# 초기로 manual로 설정 후 Jenkins plugin에서 rolling으로 전달
+deploy_method: manual
+
+# Rolling deploy variables
+lbstatus_file: "{{ lb.lbStatusCheck | default('lbStatusCheck.txt') }}"
+service_port: "{{ base_port | default(8080) }}"
+lb_host: "{{ lb.host | default('internal.example.net')}}"
+service_ip: "{{ ansible_host }}"
+embedded_type: "{{ embedded | default('appjar') }}"
+
+#extension: "{% if embedded == 'tomcat' %}'war'{% else %}'jar'{% endif %}"

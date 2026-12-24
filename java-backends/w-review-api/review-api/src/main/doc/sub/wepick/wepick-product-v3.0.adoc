@@ -1,0 +1,30 @@
+ifndef::snippets[]
+:snippets: ../../../../../../build/generated-snippets
+endif::[]
+
+=== 위메프픽 - 상품 한 줄 리뷰 조회 API
+위메프픽 > 상품 한 줄 리뷰 및 베스트 리뷰 조회에 사용되는 API
+
+==== 요청
+
+include::{snippets}/wepick-product-v3.0/curl-request.adoc[]
+
+include::{snippets}/wepick-product-v3.0/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/wepick-product-v3.0/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/wepick-product-v3.0/request-headers.adoc[]
+
+===== 쿼리
+
+include::{snippets}/wepick-product-v3.0/request-parameters.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/wepick-product-v3.0/response-fields.adoc[]

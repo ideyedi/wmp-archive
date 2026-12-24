@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.api.mapper.AdminSlaveMapper">
+
+    <sql id="adminClause">
+        <choose>
+            <when test='searchDateType == 1'>
+                <![CDATA[
+                review.reg_date >= concat(#{startDate}, '000000')
+                and review.reg_date <= concat(#{endDate}, '235959')
+              ]]>
+            </when>
+            <when test='searchDateType == 2'>
+                <![CDATA[
+                req.reg_date >= concat(#{startDate}, '000000')
+                and req.reg_date <= concat(#{endDate}, '235959')
+              ]]>
+            </when>
+        </choose>
+        <if test='searchValue != null and searchValue != ""'>
+            <if test='searchKey == 1'>
+                and review.prod_no = #{searchValue}
+            </if>
+            <if test='searchKey == 2'>
+                and review.company_id = #{searchValue}
+            </if>
+            <if test='searchKey == 3'>
+                and review.review_m_id = #{searchValue}
+            </if>
+            <if test='searchKey == 4'>
+                and review.review_seq = #{searchValue}
+            </if>
+            <if test='searchKey == 5'>
+                and review.order_no = #{searchValue}
+            </if>
+            <if test='searchKey == 6'>
+                AND user.nickName LIKE concat(#{searchValue}, '%')
+            </if>
+        </if>
+        <if test='userAgent != 0'>
+            and review.user_agent_cd = #{userAgent}
+        </if>
+        <if test='viewStatus == 1'>
+            and review.del_yn = 'n'
+            and review.blind_yn = 'n'
+            and review.exposure_yn = 'y'
+        </if>
+        <if test='viewStatus == 2'>
+            and review.del_yn = 'y'
+        </if>
+        <if test='viewStatus == 3'>
+            and review.blind_yn = 'y'
+            and review.del_yn = 'n'
+            and review.exposure_yn = 'y'
+        </if>
+        <if test='viewStatus == 4'>
+            and review.exposure_yn = 'n'
+        </if>
+        <if test='blindRequestStatus == "Y"'>
+            and req.blind_seq is not null
+        </if>
+        <if test='blindRequestStatus == "N"'>
+            and req.blind_seq is null
+        </if>
+        <if test='reportStatus == "Y"'>
+            and review.report_count > 0
+        </if>
+        <if test='reportStatus == "N"'>
+            and review.report_count = 0
+        </if>
+    </sql>
+
+    <resultMap id="adminReviewListMap" type="reviewAdminPo">
+        <id column="review_seq" property="reviewSeq"/>
+        <result column="prod_no" property="prodNo"/>
+        <result column="prod_nm" property="prodNm"/>
+        <result column="order_satisfaction" property="orderSatisfaction"/>
+        <result column="ship_satisfaction" property="shipSatisfaction"/>
+        <result column="review_content" property="reviewContent"/>
+        <result column="attach_yn" property="attachYn"/>
+        <result column="helpful_count" property="helpfulCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="review_user_id" property="reviewUserId"/>
+        <result column="review_user_name" property="reviewUserName"/>
+        <result column="company_id" property="companyId"/>
+        <result column="company_name" property="companyName"/>
+        <result column="reg_date" property="regDate"/>
+        <result column="user_agent_cd_text" property="userAgentCdText"/>
+        <result column="view_status_cd_text" property="viewStatusCdText"/>
+        <result column="report_count" property="reportCount"/>
+        <result column="blind_approval_wait" property="blindApprovalWait"/>
+        <result column="blind_reg_date" property="blindRegDate"/>
+        <result column="topicNames" property="topicNames"/>
+        <result column="nickname" property="nickname"/>
+        <result column="score" property="score"/>
+        <result column="gcateCds" property="gcateCds"/>
+
+        <result column="review_m_id" property="reviewMId"/>
+        <result column="attach_cnt" property="attachCnt"/>
+        <result column="influencer_uri" property="influencerUri"/>
+        <result column="influencer_uri_title" property="influencerUriTitle"/>
+        <result column="influencer_uri_content" property="influencerUriContent"/>
+        <result column="opt_no" property="optNo"/>
+        <result column="opt_title" property="optTitle"/>
+
+        <collection property="reportList" ofType="reviewReport">
+            <id column="report_seq" property="reportSeq"></id>
+            <result column="report_type_cd" property="reportTypeCd"></result>
+            <result column="report_domain_cd" property="domainCd"></result>
+            <result column="report_content" property="reportContent"></result>
+            <result column="report_m_id" property="reportMId"></result>
+            <result column="report_user_id" property="reportUserId"></result>
+            <result column="report_user_name" property="reportUserName"></result>
+            <result column="report_seq" property="reportSeq"></result>
+            <result column="report_del_yn" property="delYn"></result>
+            <result column="report_reg_date" property="regDate"></result>
+        </collection>
+    </resultMap>
+
+    <select id="getAdminReviewList" parameterType="adminSearchParam" resultMap="adminReviewListMap">
+        /** review-api.AdminSlaveMapper.getAdminReviewList **/
+        <![CDATA[
+        SELECT
+            review.review_seq,
+            CASE review.prod_no
+              WHEN 0 THEN NULL
+              ELSE review.prod_no
+            END AS prod_no,
+            review.prod_nm,
+            review.order_satisfaction,
+            review.order_satisfaction AS ship_satisfaction,
+            IF(review.content IS NULL OR review.content = '', review.review_content, review.content) AS review_content,
+            IF(review.attach_count > 0, 'Y', 'N') as attach_yn,
+            review.helpful_count,
+            review.like_count,
+            review.review_user_id,
+            review.review_user_name,
+            review.company_id,
+            review.company_name,
+            DATE_FORMAT(review.reg_date, '%Y-%m-%d %H:%i:%s') AS reg_date,
+            IF(review.user_agent_cd = 1, 'PC', IF(review.user_agent_cd = 2, 'APP', 'MOBILE')) AS user_agent_cd_text,
+            IF(review.blind_yn = 'n' AND review.exposure_yn = 'y' AND review.del_yn = 'n',
+                '노출중',
+                IF(review.del_yn = 'y',
+                    '삭제',
+                    IF(review.exposure_yn = 'n',
+                        '노출중지',
+                        IF(review.blind_yn = 'y',
+                            '블라인드', '')))) AS view_status_cd_text,
+            review.report_count,
+            review.score,
+            user.nickname,
+            '' AS topicNames,
+            review.review_m_id,
+            '' AS gcateCds,
+        ]]>
+        <choose>
+            <when test='excel != null and excel == 1'>
+                <![CDATA[
+                report.report_seq AS report_seq,
+                report.domain_cd AS report_domain_cd,
+                report.report_type_cd,
+                report.report_content AS report_content,
+                report.report_m_id AS report_m_id,
+                report.report_user_id AS report_user_id,
+                report.report_user_name AS report_user_name,
+                report.del_yn AS report_del_yn,
+                report.reg_date AS report_reg_date,
+                (SELECT COUNT(1) FROM tb_review_attachfile att WHERE review.review_seq = att.review_seq AND att.del_yn = 'n') AS attach_cnt,
+                review.opt_no,
+                review.opt_title,
+                ]]>
+            </when>
+            <when test='reportType != null and reportType != 0'>
+                report.report_type_cd,
+            </when>
+        </choose>
+        <![CDATA[
+            IF(req.blind_seq IS NULL, 'N', 'Y') AS blind_approval_wait,
+            IF(req.blind_seq IS NULL, '-', req.reg_date) AS blind_reg_date
+        FROM tb_review as review
+        ]]>
+        INNER JOIN tb_user user on review.review_m_id = user.m_id
+        <choose>
+            <when test='excel != null and excel == 1'>
+                LEFT OUTER JOIN tb_review_report AS report ON review.review_seq = report.review_seq
+            </when>
+        </choose>
+        LEFT OUTER JOIN tb_review_blind_request AS req ON review.review_seq = req.review_seq AND req.approval_yn = ''
+        <if test = 'searchKey == 7 and searchValue != null and searchValue != ""'>
+            INNER JOIN tb_view_basic_prod_info tvbpi ON   tvbpi.prod_no = review.prod_no
+            INNER JOIN tb_view_category_divide tvcd ON tvbpi.dcate_cd = tvcd.dcate_cd AND tvcd.use_yn ='y'
+            INNER JOIN tb_view_category_group_large tvcgl ON  tvcd.lcate_cd = tvcgl.lcate_cd AND tvcgl.use_yn ='y'
+            INNER JOIN tb_category tc ON tc.gcate_cd = tvcgl.gcate_cd AND tc.gcate_cd = #{searchValue} AND tc.use_yn ='y'
+        </if>
+        WHERE
+        <include refid="adminClause"></include>
+        <choose>
+            <when test='searchDateType == 1'>
+                ORDER BY review.review_seq DESC
+            </when>
+            <when test='searchDateType == 2'>
+                ORDER BY req.reg_date DESC
+            </when>
+        </choose>
+    </select>
+
+    <select id="getAdminReviewHistoryList" parameterType="Long" resultType="reviewStatusHistory">
+        select
+          history.view_status_history_seq
+          , history.review_seq
+          , history.view_status_cd
+          , history.action_cd
+          , history.reason_content
+          , history.emp_no
+          , history.emp_nm
+          , history.emp_email
+          , DATE_FORMAT(history.view_status_update_date, '%Y-%m-%d %H:%i:%s') AS view_status_update_date
+          , history.del_yn
+          , DATE_FORMAT(history.reg_date, '%Y-%m-%d %H:%i:%s') AS reg_date
+          , DATE_FORMAT(history.modify_date, '%Y-%m-%d %H:%i:%s') AS modify_date
+          , review.review_m_id AS `review.reviewMId`
+        from
+          tb_review_view_status_history as history
+          left join tb_review as review
+          on history.review_seq = review.review_seq
+        WHERE
+          history.review_seq = #{reviewSeq}
+        order by
+        history.view_status_history_seq desc
+    </select>
+
+    <select id="getBlindRequest" parameterType="Long" resultType="reviewBlindRequestDto">
+        select
+        `blind_seq`,
+        `review_seq`,
+        `request_company_id`,
+        `request_company_nm`,
+        `emp_no`,
+        `emp_nm`,
+        `blind_reason`,
+        `approval_yn`,
+        `del_yn`,
+        `reg_date`,
+        `modify_date`
+        from
+        tb_review_blind_request
+        where
+        blind_seq = #{blindSeq}
+    </select>
+
+
+    <sql id="adminReportClause">
+        1 = 1
+        <if test='startDate != null and startDate != ""'>
+            <![CDATA[
+        and report.reg_date >= concat(#{startDate}, '000000')
+        and report.reg_date <= concat(#{endDate}, '235959')
+        ]]>
+        </if>
+        <if test='reportTypeCd != 0'>
+            and report.report_type_cd = #{reportTypeCd}
+        </if>
+        <if test='searchKey == 1 and searchValue != null and searchValue != "0"'>
+            and report.report_m_id = #{searchValue}
+        </if>
+        <if test='searchKey == 2 and searchValue != null and searchValue != "0"'>
+            and review.prod_no = #{searchValue}
+        </if>
+        <if test='searchKey == 3 and searchValue != null and searchValue != "0"'>
+            and review.review_m_id = #{searchValue}
+        </if>
+        <if test='searchKey == 4 and searchValue != null and searchValue != "0"'>
+            and report.report_seq = #{searchValue}
+        </if>
+        <if test='searchKey == 5 and searchValue != null and searchValue != "0"'>
+            and report.review_seq = #{searchValue}
+        </if>
+        <if test='viewStatus == 1'>
+            and review.del_yn = 'n'
+            and review.blind_yn = 'n'
+            and review.exposure_yn = 'y'
+        </if>
+        <if test='viewStatus == 2'>
+            and review.del_yn = 'y'
+        </if>
+        <if test='viewStatus == 3'>
+            and review.blind_yn = 'y'
+            and review.del_yn = 'n'
+        </if>
+        <if test='viewStatus == 4'>
+            and review.exposure_yn = 'n'
+        </if>
+        AND report.del_yn = 'n'
+    </sql>
+
+    <select id="getAdminReviewReportedList" parameterType="adminReportSearchParam" resultType="reviewReport">
+        select
+        report.report_seq,
+        report.review_seq as `review.reviewSeq`,
+        report.domain_cd,
+        report.report_type_cd,
+        report.report_content,
+        report.report_m_id,
+        report.report_user_id,
+        report.report_user_name,
+        report.del_yn,
+        DATE_FORMAT(report.reg_date, '%Y-%m-%d %H:%i:%s') AS reg_date,
+        DATE_FORMAT(report.modify_date, '%Y-%m-%d %H:%i:%s') AS modify_date,
+        review.prod_no as `review.prodNo`,
+        review.prod_nm as `review.prodNm`,
+        IF(review.content IS NULL OR review.content = '', review.review_content, review.content) AS
+        `review.reviewContent`,
+        review.review_user_id as `review.reviewUserId`,
+        review.review_user_name as `review.reviewUserName`,
+        review.blind_yn as `review.blindYn`,
+        review.del_yn as `review.delYn`,
+        review.attach_count as `review.attachCount`
+        from
+        tb_review_report as report
+        left join tb_review as review ON report.review_seq = review.review_seq
+        WHERE
+        <include refid="adminReportClause"></include>
+
+        order by
+        report.report_seq desc
+    </select>
+
+    <select id="getLastPointHistory" parameterType="Long" resultType="pointHistory">
+        SELECT point_history_seq,
+            review_seq,
+            payment_id,
+            reserve_point_id,
+            prod_no,
+            review_m_id,
+            point_type,
+            point_value,
+            del_yn,
+            reg_date,
+            modify_date
+        FROM tb_review_point_history
+        WHERE review_seq = #{reviewSeq}
+        ORDER BY point_history_seq DESC
+        LIMIT 1
+    </select>
+
+</mapper>

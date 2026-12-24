@@ -1,0 +1,5 @@
+internal:
+  member:
+    url: http://internal.example.com/
+  coupon:
+    url: http://internal.example.com/

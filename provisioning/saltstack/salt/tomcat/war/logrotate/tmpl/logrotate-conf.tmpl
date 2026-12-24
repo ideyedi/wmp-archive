@@ -1,0 +1,17 @@
+{%- set project        = salt.pillar.get('project') %}
+{%- set tomcat_user    = salt.pillar.get('tomcat:user') %}
+{%- set tomcat_group   = salt.pillar.get('tomcat:group') %}
+{%- set logrotate_conf = salt.pillar.get('tomcat:logrotate:' ~ logname) -%}
+## made by saltstack
+## /srv/salt/tomcat/war/accesslog/src/tmpl/logrotate-conf.tmpl
+/opt/{{ project }}/logs/{{ logname }} {
+    {%- for key, value in logrotate_conf.items() %}
+    {{ key }} {{ value }}
+    {%- endfor %}
+    copytruncate
+    olddir /opt/{{ project }}/logs/old
+    compress
+    missingok
+    create 640 
+    notifempty
+}

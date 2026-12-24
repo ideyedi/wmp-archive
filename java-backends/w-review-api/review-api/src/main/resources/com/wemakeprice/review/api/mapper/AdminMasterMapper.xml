@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.review.api.mapper.AdminMasterMapper">
+    <update id="updateReviewBlind" parameterType="review">
+        update
+            tb_review
+        set
+            modify_date = NOW()
+            <if test='blindYn != null and blindYn != ""'>
+                , blind_yn = #{blindYn}
+            </if>
+            <if test='exposureYn != null and exposureYn != ""'>
+                , exposure_yn = #{exposureYn}
+            </if>
+            <if test='reportCount != null'>
+              , report_count = #{reportCount}
+            </if>
+        where
+            review_seq = #{reviewSeq}
+            limit 1
+    </update>
+
+    <update id="updateReviewBlindRequest" parameterType="reviewBlindRequestDto">
+        update
+            tb_review_blind_request
+        set
+            emp_no = #{empNo}
+            , emp_nm = #{empNm}
+            , approval_yn = #{approvalYn}
+            , modify_date = NOW()
+        where
+            blind_seq = #{blindSeq}
+        limit 1
+    </update>
+
+
+</mapper>

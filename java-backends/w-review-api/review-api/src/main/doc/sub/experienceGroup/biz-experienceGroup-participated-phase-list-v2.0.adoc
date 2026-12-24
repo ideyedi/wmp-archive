@@ -1,0 +1,26 @@
+ifndef::snippets[]
+:snippets: ../../../../../build/generated-snippets
+endif::[]
+
+=== 파트너가 참여중인 체험단 리스트 API
+비즈 > 파트너가 상품 제공한 체험단 리스트에 사용되는 API
+
+==== 요청
+
+include::{snippets}/biz-experienceGroup-participated-phase-list-v2.0/curl-request.adoc[]
+
+include::{snippets}/biz-experienceGroup-participated-phase-list-v2.0/http-request.adoc[]
+
+==== 응답
+
+include::{snippets}/biz-experienceGroup-participated-phase-list-v2.0/http-response.adoc[]
+
+==== 요청 규격
+
+===== 헤더
+
+include::{snippets}/biz-experienceGroup-participated-phase-list-v2.0/request-headers.adoc[]
+
+==== 응답 규격
+
+include::{snippets}/biz-experienceGroup-participated-phase-list-v2.0/response-fields.adoc[]

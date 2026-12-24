@@ -1,0 +1,13 @@
+git_url: https://internal.example.com/scm/wonder/admin-web.git
+output: admin-web
+build: maven
+build_tool_Version: 3.5.0
+testresultDependency: false
+publish_artifact: maven_artfacts
+tagging:
+args: tomcat.war
+sonar: Maven
+webhook: true
+lockname:
+deploy_opt: ", pinpoint_agent: enable"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus

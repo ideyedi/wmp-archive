@@ -1,0 +1,14 @@
+git_url: https://internal.example.com/scm/~esji/nd-sre-api.git
+output: nd-wsre-api
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: true
+publish_artifact: gradle_artifacts
+tagging:
+args: tomcat.war 
+sonar: GradleSingle
+webhook: false
+lockname:
+deploy_opt: ", openjdk: use"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus
+jdk11: true

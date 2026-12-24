@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.ClaimSlaveMapper">
+
+    <!--
+        주문취소 상품의 prodType 조회 - 취소가능 배송상태 조회시 영향
+    -->
+    <select id="selectSlaveOrderCancelProdType" parameterType="map" resultType="java.lang.String">
+        SELECT /** ClaimSlaveMapper_selectSlaveOrderCancelProdType 주문취소 상품의 prodType 조회 */
+          op.prod_type AS prod_type
+        FROM
+          order_prod op
+        WHERE op.bundle_no = #{bundleNo}
+          AND op.prod_no = #{prodNo}
+    </select>
+
+</mapper>

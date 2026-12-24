@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderVBankMapper">
+    <!--
+        결제정보 조회
+    -->
+    <select id="selectPaymentSeed" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.payment.PaymentSeed">
+        SELECT /** ID:songyjun_1500_OrderVBankMapper_selectPaymentSeed 결제정보 조회 */
+            payment_no,
+            payment_status,
+            tot_amount,
+            pg_amount,
+            point_amount,
+            paid_point_amount,
+            free_point_amount,
+            chg_dt,
+            reg_dt
+        FROM
+            payment_seed
+        WHERE payment_no = #{paymentNo}
+    </select>
+
+    <!--
+        결제수단정보 조회
+    -->
+    <select id="selectPayment" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.payment.Payment">
+        SELECT /** ID:songyjun_1501_OrderVBankMapper_selectPayment 결제수단정보 조회 */
+            payment_seq,
+            payment_no,
+            parent_method_cd,
+            method_cd,
+            payment_status,
+            amount,
+            point_history_no,
+            pg_kind,
+            pg_mid,
+            pg_tid,
+            card_quota,
+            card_interest_yn,
+            cash_receipt_no,
+            vbank_no,
+            vbank_depositor_nm,
+            vbank_remitter_nm,
+            vbank_expire_dt,
+            mobile_no,
+            request_dt,
+            completed_dt,
+            pg_oid,
+            reg_dt,
+            chg_dt
+        FROM
+            payment
+        WHERE payment_no = #{paymentNo}
+    </select>
+
+    <!--
+        구매정보조회
+    -->
+    <select id="selectPurchaseNo" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.Purchase">
+        SELECT /** ID:songyjun_1504_OrderVBankMapper_selectPurchaseNo 구매정보조회 */
+            purchase_no,
+            order_dt,
+            order_type,
+            payment_no,
+            tot_prod_price,
+            tot_ship_price,
+            tot_prod_discount,
+            tot_ship_discount,
+            cart_discount_price,
+            tot_payment_price,
+            pg_payment_price,
+            point_payment_price,
+            m_id,
+            nonmember_order_yn,
+            buyer_nm,
+            sender_nm,
+            buyer_phone,
+            chg_dt
+        FROM
+            purchase
+        WHERE purchase_no = #{purchaseNo}
+    </select>
+
+    <!--
+        묶음정보 조회
+    -->
+    <select id="selectBundle" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.Bundle">
+        SELECT /** ID:songyjun_1505_OrderVBankMapper_selectBundle 묶음정보 조회 */
+            bundle_no,
+            purchase_no,
+            discount_price,
+            original_ship_price,
+            ship_price,
+            ship_policy_no,
+            bundle_kind,
+            ship_method,
+            prepayment_yn,
+            ship_type,
+            ship_fee,
+            free_condition,
+            diff_yn,
+            diff_count,
+            claim_ship_fee,
+            release_day,
+            release_time,
+            holiday_exception_yn,
+            chg_dt
+        FROM
+          bundle
+        WHERE purchase_no = #{purcahseNo}
+    </select>
+
+    <!--
+        배송정보 조회
+    -->
+    <select id="selectShipping" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.ship.Shipping">
+        SELECT /** ID:songyjun_1506_OrderVBankMapper_selectShipping 배송정보 조회 */
+            ship_no,
+            bundle_no,
+            m_id,
+            partner_id,
+            warehouse,
+            ship_status,
+            ship_method,
+            ship_addr_no,
+            ship_mng,
+            origin_ship_dt,
+            personal_oversea_no,
+            reg_dt,
+            chg_dt
+        FROM
+            shipping
+        WHERE bundle_no = #{bundleNo}
+    </select>
+
+    <!--
+        결제수단정보 수정
+    -->
+    <update id="updatePaymentSeed" parameterType="com.wemakeprice.escrow.common.dto.payment.PaymentSeed">
+        UPDATE /** ID:songyjun_1508_OrderVBankMapper_updatePaymentSeed 결제수단정보 수정 */
+        payment_seed
+        SET
+        payment_status = #{paymentStatus},
+        chg_dt = #{chgDt},
+        chg_id = #{chgId}
+        WHERE
+        payment_no = #{paymentNo}
+    </update>
+
+    <!--
+        결제정보 수정
+    -->
+    <update id="updatePayment" parameterType="com.wemakeprice.escrow.common.dto.payment.Payment">
+        UPDATE /** ID:songyjun_1509_OrderVBankMapper_updatePayment 결제정보 수정 */
+          payment
+        SET
+            payment_status = #{paymentStatus},
+            completed_dt = #{completedDt},
+            chg_dt = #{chgDt},
+            chg_id = #{chgId}
+        WHERE
+          payment_seq = #{paymentSeq}
+    </update>
+
+    <!--
+        배송지 조회
+    -->
+    <select id="selectShippingAddress" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.ship.ShippingAddress">
+        SELECT /** ID:songyjun_1511_OrderVBankMapper_selectShippingAddress 배송지 조회 */
+        ship_addr_no,
+        receiver_nm,
+        zipcode,
+        addr1,
+        addr2,
+        road_addr1,
+        road_addr2,
+        phone,
+        message_cd,
+        message,
+        safety_no_use_yn,
+        reg_dt,
+        chg_id,
+        chg_dt
+        FROM
+        shipping_address
+        WHERE ship_addr_no = #{shipAddrNo}
+    </select>
+
+    <!--
+        pgOid로 구매정보 조회
+    -->
+    <select id="selectPurchaseByPgOid" parameterType="String" resultType="com.wemakeprice.escrow.common.dto.order.production.Purchase">
+        SELECT /** ID:songyjun_1513_OrderVBankMapper_selectPurchaseByPgOid pgOid로 구매정보 조회 */
+        pur.purchase_no,
+        pur.order_dt,
+        pur.payment_no,
+        pur.tot_prod_price,
+        pur.tot_ship_price,
+        pur.tot_prod_discount,
+        pur.tot_ship_discount,
+        pur.cart_discount_price,
+        pur.tot_payment_price,
+        pur.pg_payment_price,
+        pur.point_payment_price,
+        pur.m_id,
+        pur.nonmember_order_yn,
+        pur.buyer_nm,
+        pur.sender_nm,
+        pur.buyer_phone,
+        pur.chg_dt
+        FROM
+        purchase pur
+        INNER JOIN payment pay ON pur.payment_no = pay.payment_no
+        WHERE pay.pg_oid = #{pgOid}
+        LIMIT 1
+    </select>
+
+    <!--
+        주문상품정보 조회
+    -->
+    <select id="selectOrderProd" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.OrderProd">
+        SELECT /** ID:songyjun_0310_ExternalOrderMapper_selectOrderProd 주문상품정보 조회 */
+        order_no,
+        purchase_no,
+        bundle_no,
+        prod_no,
+        prod_nm,
+        prod_qty,
+        prod_price,
+        order_price,
+        discount_price,
+        partner_id,
+        trade_type,
+        tax_yn,
+        seller_prod_cd,
+        md_emp_no,
+        platform,
+        affiliate_cd,
+        commission_type,
+        commission_rate,
+        commission_price,
+        cost_price,
+        opt_sel_use_yn,
+        opt_txt_use_yn,
+        isbn13,
+        prod_type,
+        mall_type,
+        reg_dt,
+        chg_dt
+        FROM
+        order_prod
+        WHERE bundle_no = #{bundleNo}
+    </select>
+
+    <!--
+        입금완료 실패 데이터 조회
+    -->
+    <select id="selectPaymentVbankPgLog" parameterType="String" resultType="String">
+        SELECT /** ID:songyjun_OrderVbankMapper_selectPaymentVbankPgLog 입금완료 실패 데이터 조회 */
+          pg_tid
+        FROM
+          payment_vbank_pg_log
+        WHERE
+          pg_tid = #{pgTid}
+    </select>
+
+    <!--
+        입금완료 실패 데이터 저장(pgOid 없는 경우)
+    -->
+    <insert id="insertPaymentVbankPgLog" parameterType="com.wemakeprice.escrow.common.dto.order.ApprovalCompletionData">
+        INSERT /** ID:songyjun_OrderVbankMapper_insertPaymentVbankPgLog 입금완료 실패 데이터 저장(pgOid 없는 경우) */
+          INTO payment_vbank_pg_log (
+            pg_tid,
+            pg_org_tid,
+            req_type)
+        VALUES (
+            #{pgTid},
+            #{pgOrgTid},
+            #{reqType}
+        )
+    </insert>
+
+    <!--
+        주문번호로 주문티켓 정보 조회
+    -->
+    <select id="selectOrderTicket" parameterType="java.util.List" resultType="com.wemakeprice.escrow.common.dto.order.production.OrderTicket">
+        SELECT /** OrderVBankMapper.selectOrderTicket */
+           order_ticket_no ,
+           order_no ,
+           link_type
+        FROM order_ticket
+        WHERE order_no IN
+        <foreach collection="orderNos" item="orderNo" index="index" separator="," open="(" close=")">
+            #{orderNo}
+        </foreach>
+    </select>
+
+</mapper>

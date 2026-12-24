@@ -1,0 +1,11 @@
+/opt/{{ project }}/logs/access.log {
+    {%- for key, value in logrotate.access_log.items() %}
+    {{ key }} {{ value }}
+    {%- endfor %}
+    copytruncate
+    olddir /opt/{{ project }}/logs/old
+    compress
+    missingok
+    create 640 
+    notifempty
+}

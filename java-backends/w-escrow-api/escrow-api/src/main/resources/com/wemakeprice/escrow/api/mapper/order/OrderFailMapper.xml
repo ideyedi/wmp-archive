@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderFailMapper">
+
+    <!--
+        재고상태를 변경하는 기능 담당
+        1. 주문생성 도중 Validation오류로 인하여 가차감(S0) -> 구매실패(S9)로 변경한다.
+    -->
+    <update id="updateStockBuyStatus" parameterType="map">
+        UPDATE /** OrderFailMapper_updateStockBuyStatus 재고 상태 변경 */
+              stock_buy
+        SET   buy_status = #{buyStatus}
+            , chg_dt = #{chgDt}
+        WHERE
+              stock_buy_no = #{stockBuyNo}
+        AND   buy_status = 'S0'
+    </update>
+
+    <!--
+        주문생성 실패시
+        payment_seed에 필요한 정보를 Update한다
+    -->
+    <update id="updatePaymentSeedFail" parameterType="com.wemakeprice.escrow.common.dto.payment.PaymentSeed">
+        UPDATE /** OrderFailMapper_updatePaymentSeedFail 결제수단정보 수정 */
+        payment_seed
+        SET
+        payment_status = #{paymentStatus},
+        paid_point_amount = #{paidPointAmount},
+        free_point_amount = #{freePointAmount},
+        cancel_point_amount = #{cancelPointAmount},
+        chg_dt = #{chgDt}
+        WHERE
+        payment_no = #{paymentNo}
+    </update>
+
+    <!--
+       주문생성 실해시
+       paymnet에 필요한 정보를 Update한다.
+    -->
+    <update id="updatePaymentFail" parameterType="com.wemakeprice.escrow.common.dto.payment.Payment">
+        UPDATE /** OrderFailMapper_updatePaymentFail 결제정보 수정 */
+        payment
+        SET
+        payment_status = #{paymentStatus},
+        comment = #{comment},
+        receive_cd = #{receiveCd},
+        chg_dt = #{chgDt}
+        WHERE
+        payment_seq = #{paymentSeq}
+    </update>
+
+    <!--
+        구매수량 상태변경
+    -->
+    <update id ="updateStockBuy" parameterType="map">
+        UPDATE /** OrderFailMapper_updateStockBuy 구매수량 상태변경 */
+            stock_buy
+        SET
+            buy_status = #{status},
+            chg_dt = #{today}
+        WHERE
+            stock_buy_no = #{stockBuyNo}
+        AND
+            stock_sell_no = #{stockSellNo}
+        AND
+            buy_status = 'S0'
+    </update>
+
+    <!--
+       주문생성 실패시 실패 사유를 cart_path_seed에도 추가로 저장한다.
+    -->
+    <update id="updateCartPathSeedFail" parameterType="java.util.HashMap">
+
+        UPDATE /** OrderFailMapper_updateCartPathSeedFail 주문서 이동 대상 테이블에 주문생성 실패 사유 저장 */
+        cart_path_seed
+        SET comment = #{comment}
+        , partner_id = #{partnerId}
+        WHERE cart_path_no = #{cartPathNo}
+
+    </update>
+
+</mapper>

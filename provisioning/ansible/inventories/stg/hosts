@@ -1,0 +1,8 @@
+[local]
+localhost
+
+[message-failover-logstash]
+api01b.stg.message-failover-logstash.nd       ansible_host=172.19.31.162
+
+[message-success-logstash]
+api01b.stg.message-logstash.nd                ansible_host=172.19.31.201

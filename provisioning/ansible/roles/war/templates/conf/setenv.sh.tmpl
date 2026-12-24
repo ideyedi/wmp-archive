@@ -1,0 +1,51 @@
+TOMCAT_USER={{ user }}
+
+{% raw %}{% endraw %}
+
+{%- if tomcat.env %}
+{%- for key, val in tomcat.env.items() %}
+{{ key }}={{ val }}
+{% raw %}{% endraw %}
+{%- endfor %}
+{%- endif %}
+
+
+
+{%- if umask is defined %}
+UMASK={{ umask }}
+{%- endif %}
+
+
+CATALINA_PID=/opt/{{ project }}/run/{{ project }}.pid
+{% raw %}{% endraw %}
+
+{%- for opt in catalina.opts %}
+CATALINA_OPTS="$CATALINA_OPTS {{ opt }}" 
+{% raw %}{% endraw %}
+{%- endfor %}
+
+
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote"
+CATALINA_OPTS="$CATALINA_OPTS -Djava.rmi.server.hostname={{ inventory_hostname }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.port={{ jmx.port }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.rmi.port={{ jmx.port }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.ssl=false"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.authenticate=true"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.access.file=$CATALINA_BASE/conf/{{ jmx.user_file }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dcom.sun.management.jmxremote.password.file=$CATALINA_BASE/conf/{{ jmx.pass_file }}"
+CATALINA_OPTS="$CATALINA_OPTS -XX:+HeapDumpOnOutOfMemoryError"
+CATALINA_OPTS="$CATALINA_OPTS -XX:HeapDumpPath=$CATALINA_BASE/logs"
+CATALINA_OPTS="$CATALINA_OPTS -XX:ErrorFile=$CATALINA_BASE/logs/hs_err_pid%p.log"
+
+
+ADD_OPTS="$CATALINA_BASE/bin/setenv2.sh"
+test -r $ADD_OPTS && . $ADD_OPTS
+
+{% raw %}{% endraw %}
+
+for add_env in $(ls $CATALINA_BASE/bin/setenv.d/*.sh)
+do
+    test -r $add_env && . $add_env
+done
+
+

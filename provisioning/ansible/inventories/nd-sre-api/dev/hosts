@@ -1,0 +1,4 @@
+[nd-sre-api]
+job04a.dev.testdeploy.nd    ansible_host=10.107.12.110
+job03a.dev.testdeploy.nd    ansible_host=10.107.12.153
+job02a.dev.testdeploy.nd    ansible_host=10.107.12.242

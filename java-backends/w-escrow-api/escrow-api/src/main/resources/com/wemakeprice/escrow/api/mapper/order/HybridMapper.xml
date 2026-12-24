@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.HybridMapper">
+
+    <select id="selectHybridPurchaseNo" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.Purchase">
+        SELECT /** ID:songyjun_0351_HybridMapper_selectHybridPurchaseNo */
+        pur.purchase_no                       AS purchase_no,
+        pur.payment_no                        AS payment_no,
+        pur.tot_prod_price                    AS tot_prod_price,
+        pur.tot_ship_price                    AS tot_ship_price,
+        pur.tot_prod_discount                 AS tot_prod_discount,
+        pur.tot_ship_discount                 AS tot_ship_discount,
+        pur.cart_discount_price               AS cart_discount_price,
+        pur.tot_payment_price                 AS tot_payment_price,
+        pur.pg_payment_price                  AS pg_payment_price,
+        pur.point_payment_price               AS point_payment_price,
+        pur.m_id                              AS mid,
+        pur.nonmember_order_yn                AS nonmember_order_yn,
+        pur.buyer_nm                          AS buyer_nm,
+        pur.sender_nm                         AS sender_nm,
+        pur.buyer_phone                       AS buyer_phone,
+        pur.chg_dt                            AS chg_dt,
+        pur.order_dt                          AS order_dt
+        FROM
+        purchase pur
+        WHERE pur.purchase_no = #{purchaseNo}
+    </select>
+
+    <select id="selectHybridBundle" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.order.production.Bundle">
+        SELECT /** ID:songyjun_0352_HybridMapper_selectHybridBundle */
+        bundle_no,
+        purchase_no,
+        discount_price,
+        original_ship_price,
+        ship_price,
+        ship_policy_no,
+        bundle_kind,
+        ship_method,
+        prepayment_yn,
+        ship_type,
+        ship_fee,
+        free_condition,
+        diff_yn,
+        diff_count,
+        claim_ship_fee,
+        chg_dt
+        FROM
+        bundle
+        WHERE purchase_no = #{purcahseNo}
+    </select>
+
+    <select id="selectHybridPayment" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.payment.Payment">
+        SELECT /** ID:songyjun_0355_HybridMapper_selectHybridPayment */
+            payment_seq,
+            payment_no,
+            parent_method_cd,
+            method_cd,
+            payment_status,
+            amount,
+            point_history_no,
+            pg_kind,
+            pg_mid,
+            pg_tid,
+            card_quota,
+            card_interest_yn,
+            cash_receipt_no,
+            vbank_no,
+            vbank_depositor_nm,
+            vbank_remitter_nm,
+            vbank_expire_dt,
+            mobile_no,
+            request_dt,
+            completed_dt,
+            pg_oid,
+            reg_dt,
+            chg_dt
+        FROM
+            payment
+        WHERE payment_no = #{paymentNo}
+    </select>
+
+    <!--
+        장바구니 번호 조회. cart_no 중복발생 대비 한건 조회하도록 변경(2017-11-01)
+
+    <select id="selectHybridMemberCartNo" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_0356_HybridMapper_selectHybridMemberCartNo 융합 장바구니 번호 조회 */
+        cart_no       AS cart_no
+        FROM
+        cart_seed
+        <where>
+            <choose>
+                <!- 비회원일경우 ->
+                <when test="mid == 0">
+                    AND session_id = #{sessionId}
+                    AND m_id = 0
+                </when>
+                <!- 회원일경우 ->
+                <otherwise>
+                    AND m_id = #{mid}
+                </otherwise>
+            </choose>
+        </where>
+        ORDER BY cart_no
+        LIMIT 0, 1
+
+    </select>
+    -->
+
+    <!--
+    <insert id="createHybridCartSeed" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart"
+            useGeneratedKeys="true" keyProperty="cartNo">
+        INSERT /** ID:songyjun_0357_HybridMapper_createHybridCartSeed 융합 고객의 장바구니를 신규로 생성한다 */
+        INTO cart_seed
+        (m_id, session_id, reg_dt, chg_dt)
+        VALUES (#{mid},#{sessionId},now(),now())
+    </insert>
+    -->
+
+    <!--
+    <select id="selectHybridCartSeed" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_0358_HybridMapper_selectHybridCartSeed M아이디 / sessionId 로 장바구니번호를 조회 */
+        cart_no       as cart_no
+        , m_id          as mid
+        , session_id    as session_id
+        FROM
+        cart_seed
+        <where>
+            <choose>
+                <!- 비회원일경우 ->
+                <when test="mid == 0">
+                    <if test="cartNo != null and cartNo !=''">AND cart_no=#{cartNo} </if>
+                    <if test="sessionId != null and sessionId !=''">AND session_id = #{sessionId} </if>
+                    <if test="mid != null and mid!=''">AND m_id=#{mid} </if>
+                </when>
+                <!- 회원일경우 ->
+                <otherwise>
+                    <if test="mid != null and mid!=''">AND m_id=#{mid}</if>
+                    <if test="cartNo != null and cartNo !=''">AND cart_no=#{cartNo}</if>
+                </otherwise>
+            </choose>
+        </where>
+        ORDER BY cart_no
+        LIMIT 0,1
+
+    </select>
+    -->
+
+    <!-- 비회원 구매하기시 장바구니 통로에 담은 상품 리스트 조회 -->
+    <!--
+    <select id="selectHybridCartListForCartPath" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_0359_HybridMapper_selectHybridCartList 융합 고객의 장바구니를 조회한다. */
+        cs.m_id                        AS mid                  /*회원일련번호*/
+        ,cs.session_id                  AS session_id           /*장바구니UniqueKey값*/
+        ,cp.cart_no                      AS cart_no              /*장바구니번호*/
+        ,cp.cart_seq                     AS cart_seq             /*장바구니순번*/
+        ,cp.prod_no                      AS prod_no              /*상품번호*/
+        ,cp.opt_no                       AS opt_no               /*옵션번호*/
+        ,cp.depth                        AS depth                /*옵션depth*/
+        ,IFNULL(cp.topt1_title,'')       AS topt1_title          /*텍스트옵션1타이틀*/
+        ,IFNULL(cp.topt1_val,'')         AS topt1_val            /*텍스트옵션1값*/
+        ,IFNULL(cp.topt2_title,'')       AS topt2_title          /*텍스트옵션2타이틀*/
+        ,IFNULL(cp.topt2_val,'')         AS topt2_val            /*텍스트옵션2값*/
+        ,cp.qty                          AS qty                  /*수량*/
+        ,cp.sale_price                   AS sale_price           /*상품판매가*/
+        ,cp.reg_dt                       AS reg_dt               /*등록일시*/
+        ,cp.chg_dt                       AS chg_dt               /*수정일시*/
+        FROM
+        cart_seed cs
+        INNER JOIN cart_path cp ON cs.cart_no = cp.cart_no
+        WHERE
+        cs.m_id = #{mid}
+        AND cs.cart_no = #{cartNo}
+        AND cp.cart_path_no = #{cartPathNo}
+        ORDER BY cp.chg_dt desc
+
+    </select>
+    -->
+
+    <!--
+    <select id="selectHybridCartCookieInfo" resultType="com.wemakeprice.green.web.client.header.CartHeader">
+        SELECT /** ID:songyjun_0360_HybridMapper_selectHybridCartCookieInfo 융합 회원 비회원에 따른 장바구니 정보를 조회 */
+                MIN(cs.cart_no) AS cart_no,
+                MIN(cs.session_id) AS session_id,
+                COUNT(distinct c.prod_no) AS cart_qty
+        FROM cart_seed cs
+        LEFT JOIN cart c
+        ON cs.cart_no = c.cart_no
+        <where>
+            <choose>
+                <!- 비회원일경우 ->
+                <when test="mid == 0">
+                    <if test="cartNo != null and cartNo !=''">AND cs.cart_no=#{cartNo} </if>
+                    <if test="sessionId != null and sessionId !=''">AND cs.session_id = #{sessionId} </if>
+                    <if test="mid != null and mid!=''">AND cs.m_id=#{mid} </if>
+                </when>
+                <!- 회원일경우 ->
+                <otherwise>
+                    <if test="mid != null and mid!=''">AND cs.m_id=#{mid}</if>
+                    <if test="cartNo != null and cartNo !=''">AND cs.cart_no=#{cartNo}</if>
+                </otherwise>
+            </choose>
+        </where>
+    </select>
+    -->
+
+    <!--
+    <insert id="createHybridCartPathSeed" parameterType="com.wemakeprice.escrow.common.dto.cart.CartPathSeed"
+            useGeneratedKeys="true" keyProperty="cartPathNo">
+        INSERT /** ID:songyjun_0361_HybridMapper_createHybridCartPathSeed 주문서 이동 대상 장바구니 정보를 저장 */
+        INTO cart_path_seed
+        (cart_no, m_id, session_id, create_dt, order_yn, reg_dt, chg_dt)
+        VALUES (#{cartNo},#{mid},#{sessionId},now(),'N',now(),now())
+    </insert>
+    -->
+
+    <!--
+    <select id="selectHybridCartPathNo" resultType="java.lang.Long">
+        SELECT /** ID:songyjun_0362_HybridMapper_selectHybridCartPathNo 비회원 장바구니 통로 MAX 번호 조회. */
+        IFNULL(MAX(cps.cart_path_no),0) AS cartPathNo
+        FROM cart_path_seed cps
+        <where>
+            <if test="cartNo != null and cartNo !=''">AND cps.cart_no=#{cartNo}</if>
+            <if test="sessionId != null and sessionId !=''">AND cps.session_id=#{sessionId}</if>
+        </where>
+        AND   cps.create_dt >= DATE_ADD(NOW(), INTERVAL -60 MINUTE)
+        AND   cps.order_yn = 'N'
+    </select>
+    -->
+
+    <!--
+    <update id="updateHybridCartPathSeed">
+
+        UPDATE /** ID:songyjun_0363_HybridMapper_updateHybridCartPathSeed 주문서 이동 대상 장바구니통로 정보를 업데이트 */
+            cart_path_seed
+        <set>
+            chg_dt = now()
+            <if test="cartPathSeed.cartNo != null and cartPathSeed.cartNo != '' ">, cart_no = #{cartPathSeed.cartNo}</if>
+            <if test="cartPathSeed.mid != null and cartPathSeed.mid != '' ">, m_id = #{cartPathSeed.mid}</if>
+            <if test="cartPathSeed.sessionId != null and cartPathSeed.sessionId != '' ">, session_id = #{cartPathSeed.sessionId}</if>
+        </set>
+        WHERE cart_path_no = #{cartPathSeed.cartPathNo}
+
+    </update>
+    -->
+    <!--
+    <update id="updateHybridCartPath">
+
+        UPDATE /** ID:songyjun_0364_HybridMapper_updateHybridCartPath 주문서 이동 대상 장바구니통로 정보를 업데이트 */
+        cart_path
+        <set>
+            chg_dt = now()
+            <if test="cartNo != null and cartNo != '' ">, cart_no = #{cartNo}</if>
+        </set>
+        WHERE cart_path_no = #{cartPathNo}
+    </update>
+    -->
+    <!--
+    <select id="selectHybridCartList" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_0365_HybridMapper_selectHybridCartList 고객의 장바구니를 조회한다. */
+        cs.m_id                        AS mid                  /*회원일련번호*/
+        ,cs.session_id                  AS session_id           /*장바구니UniqueKey값*/
+        ,c.cart_no                      AS cart_no              /*장바구니번호*/
+        ,c.cart_seq                     AS cart_seq             /*장바구니순번*/
+        ,c.prod_no                      AS prod_no              /*상품번호*/
+        ,c.opt_no                       AS opt_no               /*옵션번호*/
+        ,c.depth                        AS depth                /*옵션depth*/
+        ,IFNULL(c.topt1_title,'')       AS topt1_title          /*텍스트옵션1타이틀*/
+        ,IFNULL(c.topt1_val,'')         AS topt1_val            /*텍스트옵션1값*/
+        ,IFNULL(c.topt2_title,'')       AS topt2_title          /*텍스트옵션2타이틀*/
+        ,IFNULL(c.topt2_val,'')         AS topt2_val            /*텍스트옵션2값*/
+        ,c.qty                          AS qty                  /*수량*/
+        ,c.sale_price                   AS sale_price           /*상품판매가*/
+        ,c.reg_dt                       AS reg_dt               /*등록일시*/
+        ,c.chg_dt                       AS chg_dt               /*수정일시*/
+        FROM
+        cart_seed cs INNER JOIN cart c ON cs.cart_no = c.cart_no
+        WHERE
+        cs.m_id = #{mid}
+        AND c.cart_no = #{cartNo}
+        ORDER BY c.chg_dt desc
+
+    </select>
+    -->
+
+    <!--
+        고객의 주문상품을 조회한다.
+    -->
+    <!--
+    <select id="selectHybridCartPathList" parameterType="com.wemakeprice.escrow.common.dto.cart.Cart" resultType="com.wemakeprice.escrow.common.dto.cart.Cart">
+
+        SELECT /** ID:songyjun_0366_HybridMapper_selectHybridCartPathList 고객의 주문상품을 조회 */
+        cp.cart_path_no                AS cart_path_no         /*장바구니통로번호*/
+        ,cp.cart_no                      AS cart_no              /*장바구니번호*/
+        ,cp.cart_seq                     AS cart_seq             /*장바구니순번*/
+        ,cp.prod_no                      AS prod_no              /*상품번호*/
+        ,cp.opt_no                       AS opt_no               /*옵션번호*/
+        ,cp.depth                        AS depth                /*옵션depth*/
+        ,IFNULL(cp.topt1_title,'')       AS topt1_title          /*텍스트옵션1타이틀*/
+        ,IFNULL(cp.topt1_val,'')         AS topt1_val            /*텍스트옵션1값*/
+        ,IFNULL(cp.topt2_title,'')       AS topt2_title          /*텍스트옵션2타이틀*/
+        ,IFNULL(cp.topt2_val,'')         AS topt2_val            /*텍스트옵션2값*/
+        ,cp.qty                          AS qty                  /*수량*/
+        ,cp.sale_price                   AS sale_price           /*상품판매가*/
+        ,cp.reg_dt                       AS reg_dt               /*등록일시*/
+        ,cp.chg_dt                       AS chg_dt               /*수정일시*/
+        FROM
+        cart_path_seed cps INNER JOIN cart_path cp ON cps.cart_path_no = cp.cart_path_no
+        WHERE
+        cps.m_id = #{mid}
+        AND   cps.session_id = #{sessionId}
+        AND   cps.cart_no = #{cartNo}
+        AND   cps.cart_path_no = #{cartPathNo}
+        ORDER BY cp.chg_dt desc
+
+    </select>
+    -->
+</mapper>

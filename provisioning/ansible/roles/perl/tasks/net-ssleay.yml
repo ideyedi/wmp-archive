@@ -1,0 +1,9 @@
+---
+- name: Provisioning net-ssleay
+  apt:
+    pkg:
+    - libssl-dev
+
+- command: "cpanm -q Net::SSLeay IO::Socket::SSL"
+  environment:
+    PERL_CPANM_OPT: "-M{{ wmp.mirror.cpan }}"

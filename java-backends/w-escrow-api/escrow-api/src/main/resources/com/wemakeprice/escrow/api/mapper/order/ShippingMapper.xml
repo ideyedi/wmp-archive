@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.ShippingMapper">
+    <insert id="createShipAddress" parameterType="com.wemakeprice.escrow.common.dto.ship.ShippingAddress" useGeneratedKeys="true" keyProperty="shipAddrNo">
+        INSERT /** ID:ShippingMapper_createShipAddress 배송주소정보 저장 */
+        INTO shipping_address (
+        receiver_nm,
+        zipcode,
+        addr1,
+        addr2,
+        road_addr1,
+        road_addr2,
+        phone,
+        message_cd,
+        message,
+        safety_no_use_yn,
+        reg_dt,
+        chg_id,
+        chg_dt,
+        door_access,
+        door_access_extra)
+        VALUES (
+        #{receiverName},
+        #{zipcode},
+        #{addr1},
+        #{addr2},
+        #{roadAddr1},
+        #{roadAddr2},
+        #{phone},
+        #{messageCd},
+        #{message},
+        #{safetyNoUseYn},
+        #{regDt},
+        #{chgId},
+        #{chgDt},
+        #{doorAccess},
+        #{doorAccessExtra})
+    </insert>
+
+
+    <insert id="createShipping" parameterType="com.wemakeprice.escrow.common.dto.ship.Shipping" useGeneratedKeys="true" keyProperty="shipNo">
+        INSERT /** ID:ShippingMapper_createShipping 배송정보 저장 */
+        INTO shipping (
+            bundle_no,
+            m_id,
+            partner_id,
+            warehouse,
+            ship_status,
+            ship_method,
+            ship_addr_no,
+            ship_mng,
+            origin_ship_dt,
+            confirm_oversea_yn,
+            personal_oversea_no,
+            payment_completed_dt,
+            reg_dt,
+            chg_id,
+            chg_dt)
+        VALUES (
+            #{bundleNo},
+            #{mid},
+            #{partnerId},
+            #{warehouse},
+            #{shipStatus},
+            #{shipMethod},
+            #{shipAddrNo},
+            #{shipMng},
+            #{originShipDt},
+            #{confirmOverseaYn},
+            #{personalOverseaNo},
+            #{paymentCompletedDt},
+            #{regDt},
+            #{chgId},
+            #{chgDt}
+        )
+    </insert>
+
+    <update id ="updateShipping" parameterType="com.wemakeprice.escrow.common.dto.ship.Shipping">
+        UPDATE /** ID:songyjun_0460_OrderMapper_updateShipping */
+            shipping
+        SET
+            ship_addr_no = #{shipAddrNo},
+            ship_status = #{shipStatus},
+            payment_completed_dt = #{paymentCompletedDt},
+            origin_ship_dt = #{originShipDt},
+            chg_dt = #{chgDt}
+        WHERE
+            ship_no = #{shipNo}
+    </update>
+
+    <!--
+        배송정보 조회
+    -->
+    <select id="selectShippingByBundleNo" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.ship.Shipping">
+        SELECT /** ShippingMapper_selectShippingByBundleNo 배송정보조회 */
+            ship.ship_no                        AS ship_no,
+            ship.bundle_no                      AS bundle_no,
+            ship.m_id                           AS mid,
+            ship.partner_id                     AS partner_id,
+            ship.warehouse                      AS warehouse,
+            ship.ship_status                    AS ship_status,
+            ship.ship_method                    AS ship_method,
+            ship.ship_addr_no                   AS ship_addr_no,
+            ship.ship_mng                       AS ship_mng,
+            ship.origin_ship_dt                 AS origin_ship_dt,
+            ship.personal_oversea_no            AS personal_oversea_no,
+            ship.reg_dt                         AS reg_dt,
+            ship.chg_dt                         AS chg_dt,
+            ship.payment_completed_dt           AS payment_completed_dt
+        FROM
+            shipping ship
+        WHERE ship.bundle_no = #{bundleNo}
+    </select>
+
+    <!--
+        For test
+    -->
+    <select id="selectShippingByShipNo" parameterType="long" resultType="com.wemakeprice.escrow.common.dto.ship.Shipping">
+        SELECT /** ShippingMapper_selectShippingByShipNo 배송정보조회 */
+            ship.ship_no                        AS ship_no,
+            ship.bundle_no                      AS bundle_no,
+            ship.m_id                           AS mid,
+            ship.partner_id                     AS partner_id,
+            ship.warehouse                      AS warehouse,
+            ship.ship_status                    AS ship_status,
+            ship.ship_method                    AS ship_method,
+            ship.ship_addr_no                   AS ship_addr_no,
+            ship.ship_mng                       AS ship_mng,
+            ship.origin_ship_dt                 AS origin_ship_dt,
+            ship.personal_oversea_no            AS personal_oversea_no,
+            ship.reg_dt                         AS reg_dt,
+            ship.chg_dt                         AS chg_dt,
+            ship.payment_completed_dt           AS payment_completed_dt
+        FROM
+            shipping ship
+        WHERE ship.ship_no = #{shipNo}
+    </select>
+</mapper>

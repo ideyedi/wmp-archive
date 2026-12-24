@@ -1,0 +1,27 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  creationTimestamp: null
+  name: {{ include "f5-bigip-integration.fullname" . }}
+rules:
+- apiGroups:
+  - crd.internal.example.com
+  resources:
+  - bigips
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - crd.internal.example.com
+  resources:
+  - bigips/status
+  verbs:
+  - get
+  - patch
+  - update

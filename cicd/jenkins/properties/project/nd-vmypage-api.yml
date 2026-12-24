@@ -1,0 +1,13 @@
+git_url: https://internal.example.com/scm/vvertical/v-mypage-api.git
+output: v-mypage-api
+build: gradleWrapper
+build_tool_Version: none
+testresultDependency: true
+publish_artifact: gradle_multi_artifacts
+tagging:
+args: tomcat.war
+sonar: GradleMulti
+webhook: false
+lockname:
+deploy_opt: ", pinpoint_agent: enable"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus

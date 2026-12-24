@@ -1,0 +1,4 @@
+resource_dic: "{{ conf.Server.GlobalNamingResources | default('') }}"
+cookie_conf: "{{ conf.cookie | default('') }}"
+web_xml_addition: "{{ web.xml.addition | default('') }}"
+timeout: "{{ conf.timeout | default('') }}"

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wemakeprice.escrow.api.mapper.order.OrderTicketMapper">
+
+    <!--
+       ticket 주문정보 저장
+    -->
+    <insert id="createOrderTicket" parameterType="com.wemakeprice.escrow.common.dto.order.production.OrderTicket" useGeneratedKeys="true" keyProperty="orderTicketNo">
+        INSERT /** OrderTicketMapper_createOrderTicket e-Ticket 주문정보 저장 */
+        INTO order_ticket (
+            purchase_no,
+            bundle_no,
+            order_no,
+            order_opt_no,
+            seller_opt_cd,
+        <if test="ticketValidStartDt != null or ticketValidEndDt != null">
+            ticket_valid_start_dt,
+            ticket_valid_end_dt,
+        </if>
+            issue_channel,
+            prod_type,
+            link_type,
+            reg_id)
+        VALUES (
+            #{purchaseNo},
+            #{bundleNo},
+            #{orderNo},
+            #{orderOptNo},
+            #{sellerOptCd},
+        <if test="ticketValidStartDt != null or ticketValidEndDt != null">
+            #{ticketValidStartDt},
+            #{ticketValidEndDt},
+        </if>
+            #{issueChannel},
+            #{prodType},
+            #{linkType},
+            #{regId}
+        )
+    </insert>
+</mapper>

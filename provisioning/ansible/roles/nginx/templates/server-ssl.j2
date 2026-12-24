@@ -1,0 +1,27 @@
+server {
+{% for key, value in nginx.serverSSL.basic.items() %}
+{% if value %}
+    {{ key }} {{ value }};
+{% endif %}
+{% endfor %}
+    {{ nginx.serverSSL.hard_conf }}
+{% for key, val in nginx.serverSSL.include.items() %}
+{% if val == true %}
+    include {{ key }};
+{% endif %}
+{% endfor %}
+{% for path_match, location_dic in nginx.serverSSL.location.items() %}
+
+    location {{ path_match }} {
+{% for location_item, location_value in location_dic.items() %}
+{% if location_item == 'proxy_set_header' %}
+{% for header_item, header_value in location_value.items() %}
+        proxy_set_header {{ header_item }} {{ header_value }};
+{% endfor %}
+{% else %}
+        {{ location_item }} {{ location_value }};
+{% endif %}
+{% endfor %}
+    }
+{% endfor %}
+}

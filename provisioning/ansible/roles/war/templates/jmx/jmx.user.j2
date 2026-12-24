@@ -1,0 +1,5 @@
+{% for user_dic in jmx.users %}
+    {% for user, opts in user_dic.items() %}
+{{ user }} {{ opts.perm }}
+    {% endfor %}
+{% endfor %}

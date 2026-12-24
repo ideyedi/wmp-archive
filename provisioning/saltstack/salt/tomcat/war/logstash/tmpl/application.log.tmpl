@@ -1,0 +1,19 @@
+{%- set project = salt.pillar.get('project') -%}
+input {
+    file {
+        type            => application
+        path            => ["/opt/{{ project }}/logs/{{ project }}.log"]
+        sincedb_path    => "/dev/shm/.sincedb_app"
+        start_position  => end
+    }
+}
+
+output {
+    if [type] == "application" {
+        kafka {
+          bootstrap_servers   => "192.168.2.94:9092"
+          topic_id            => "logstash-%{type}"
+          batch_size          => "1048576"
+      }
+  }
+}

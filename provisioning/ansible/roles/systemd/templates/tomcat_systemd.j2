@@ -1,0 +1,30 @@
+[Unit]
+Description=Apache Tomcat Web Application Container({{ project }})
+After=network.target
+
+[Service]
+Type=forking
+PIDFile=/opt/{{ project }}/run/{{ project }}.pid
+Environment=LD_LIBRARY_PATH=/usr/local/apr/lib
+Environment=CATALINA_HOME={{ tomcat.home }}
+Environment=CATALINA_BASE=/opt/{{ project }}
+Environment=JAVA_HOME={{ java_home }}
+
+
+{%- if module_dic is defined -%}
+  {%- for module_name,module_path in module_dic.items() -%}
+    {%- if module_path %}
+Environment=LD_LIBRARY_PATH=$LD_LIBRARY_PATH:{{ module_path }}
+    {%- endif %}
+  {%- endfor -%}
+{%- endif %}
+
+
+LimitNOFILE=1048576
+ExecStart={{ tomcat.home }}/bin/daemon.sh start
+ExecStop={{ tomcat.home }}/bin/daemon.sh  stop
+
+TimeoutStartSec={{ tomcat_timeout }}
+
+[Install]
+WantedBy=multi-user.target

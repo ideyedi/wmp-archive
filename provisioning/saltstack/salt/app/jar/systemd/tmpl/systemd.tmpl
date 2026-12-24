@@ -1,0 +1,54 @@
+{%- set project         = salt.pillar.get('project') -%}
+{%- set java_home       = salt.pillar.get('projects:' ~ project ~ ':java:home') -%} 
+{%- set java_opts       = salt.pillar.get('java_opts') -%}
+{%- set profile         = salt.pillar.get('profile') -%}
+{%- set env             = salt.pillar.get('env') -%}
+{%- set user            = salt.pillar.get('projects:' ~ project ~ ':user') %}
+{%- set pinpoint_agent  = salt.pillar.get('pinpoint_agent') -%}
+{%- set project_lib_dir    = '/opt/' ~ project ~ '/lib' %}
+{%- set pinpoint_ver       = salt.pillar.get('pinpoint:ver') %}
+{%- set pinpoint_bootstrap = salt.pillar.get('pinpoint:bootstrap') %}
+{%- set minion_fqdn        = salt.grains.get('fqdn') %}
+{%- set agent_id           = minion_fqdn | replace(".internal.example.org", "") -%}
+{%- if salt.network.ip_addrs(type='public')[0] is defined -%}
+{%- set remote_ip = salt.network.ip_addrs(type='public')[0] -%}
+{%- else -%}
+{%- set remote_ip = salt.network.ip_addrs(type='private')[0] -%}
+{%- endif -%}
+
+
+[Unit]
+Description=Java Application Container({{ project }})
+After=network.target
+
+[Service]
+Type=simple
+PIDFile=/opt/{{ project }}/run/{{ project }}.pid
+Environment=JAVA_HOME={{ java_home }}
+LimitNOFILE=1048576
+User={{ user }}
+SuccessExitStatus=143
+
+ExecStart={{ java_home }}/bin/java -jar \
+{%- for opt in salt.pillar.get('projects:' ~ project ~ ':java:opts') %}
+{{ opt }} \
+{%- endfor %}
+
+{%- for opts in java_opts %}
+{{ opts }} \
+{%- endfor %}
+
+{%- if pinpoint_agent == 'enable' %}
+-javaagent:{{ project_lib_dir }}/{{ pinpoint_ver }}/{{ pinpoint_bootstrap }}.jar \
+-Dpinpoint.agentId={{ agent_id[0:24] }} \
+-Dpinpoint.applicationName={{ project[0:24] }} \
+-Dpinpoint.profiler.profiles.active={{ env }} \
+-Dpinpoint.log4j2.formatMsgNoLookups=true \
+{%- endif %}
+-Dspring.profiles.active={{ profile }} \
+-Djava.rmi.server.hostname={{ remote_ip }} \
+ /opt/{{ project }}/{{ project }}.jar
+
+[Install]
+WantedBy=multi-user.target
+

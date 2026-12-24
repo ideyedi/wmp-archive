@@ -1,0 +1,10 @@
+---
+- name: Make WMP direcotry
+  file:
+    path: /wmp/bin
+    state: directory
+    mode: 0644
+
+- copy:
+    src: files/wmp-path/wmp-path.sh
+    dest: /etc/profile.d/wmp-path.sh

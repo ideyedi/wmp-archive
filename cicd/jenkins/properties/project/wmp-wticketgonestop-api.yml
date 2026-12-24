@@ -1,0 +1,13 @@
+git_url: https://internal.example.com/scm/ticket/wticket-global-onestop-api.git
+output: wticket-global-onestop-api
+build: gradleWrapper_noTest
+build_tool_Version: none
+testresultDependency: false
+publish_artifact: gradle_artifacts
+tagging:
+args: tomcat.war
+sonar: GradleSingle
+webhook: false
+lockname:
+deploy_opt: ", pinpoint_agent: enable"
+deploycheck: checkServicemanager,validationMD5,checkLbstatus

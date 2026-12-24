@@ -1,0 +1,5 @@
+CATALINA_OPTS="$CATALINA_OPTS -javaagent:{{ pinpoint_dir }}/{{ pinpoint.bootstrap }}.jar"
+CATALINA_OPTS="$CATALINA_OPTS -Dpinpoint.agentId={{ inventory_hostname }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dpinpoint.applicationName={{ project }}" 
+CATALINA_OPTS="$CATALINA_OPTS -Dpinpoint.profiler.profiles.active={{ profile }}"
+CATALINA_OPTS="$CATALINA_OPTS -Dlog4j2.formatMsgNoLookups=true"

@@ -1,0 +1,12 @@
+---
+- hosts: local 
+  gather_facts: no
+
+  vars:
+    targetlist: "{{ groups[project] }}"
+
+  tasks:
+# Inject vars to Jenkins tower plugin
+  - name: check test do it
+    debug:
+      msg: "JENKINS_EXPORT TargetList={{ targetlist }}"

@@ -1,0 +1,76 @@
+---
+
+# decompress the file 
+- name: extract tomcat
+  unarchive:
+    src: "../files/{{ tomcat.ver }}/{{ tomcat.ver }}.tar.gz"
+    dest: /usr/local
+    remote_src: no
+
+- name: delete_tomcat_manager_app remove env file
+  file:
+    path: "{{tomcat_binary_dir}}/webapps/manager"
+    state: absent
+
+
+# prepare decompress jsvc
+- name: make directory jsvc src dir
+  file:
+    path: "{{ tomcat_binary_dir }}/bin/{{ jsvc_src_dir }}"
+    state: directory
+
+
+# decompress the jsvc 
+- name: extract jsvc
+  unarchive:
+    src: "{{ tomcat_binary_dir }}/bin/commons-daemon-native.tar.gz"
+    dest: "{{ tomcat_binary_dir }}/bin/{{ jsvc_src_dir }}"
+    extra_opts: [--strip-components=1]
+    remote_src: yes
+
+ # copy configure jsvc
+- name: copy configure jsvc template
+  template:
+    src: "./templates/{{ tomcat.ver }}/configure-jsvc.sh.tmpl"
+    dest: "{{ tomcat_binary_dir }}/bin/{{ jsvc_src_dir }}/unix/configure-jsvc.sh"
+    mode: 0755
+    owner: "{{ user }}"
+    group: "{{ group }}"
+
+# run command configure-jsvc.sh
+- name: configure jsvc
+  shell: ./configure-jsvc.sh   
+  args:
+    chdir: "{{ tomcat_binary_dir }}/bin/{{ jsvc_src_dir }}/unix"
+    executable: /bin/bash
+
+# copy configure jsvc
+- name: make jsvc
+  shell: make 1> /dev/null
+  args:
+    chdir: "{{ tomcat_binary_dir }}/bin/{{ jsvc_src_dir }}/unix"
+    executable: /bin/bash
+
+# copy configure jsvc
+- name: deploy jsvc
+  copy:
+    src: "{{ tomcat_binary_dir }}/bin/{{ jsvc_src_dir }}/unix/jsvc"
+    dest: "{{ tomcat_binary_dir }}/bin"
+    remote_src: yes
+    mode: 0755
+
+- name: ownership tomcat
+  file:
+    path: "{{ tomcat_binary_dir }}"
+    state: directory
+    recurse: yes
+    owner: "{{ user }}"
+    group: "{{ group }}"
+    
+
+- name: symlink tomcat home
+  file:
+    state: link
+    src: "{{ tomcat_binary_dir}}"
+    dest: "{{ tomcat.home }}"
+    force: yes

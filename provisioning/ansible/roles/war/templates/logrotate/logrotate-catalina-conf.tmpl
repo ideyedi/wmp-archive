@@ -1,0 +1,11 @@
+/opt/{{ project }}/logs/catalina-daemon.out {
+    {%- for key, value in logrotate.catalinaDaemon_out.items() %}
+    {{ key }} {{ value }}
+    {%- endfor %}
+    copytruncate
+    olddir /opt/{{ project }}/logs/old
+    compress
+    missingok
+    create 640 
+    notifempty
+}

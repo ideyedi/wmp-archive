@@ -54,8 +54,8 @@ class AnsibleCrawler:
         Private function _
         @ AWX login process
         """
-        awx_id = 'jenkins'
-        awx_pw = 'dlswmd_1'
+        awx_id = '<REDACTED_USER>'
+        awx_pw = '<REDACTED_PASSWORD>'
         id_tag = self.driver.find_elements(By.ID, 'pf-login-username-id')
         pw_tag = self.driver.find_elements(By.ID, 'pf-login-password-id')
         login_btn = self.driver.find_elements(By.CLASS_NAME, 'pf-c-button')
